@@ -12,21 +12,25 @@ in clear or encrypted (`.gitignore` covers `*.age`, `*.sql.gz`, `*.dump`,
 
 ## What runs, and when
 
-- **Schedule:** Wednesday and Sunday at 03:23 UTC, and by hand
-  (`gh workflow run backup.yml`, or "Run workflow" on the Actions page). It
-  never runs on a push or a pull request.
+- **Schedule:** the backup on Wednesday and Sunday at 03:23 UTC, the
+  keep-alive every day at 04:41 UTC (and at 03:23 on backup days). Both run
+  by hand (`gh workflow run backup.yml`, or "Run workflow" on the Actions
+  page). It never runs on a push or a pull request.
 - **Backup:** `scripts/backup-db.sh` pipes `pg_dump` (version 17, like the
   server) into `gzip` and `age`. The clear dump is never written to the
   runner's disk. The encrypted file is uploaded as the artifact
   `db-backup-<date>-<run id>`, kept for 90 days, so about 26 backups exist at
   any time.
-- **Keep-alive:** the dump is a real database connection. The job also sends
-  one request to the API (`/rest/v1/` with the publishable key); any answer
-  below HTTP 500 counts.
+- **Keep-alive:** a separate job, so it runs whether the backup succeeds or
+  not. It runs `select 1` with `psql` over `BACKUP_DB_URL` (20-second connect
+  timeout) and fails on any error. An HTTP request to the API is not enough:
+  in November 2026 the project paused while `/rest/v1/` answered 401 to the
+  keep-alive's requests.
 - **Logs:** the job prints that the database host is `*.pooler.supabase.com`
   on port 5432 (it stops if `BACKUP_DB_URL` is not the session pooler), the
-  size of the encrypted file and the HTTP status, nothing else: no user, no
-  password, no host name, no row.
+  size of the encrypted file and, for the keep-alive, success or psql's exit
+  code (its messages are discarded), nothing else: no user, no password, no
+  host name, no row.
 
 ## Where the settings live
 
@@ -35,7 +39,6 @@ in clear or encrypted (`.gitignore` covers `*.age`, `*.sql.gz`, `*.dump`,
 | `BACKUP_DB_URL`        | secret of the GitHub environment `backup`     | Session pooler connection string of the hosted database (see below).   |
 | `BACKUP_AGE_RECIPIENT` | variable of the GitHub environment `backup`   | An age **public** key (`age1…`). Public keys only encrypt.             |
 | The age private key    | Noé's password manager, plus one offline copy | Never on GitHub, in the repo or in a chat. It is the only way to read a backup. |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | repository variables (already used by CI) | Used by the keep-alive request.          |
 
 The environment `backup` is restricted to the `main` branch, so the workflow
 cannot run from another branch.
