@@ -1,8 +1,10 @@
 name: Backup
 
-# Twice a week: an encrypted dump of the hosted database, stored as a workflow
-# artifact, and enough activity to keep the free-plan Supabase project from
-# pausing (it pauses after a week without any).
+# Twice a week, an encrypted dump of the hosted database, stored as a workflow
+# artifact. Every day, a query on the same database, to keep the free-plan
+# Supabase project from pausing (it pauses after a week without activity).
+# The two are separate jobs: the keep-alive runs whether the backup succeeds,
+# fails or is skipped.
 #
 # This repository is public, and so are its logs and artifacts. The dump is
 # encrypted before it reaches the disk, only the encrypted file is uploaded,
@@ -11,22 +13,28 @@ name: Backup
 
 on:
   schedule:
-    # Wednesday and Sunday at 03:23 UTC.
+    # Backup and keep-alive: Wednesday and Sunday at 03:23 UTC. The backup
+    # job checks for this exact string: change both together.
     - cron: '23 3 * * 3,0'
+    # Keep-alive only: every day at 04:41 UTC.
+    - cron: '41 4 * * *'
+  # Runs both jobs.
   workflow_dispatch:
 
-# The default token can only read the repository. The job needs no more.
+# The default token can only read the repository. The jobs need no more.
 permissions:
   contents: read
 
-# One backup at a time: a second run waits for the one in progress.
+# One run at a time: a second run waits for the one in progress.
 concurrency:
   group: backup
   cancel-in-progress: false
 
 jobs:
   backup:
-    name: Encrypted database backup and keep-alive
+    name: Encrypted database backup
+    # Not on the daily keep-alive schedule.
+    if: github.event_name != 'schedule' || github.event.schedule == '23 3 * * 3,0'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Holds BACKUP_DB_URL and BACKUP_AGE_RECIPIENT; restricted to `main`.
@@ -106,28 +114,41 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      # The dump is the database connection. This is the API request: any
-      # answer from the API counts, an error from the gateway does not.
-      - name: Keep-alive request to the API
-        if: ${{ !cancelled() }}
+  keep-alive:
+    name: Keep-alive query
+    # No `needs`: it runs whatever the backup job does.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Holds BACKUP_DB_URL; restricted to `main`.
+    environment: backup
+    steps:
+      # A real query on the database: an HTTP request to the API is not
+      # enough (2026-11: the project paused while /rest/v1/ answered 401).
+      # The runner's preinstalled psql is enough for `select 1`. psql's own
+      # messages name the host, so they are discarded: the log shows the
+      # exit code only.
+      - name: Query the database
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          PGCONNECT_TIMEOUT: '20'
         run: |
-          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "::error::Repository variable VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY is not set."
+          if [ -z "$BACKUP_DB_URL" ]; then
+            echo "::error::Environment secret BACKUP_DB_URL is not set."
             exit 1
           fi
-          code="$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            --max-time 30 --retry 2 \
-            --header "apikey: $VITE_SUPABASE_PUBLISHABLE_KEY" \
-            "$VITE_SUPABASE_URL/rest/v1/")" || true
-          case "$code" in
-            [1-4][0-9][0-9])
-              echo "The API answered HTTP $code."
-              ;;
-            *)
-              echo "::error::The API did not answer (HTTP $code)."
-              exit 1
-              ;;
-          esac
+          command -v psql > /dev/null || {
+            echo "::error::psql is not installed on the runner."
+            exit 1
+          }
+          status=0
+          result="$(psql "$BACKUP_DB_URL" --no-psqlrc -v ON_ERROR_STOP=1 \
+            --tuples-only --no-align --quiet --command 'select 1' 2> /dev/null)" || status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::error::The keep-alive query failed (psql exit code $status)."
+            exit 1
+          fi
+          if [ "$result" != "1" ]; then
+            echo "::error::The keep-alive query returned an unexpected result."
+            exit 1
+          fi
+          echo "The keep-alive query succeeded."
