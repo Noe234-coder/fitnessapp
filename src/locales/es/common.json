@@ -28,7 +28,10 @@
     "greeting": "Hola, {{name}}",
     "roleTrainer": "Has entrado como entrenador.",
     "roleAthlete": "Has entrado como atleta.",
-    "inviteAthlete": "Invitar a un atleta"
+    "inviteAthlete": "Invitar a un atleta",
+    "programs": "Programas",
+    "exercises": "Ejercicios",
+    "athletes": "Atletas"
   },
   "invites": {
     "accept": {
@@ -118,5 +121,22 @@
     "title": "Falta configuración",
     "description": "La aplicación no puede arrancar porque estas variables de entorno faltan o no son válidas:",
     "hint": "Copia .env.example a .env.local, rellena los valores (npm run db:status) y reinicia el servidor de desarrollo."
+  },
+  "common": {
+    "back": "Volver",
+    "offlineTitle": "Sin conexión",
+    "offline": "Esta pantalla necesita conexión. Vuelve a intentarlo cuando tengas red."
+  },
+  "library": {
+    "title": "Ejercicios",
+    "categoriesTitle": "Categorías de movimiento"
+  },
+  "builder": {
+    "title": "Programas",
+    "programTitle": "Programa"
+  },
+  "athletes": {
+    "title": "Atletas",
+    "athleteTitle": "Atleta"
   }
 }

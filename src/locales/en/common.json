@@ -28,7 +28,10 @@
     "greeting": "Hi, {{name}}",
     "roleTrainer": "You are logged in as a trainer.",
     "roleAthlete": "You are logged in as an athlete.",
-    "inviteAthlete": "Invite an athlete"
+    "inviteAthlete": "Invite an athlete",
+    "programs": "Programs",
+    "exercises": "Exercises",
+    "athletes": "Athletes"
   },
   "invites": {
     "accept": {
@@ -118,5 +121,22 @@
     "title": "Missing configuration",
     "description": "The app cannot start because these environment variables are missing or invalid:",
     "hint": "Copy .env.example to .env.local, fill in the values (npm run db:status) and restart the dev server."
+  },
+  "common": {
+    "back": "Back",
+    "offlineTitle": "No connection",
+    "offline": "This screen needs a connection. Try again when you are online."
+  },
+  "library": {
+    "title": "Exercises",
+    "categoriesTitle": "Movement categories"
+  },
+  "builder": {
+    "title": "Programs",
+    "programTitle": "Program"
+  },
+  "athletes": {
+    "title": "Athletes",
+    "athleteTitle": "Athlete"
   }
 }

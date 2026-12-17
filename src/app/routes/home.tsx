@@ -4,6 +4,13 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 
+const trainerLinks = [
+  { to: '/trainer/programs', label: 'home.programs' },
+  { to: '/trainer/athletes', label: 'home.athletes' },
+  { to: '/trainer/exercises', label: 'home.exercises' },
+  { to: '/trainer/invites', label: 'home.inviteAthlete' },
+] as const
+
 /** Placeholder home page; replaced by the real screens in later steps. */
 export function HomePage() {
   const { t } = useTranslation()
@@ -24,9 +31,19 @@ export function HomePage() {
       </div>
       <div className="space-y-3">
         {role === 'trainer' ? (
-          <Button asChild size="lg" className="h-11 w-full text-base">
-            <Link to="/trainer/invites">{t('home.inviteAthlete')}</Link>
-          </Button>
+          <>
+            {trainerLinks.map(({ to, label }) => (
+              <Button
+                key={to}
+                asChild
+                size="lg"
+                variant={to === '/trainer/invites' ? 'secondary' : 'default'}
+                className="h-11 w-full text-base"
+              >
+                <Link to={to}>{t(label)}</Link>
+              </Button>
+            ))}
+          </>
         ) : null}
         <Button
           variant="outline"
