@@ -28,7 +28,10 @@
     "greeting": "Hola, {{name}}",
     "roleTrainer": "Has entrado como entrenador.",
     "roleAthlete": "Has entrado como atleta.",
-    "inviteAthlete": "Invitar a un atleta"
+    "inviteAthlete": "Invitar a un atleta",
+    "programs": "Programas",
+    "exercises": "Ejercicios",
+    "athletes": "Atletas"
   },
   "invites": {
     "accept": {
@@ -118,5 +121,278 @@
     "title": "Falta configuración",
     "description": "La aplicación no puede arrancar porque estas variables de entorno faltan o no son válidas:",
     "hint": "Copia .env.example a .env.local, rellena los valores (npm run db:status) y reinicia el servidor de desarrollo."
+  },
+  "common": {
+    "back": "Volver",
+    "offlineTitle": "Sin conexión",
+    "offline": "Esta pantalla necesita conexión. Vuelve a intentarlo cuando tengas red."
+  },
+  "library": {
+    "title": "Ejercicios",
+    "categoriesTitle": "Categorías de movimiento",
+    "loadError": "No se ha podido cargar la biblioteca.",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "archived": "Archivado",
+    "nameRequired": "Escribe un nombre.",
+    "nameTooLong": "El nombre no puede tener más de {{max}} caracteres.",
+    "exercises": {
+      "add": "Añadir",
+      "search": "Buscar",
+      "searchPlaceholder": "Nombre del ejercicio",
+      "categoryFilter": "Categoría",
+      "allCategories": "Todas las categorías",
+      "showArchived": "Mostrar los archivados",
+      "manageCategories": "Gestionar categorías",
+      "empty": "Aún no tienes ejercicios. Añade el primero.",
+      "noResults": "Ningún ejercicio coincide con la búsqueda.",
+      "uncategorised": "Sin categoría",
+      "edit": "Editar {{name}}",
+      "archiveNamed": "Archivar {{name}}",
+      "unarchiveNamed": "Recuperar {{name}}"
+    },
+    "exerciseForm": {
+      "addTitle": "Nuevo ejercicio",
+      "editTitle": "Editar ejercicio",
+      "description": "Los ejercicios archivados no aparecen al crear programas, pero los programas que ya los usan los siguen mostrando.",
+      "name": "Nombre",
+      "category": "Categoría (opcional)",
+      "noCategory": "Sin categoría",
+      "archivedCategory": "{{name}} (archivada)",
+      "techniqueNotes": "Notas de técnica (opcional)",
+      "videoUrl": "Enlace al vídeo (opcional)",
+      "videoUrlInvalid": "Escribe un enlace completo que empiece por https://."
+    },
+    "categories": {
+      "description": "Ordena las categorías como quieras verlas en tu biblioteca.",
+      "newName": "Nueva categoría",
+      "add": "Añadir categoría",
+      "adding": "Añadiendo…",
+      "empty": "Aún no tienes categorías.",
+      "archivedTitle": "Archivadas",
+      "renameNamed": "Cambiar el nombre de {{name}}",
+      "renameTitle": "Cambiar el nombre",
+      "name": "Nombre",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "archiveNamed": "Archivar {{name}}",
+      "unarchiveNamed": "Recuperar {{name}}"
+    },
+    "errors": {
+      "duplicateName": "Ya tienes otro con ese nombre. Elige uno distinto."
+    }
+  },
+  "builder": {
+    "title": "Programas",
+    "programTitle": "Programa",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "deleting": "Eliminando…",
+    "nameRequired": "Escribe un nombre.",
+    "nameTooLong": "El nombre no puede tener más de {{max}} caracteres.",
+    "programs": {
+      "description": "Tus plantillas de programa. Para dar una a un atleta, hazlo desde la ficha del atleta.",
+      "newName": "Nombre del nuevo programa",
+      "create": "Crear programa",
+      "creating": "Creando…",
+      "templatesTitle": "Plantillas",
+      "empty": "Aún no tienes plantillas. Crea la primera.",
+      "loadError": "No se han podido cargar tus programas."
+    },
+    "program": {
+      "loadError": "No se ha podido cargar el programa.",
+      "notFound": "Este programa no existe o ya no tienes acceso a él.",
+      "templateHint": "Plantilla: los cambios no afectan a las copias que ya tienen tus atletas.",
+      "athlete": "Atleta: {{name}}",
+      "noName": "sin nombre",
+      "startsOn": "Empieza el {{date}}",
+      "noStart": "Sin fecha de inicio",
+      "rename": "Renombrar",
+      "renameTitle": "Cambiar el nombre del programa",
+      "name": "Nombre",
+      "deleteTitle": "¿Eliminar «{{name}}»?",
+      "deleteDescription": "Se borrarán todos sus días, ejercicios y series. No se puede deshacer."
+    },
+    "status": {
+      "draft": "Borrador",
+      "active": "Activo",
+      "archived": "Archivado"
+    },
+    "week": {
+      "label": "Semana {{week}}",
+      "previous": "Semana anterior",
+      "next": "Semana siguiente",
+      "startsOn": "desde el {{date}}",
+      "current": "semana actual"
+    },
+    "days": {
+      "empty": "Este programa aún no tiene días. Añade el primero.",
+      "addTitle": "Añadir un día",
+      "newName": "Nombre del día",
+      "newNamePlaceholder": "Torso, Pierna…",
+      "add": "Añadir día",
+      "addWarmup": "Añadir día de calentamiento",
+      "warmupDefaultName": "Calentamiento y movilidad",
+      "warmupBadge": "Calentamiento",
+      "name": "Nombre",
+      "renameTitle": "Cambiar el nombre del día",
+      "renameNamed": "Cambiar el nombre de {{name}}",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "deleteNamed": "Eliminar {{name}}",
+      "deleteTitle": "¿Eliminar el día «{{name}}»?",
+      "deleteDescription": "Se borrarán sus ejercicios y sus series. No se puede deshacer."
+    },
+    "exercises": {
+      "empty": "Este día aún no tiene ejercicios.",
+      "add": "Añadir ejercicio",
+      "adding": "Añadiendo…",
+      "archived": "Archivado",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "notesNamed": "Notas de {{name}}",
+      "notesTitle": "Notas del entrenador",
+      "notesDescription": "Notas de {{name}} en este programa, además de las notas de técnica de la biblioteca.",
+      "notes": "Notas",
+      "deleteNamed": "Quitar {{name}}",
+      "deleteTitle": "¿Quitar «{{name}}» de este día?",
+      "deleteDescription": "Se borrarán sus series de todas las semanas. El ejercicio sigue en tu biblioteca.",
+      "pickerTitle": "Añadir ejercicio",
+      "pickerDescription": "Empieza con una serie de 8–12 repeticiones a RIR 1–2; después puedes cambiarla.",
+      "search": "Buscar",
+      "noResults": "Ningún ejercicio coincide con la búsqueda.",
+      "libraryEmpty": "Tu biblioteca no tiene ejercicios activos. Añádelos primero.",
+      "openLibrary": "Ir a la biblioteca",
+      "loadError": "No se ha podido cargar la biblioteca."
+    },
+    "sets": {
+      "setNumber": "{{number}}.",
+      "perSide": "x lado",
+      "none": "Sin series en esta semana.",
+      "changesThisWeek": "Cambia esta semana",
+      "edit": "Editar series"
+    },
+    "effort": {
+      "rir": "RIR",
+      "failure": "Fallo"
+    },
+    "technique": {
+      "myo_reps": "myo-reps",
+      "rest_pause": "rest-pause",
+      "drop_set": "drop set",
+      "partials": "parciales"
+    },
+    "setEditor": {
+      "title": "{{name}} · semana {{week}}",
+      "description": "Los cambios se aplican desde la semana {{week}}; las semanas anteriores no cambian.",
+      "setNumber": "Serie {{number}}",
+      "removeSet": "Quitar la serie {{number}}",
+      "addSet": "Añadir serie",
+      "reps": "Repeticiones",
+      "repsPlaceholder": "8/12, 20, 8/10 x lado",
+      "perSide": "Por lado",
+      "effort": "Esfuerzo",
+      "effortNone": "Sin esfuerzo",
+      "effortRir": "RIR",
+      "effortFailure": "Fallo",
+      "rirMin": "RIR mínimo",
+      "rirMax": "RIR máximo",
+      "technique": "Técnica",
+      "techniqueNone": "Ninguna",
+      "techniques": {
+        "myo_reps": "Myo-reps",
+        "rest_pause": "Rest-pause",
+        "drop_set": "Drop set",
+        "partials": "Parciales"
+      },
+      "notes": "Notas (opcional)",
+      "warmupNoEffort": "En el calentamiento las series no llevan esfuerzo ni técnica.",
+      "onlyThisWeek": "Solo esta semana",
+      "onlyThisWeekHelp": "La semana {{next}} vuelve a las series que tenía antes del cambio.",
+      "errors": {
+        "reps": "Escribe las repeticiones como 8/12, 8-12, 20 u 8/10 x lado, con el mínimo antes que el máximo.",
+        "rir": "Escribe un número del 0 al 10.",
+        "rirOrder": "El RIR máximo no puede ser menor que el mínimo."
+      }
+    },
+    "errors": {
+      "hasLogs": "No se puede eliminar: un atleta ya tiene entrenamientos registrados con esto.",
+      "oneWarmup": "Este programa ya tiene un día de calentamiento.",
+      "notFound": "Esto ya no existe o ya no tienes acceso. Vuelve a cargar la página.",
+      "invalidRequest": "No se han podido guardar los cambios. Revisa los datos e inténtalo de nuevo."
+    }
+  },
+  "athletes": {
+    "title": "Atletas",
+    "athleteTitle": "Atleta",
+    "loadError": "No se han podido cargar tus atletas.",
+    "retry": "Reintentar",
+    "empty": "Aún no tienes atletas activos.",
+    "invite": "Invitar a un atleta",
+    "noName": "Sin nombre",
+    "selfName": "{{name}} (tú)",
+    "notLinked": "Esta persona no está entre tus atletas activos.",
+    "backToList": "Ver tus atletas",
+    "blocks": {
+      "title": "Bloques",
+      "loadError": "No se han podido cargar sus bloques.",
+      "empty": "Aún no tiene ningún bloque. Asígnale un programa para empezar.",
+      "assign": "Asignar programa",
+      "startsOn": "Empieza el {{date}}",
+      "noStartsOn": "Sin fecha de inicio",
+      "open": "Abrir",
+      "copy": "Copiar a nuevo bloque",
+      "saveAsTemplate": "Guardar como plantilla",
+      "savingAsTemplate": "Guardando…",
+      "savedAsTemplate": "«{{name}}» se ha guardado como plantilla.",
+      "openTemplate": "Abrir la plantilla",
+      "activate": "Activar",
+      "activateNeedsDate": "Para activarlo necesita una fecha de inicio."
+    },
+    "status": {
+      "draft": "Borrador",
+      "active": "Activo",
+      "archived": "Archivado"
+    },
+    "planForm": {
+      "assignTitle": "Asignar programa",
+      "assignDescription": "Se copia la plantilla entera para {{athlete}}: días, ejercicios y series de cada semana. Lo que cambies en su bloque no afecta a la plantilla.",
+      "copyTitle": "Copiar a nuevo bloque",
+      "copyDescription": "Se crea un bloque nuevo, en borrador, con los días, ejercicios y series de «{{name}}».",
+      "template": "Plantilla",
+      "templatePlaceholder": "Elige una plantilla",
+      "templateRequired": "Elige una plantilla.",
+      "noTemplates": "Aún no tienes plantillas. Crea una en Programas.",
+      "goToPrograms": "Ir a Programas",
+      "name": "Nombre del bloque",
+      "nameRequired": "Escribe un nombre.",
+      "nameTooLong": "El nombre no puede tener más de {{max}} caracteres.",
+      "copyName": "{{name}} (copia)",
+      "startsOn": "Fecha de inicio (un lunes)",
+      "startsOnRequired": "Elige la fecha de inicio.",
+      "startsOnNotMonday": "La fecha de inicio tiene que ser un lunes.",
+      "cancel": "Cancelar",
+      "submit": "Crear bloque",
+      "submitting": "Creando…"
+    },
+    "activateDialog": {
+      "title": "¿Activar «{{name}}»?",
+      "description": "Pasará a ser el bloque activo de {{athlete}}.",
+      "archivesCurrent": "El bloque activo ahora, «{{name}}», pasará a archivado.",
+      "cancel": "Cancelar",
+      "confirm": "Activar",
+      "confirming": "Activando…"
+    },
+    "errors": {
+      "notFound": "Ese bloque o plantilla ya no existe. Recarga la página e inténtalo de nuevo.",
+      "invalidRequest": "No se ha podido hacer con estos datos. Revisa que la fecha de inicio sea un lunes y vuelve a intentarlo.",
+      "forbidden": "No tienes permiso para hacer esto. Puede que este atleta ya no esté vinculado contigo.",
+      "otherActive": "Este atleta tiene otro bloque activo que tú no puedes ver (por ejemplo, de un entrenador anterior). No se puede activar este mientras ese siga activo."
+    }
   }
 }

@@ -17,7 +17,7 @@ import {
   type PendingInvitation,
 } from './invite-api'
 import type { InviteErrorKey } from './invite-errors'
-import { useOnline } from './use-online'
+import { useOnline } from '@/lib/use-online'
 
 /** The same limit as the invite-athlete function. */
 const fullNameSchema = z.string().trim().max(200)

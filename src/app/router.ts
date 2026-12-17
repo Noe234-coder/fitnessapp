@@ -1,9 +1,15 @@
 import { createBrowserRouter } from 'react-router'
 
+import { AthletePage } from '@/features/athletes/athlete-page'
+import { AthletesPage } from '@/features/athletes/athletes-page'
 import { LoginPage } from '@/features/auth/login-page'
 import { RequireAuth, RequireTrainer } from '@/features/auth/route-guards'
 import { AcceptInvitePage } from '@/features/invites/accept-invite-page'
+import { ProgramPage } from '@/features/builder/program-page'
+import { ProgramsPage } from '@/features/builder/programs-page'
 import { InviteAthletePage } from '@/features/invites/invite-athlete-page'
+import { CategoriesPage } from '@/features/library/categories-page'
+import { ExercisesPage } from '@/features/library/exercises-page'
 
 import { RootLayout } from './root-layout'
 import { HomePage } from './routes/home'
@@ -28,7 +34,15 @@ export const router = createBrowserRouter([
           {
             path: 'trainer',
             Component: RequireTrainer,
-            children: [{ path: 'invites', Component: InviteAthletePage }],
+            children: [
+              { path: 'invites', Component: InviteAthletePage },
+              { path: 'exercises', Component: ExercisesPage },
+              { path: 'exercises/categories', Component: CategoriesPage },
+              { path: 'programs', Component: ProgramsPage },
+              { path: 'programs/:mesocycleId', Component: ProgramPage },
+              { path: 'athletes', Component: AthletesPage },
+              { path: 'athletes/:athleteId', Component: AthletePage },
+            ],
           },
         ],
       },
