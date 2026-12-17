@@ -9,6 +9,13 @@ import type { NutritionFormErrorKey } from './form-errors'
 export const NUTRIENT_GROUPS = ['carbs', 'protein', 'fat'] as const
 export type NutrientGroup = (typeof NUTRIENT_GROUPS)[number]
 
+/** The i18n key of each group's name. */
+export const GROUP_LABELS = {
+  carbs: 'nutrition.swaps.groups.carbs',
+  protein: 'nutrition.swaps.groups.protein',
+  fat: 'nutrition.swaps.groups.fat',
+} as const satisfies Record<NutrientGroup, string>
+
 export type SwapFormValues = {
   group: NutrientGroup | ''
   fromFoodId: string

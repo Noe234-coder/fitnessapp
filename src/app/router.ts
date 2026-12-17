@@ -10,6 +10,8 @@ import { ProgramsPage } from '@/features/builder/programs-page'
 import { InviteAthletePage } from '@/features/invites/invite-athlete-page'
 import { CategoriesPage } from '@/features/library/categories-page'
 import { ExercisesPage } from '@/features/library/exercises-page'
+import { FoodsPage } from '@/features/nutrition/foods-page'
+import { SwapsPage } from '@/features/nutrition/swaps-page'
 
 import { RootLayout } from './root-layout'
 import { HomePage } from './routes/home'
@@ -42,6 +44,8 @@ export const router = createBrowserRouter([
               { path: 'programs/:mesocycleId', Component: ProgramPage },
               { path: 'athletes', Component: AthletesPage },
               { path: 'athletes/:athleteId', Component: AthletePage },
+              { path: 'foods', Component: FoodsPage },
+              { path: 'foods/swaps', Component: SwapsPage },
             ],
           },
         ],

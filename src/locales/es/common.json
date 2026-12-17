@@ -31,7 +31,8 @@
     "inviteAthlete": "Invitar a un atleta",
     "programs": "Programas",
     "exercises": "Ejercicios",
-    "athletes": "Atletas"
+    "athletes": "Atletas",
+    "foods": "Alimentos"
   },
   "invites": {
     "accept": {
@@ -393,6 +394,116 @@
       "invalidRequest": "No se ha podido hacer con estos datos. Revisa que la fecha de inicio sea un lunes y vuelve a intentarlo.",
       "forbidden": "No tienes permiso para hacer esto. Puede que este atleta ya no esté vinculado contigo.",
       "otherActive": "Este atleta tiene otro bloque activo que tú no puedes ver (por ejemplo, de un entrenador anterior). No se puede activar este mientras ese siga activo."
+    }
+  },
+  "nutrition": {
+    "title": "Nutrición",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "archived": "Archivado",
+    "retry": "Reintentar",
+    "macros": {
+      "protein": "Proteína (g)",
+      "carbs": "Hidratos (g)",
+      "fat": "Grasa (g)"
+    },
+    "foods": {
+      "title": "Alimentos",
+      "add": "Añadir alimento",
+      "manageSwaps": "Equivalencias",
+      "loadError": "No se han podido cargar tus alimentos.",
+      "search": "Buscar alimento",
+      "searchPlaceholder": "Nombre o marca",
+      "showArchived": "Mostrar archivados",
+      "empty": "Aún no tienes alimentos. Añade el primero.",
+      "noResults": "Ningún alimento coincide con la búsqueda.",
+      "edit": "Editar {{name}}",
+      "per100": "Por 100 g / ml: P {{protein}} · H {{carbs}} · G {{fat}} · {{kcal}} kcal",
+      "unit": "1 {{unit}} = {{grams}} g",
+      "archiveNamed": "Archivar {{name}}",
+      "unarchiveNamed": "Recuperar {{name}}",
+      "archivedName": "{{name}} (archivado)"
+    },
+    "foodForm": {
+      "addTitle": "Añadir alimento",
+      "editTitle": "Editar alimento",
+      "description": "Los valores van por 100 g en crudo (o por 100 ml: se cuentan como gramos).",
+      "name": "Nombre",
+      "brand": "Marca (opcional)",
+      "per100": "Por 100 g / ml",
+      "kcalHint": "Las kcal se calculan solas: 4 por gramo de proteína e hidratos, 9 por gramo de grasa.",
+      "kcalPreview": "{{kcal}} kcal por 100 g / ml",
+      "unit": "Unidad (opcional)",
+      "unitHint": "Para alimentos que se cuentan por piezas, como un huevo L de 60 g.",
+      "unitName": "Nombre de la unidad",
+      "unitNamePlaceholder": "huevo L",
+      "unitGrams": "Gramos por unidad"
+    },
+    "picker": {
+      "search": "Buscar alimento",
+      "noResults": "Ningún alimento coincide.",
+      "more": "Y {{count}} más: escribe para afinar la búsqueda.",
+      "change": "Cambiar",
+      "keep": "Seguir con {{name}}"
+    },
+    "swaps": {
+      "title": "Equivalencias",
+      "add": "Añadir equivalencia",
+      "intro": "Tu tabla de equivalencias, la misma para todos tus atletas. Cada una va en un sentido: de un alimento al otro, multiplicando los gramos.",
+      "loadError": "No se han podido cargar tus equivalencias.",
+      "showArchived": "Mostrar archivadas",
+      "empty": "Aún no tienes equivalencias.",
+      "groupEmpty": "Ninguna en este grupo.",
+      "groups": {
+        "carbs": "Hidratos",
+        "protein": "Proteína",
+        "fat": "Grasa"
+      },
+      "pair": "{{from}} → {{to}}",
+      "edit": "Editar {{from}} → {{to}}",
+      "archiveNamed": "Archivar {{from}} → {{to}}",
+      "unarchiveNamed": "Recuperar {{from}} → {{to}}"
+    },
+    "swapForm": {
+      "addTitle": "Añadir equivalencia",
+      "editTitle": "Editar equivalencia",
+      "description": "Los gramos del primer alimento se multiplican por el factor para obtener los del segundo.",
+      "group": "Grupo",
+      "groupPlaceholder": "Elige un grupo",
+      "from": "Cambiar",
+      "to": "Por",
+      "factor": "Factor (o mínimo)",
+      "factorMax": "Máximo (opcional)",
+      "factorHint": "1 es equivalente. Con un máximo, el atleta ve un rango: «120–130 g».",
+      "note": "Nota (opcional)"
+    },
+    "form": {
+      "errors": {
+        "nameRequired": "Escribe un nombre.",
+        "nameTooLong": "No puede tener más de {{max}} caracteres.",
+        "brandTooLong": "No puede tener más de {{max}} caracteres.",
+        "macro": "Escribe un número entre 0 y 100.",
+        "unitIncomplete": "Rellena el nombre y los gramos de la unidad, o déjalos los dos vacíos.",
+        "unitGrams": "Escribe cuántos gramos pesa una unidad.",
+        "foodRequired": "Elige un alimento.",
+        "amount": "Escribe una cantidad mayor que 0.",
+        "noUnit": "Este alimento no tiene unidad: usa gramos.",
+        "groupRequired": "Elige un grupo.",
+        "sameFood": "Elige un alimento distinto del primero.",
+        "factor": "Escribe un número mayor que 0.",
+        "factorMaxBelow": "El máximo no puede ser menor que el factor."
+      }
+    },
+    "errors": {
+      "hasLogs": "No se puede borrar: el atleta ya ha registrado comidas de aquí.",
+      "swapExists": "Ya tienes esa equivalencia. Edítala en la lista.",
+      "otherActive": "Este atleta tiene otro plan activo que tú no puedes ver (por ejemplo, de un entrenador anterior). No se puede activar este mientras ese siga activo.",
+      "foodHasNoUnit": "Ese alimento no tiene unidad: usa gramos.",
+      "foodUnitInUse": "No puedes quitar la unidad: algún plan usa este alimento por unidades.",
+      "notFound": "Ya no existe. Recarga la página e inténtalo de nuevo.",
+      "invalidRequest": "No se ha podido hacer con estos datos.",
+      "forbidden": "No tienes permiso para hacer esto. Puede que este atleta ya no esté vinculado contigo."
     }
   }
 }

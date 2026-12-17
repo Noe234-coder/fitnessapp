@@ -31,7 +31,8 @@
     "inviteAthlete": "Invite an athlete",
     "programs": "Programs",
     "exercises": "Exercises",
-    "athletes": "Athletes"
+    "athletes": "Athletes",
+    "foods": "Foods"
   },
   "invites": {
     "accept": {
@@ -393,6 +394,116 @@
       "invalidRequest": "That couldn't be done with these details. Check that the start date is a Monday and try again.",
       "forbidden": "You're not allowed to do this. This athlete may no longer be linked to you.",
       "otherActive": "This athlete has another active block that you can't see (for example, from a previous trainer). This one can't be activated while that one is active."
+    }
+  },
+  "nutrition": {
+    "title": "Nutrition",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "archived": "Archived",
+    "retry": "Retry",
+    "macros": {
+      "protein": "Protein (g)",
+      "carbs": "Carbs (g)",
+      "fat": "Fat (g)"
+    },
+    "foods": {
+      "title": "Foods",
+      "add": "Add food",
+      "manageSwaps": "Swaps",
+      "loadError": "Your foods could not be loaded.",
+      "search": "Search foods",
+      "searchPlaceholder": "Name or brand",
+      "showArchived": "Show archived",
+      "empty": "You have no foods yet. Add the first one.",
+      "noResults": "No food matches the search.",
+      "edit": "Edit {{name}}",
+      "per100": "Per 100 g / ml: P {{protein}} · C {{carbs}} · F {{fat}} · {{kcal}} kcal",
+      "unit": "1 {{unit}} = {{grams}} g",
+      "archiveNamed": "Archive {{name}}",
+      "unarchiveNamed": "Restore {{name}}",
+      "archivedName": "{{name}} (archived)"
+    },
+    "foodForm": {
+      "addTitle": "Add food",
+      "editTitle": "Edit food",
+      "description": "Values are per 100 g raw (or per 100 ml, counted as grams).",
+      "name": "Name",
+      "brand": "Brand (optional)",
+      "per100": "Per 100 g / ml",
+      "kcalHint": "kcal are computed: 4 per gram of protein and carbs, 9 per gram of fat.",
+      "kcalPreview": "{{kcal}} kcal per 100 g / ml",
+      "unit": "Unit (optional)",
+      "unitHint": "For foods counted in pieces, such as a 60 g large egg.",
+      "unitName": "Unit name",
+      "unitNamePlaceholder": "large egg",
+      "unitGrams": "Grams per unit"
+    },
+    "picker": {
+      "search": "Search foods",
+      "noResults": "No food matches.",
+      "more": "And {{count}} more: type to narrow the search.",
+      "change": "Change",
+      "keep": "Keep {{name}}"
+    },
+    "swaps": {
+      "title": "Swaps",
+      "add": "Add swap",
+      "intro": "Your swap table, the same for all your athletes. Each swap goes one way: from one food to the other, multiplying the grams.",
+      "loadError": "Your swaps could not be loaded.",
+      "showArchived": "Show archived",
+      "empty": "You have no swaps yet.",
+      "groupEmpty": "None in this group.",
+      "groups": {
+        "carbs": "Carbs",
+        "protein": "Protein",
+        "fat": "Fat"
+      },
+      "pair": "{{from}} → {{to}}",
+      "edit": "Edit {{from}} → {{to}}",
+      "archiveNamed": "Archive {{from}} → {{to}}",
+      "unarchiveNamed": "Restore {{from}} → {{to}}"
+    },
+    "swapForm": {
+      "addTitle": "Add swap",
+      "editTitle": "Edit swap",
+      "description": "The grams of the first food are multiplied by the factor to give the grams of the second.",
+      "group": "Group",
+      "groupPlaceholder": "Choose a group",
+      "from": "Swap",
+      "to": "For",
+      "factor": "Factor (or minimum)",
+      "factorMax": "Maximum (optional)",
+      "factorHint": "1 means equivalent. With a maximum, the athlete sees a range: “120–130 g”.",
+      "note": "Note (optional)"
+    },
+    "form": {
+      "errors": {
+        "nameRequired": "Enter a name.",
+        "nameTooLong": "It can't be longer than {{max}} characters.",
+        "brandTooLong": "It can't be longer than {{max}} characters.",
+        "macro": "Enter a number from 0 to 100.",
+        "unitIncomplete": "Fill in the unit name and grams, or leave both empty.",
+        "unitGrams": "Enter how many grams one unit weighs.",
+        "foodRequired": "Choose a food.",
+        "amount": "Enter an amount above 0.",
+        "noUnit": "This food has no unit: use grams.",
+        "groupRequired": "Choose a group.",
+        "sameFood": "Choose a food other than the first one.",
+        "factor": "Enter a number above 0.",
+        "factorMaxBelow": "The maximum can't be below the factor."
+      }
+    },
+    "errors": {
+      "hasLogs": "It can't be deleted: the athlete has already logged meals from it.",
+      "swapExists": "You already have that swap. Edit it in the list.",
+      "otherActive": "This athlete has another active plan you can't see (for example, from a previous trainer). This one can't be activated while that one is active.",
+      "foodHasNoUnit": "That food has no unit: use grams.",
+      "foodUnitInUse": "You can't remove the unit: a plan uses this food in units.",
+      "notFound": "It no longer exists. Reload the page and try again.",
+      "invalidRequest": "It could not be done with these values.",
+      "forbidden": "You are not allowed to do this. This athlete may no longer be linked to you."
     }
   }
 }
