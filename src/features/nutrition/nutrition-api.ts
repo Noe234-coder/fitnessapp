@@ -10,6 +10,7 @@ import { useTrainerId } from '@/features/library/library-api'
 import type { Tables } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
+import type { DayType } from './day-types'
 import { roundTo } from './decimal'
 import type { FoodInput } from './food-form'
 import type { ItemInput } from './item-form'
@@ -594,8 +595,6 @@ export const moveItem = (move: Move) =>
 
 /** The ownership columns copied down to every child row (D3). */
 export type Owner = { trainer_id: string; athlete_id: string }
-
-export type DayType = 'all' | 'training' | 'rest'
 
 export async function addMeal(input: {
   plan: Owner & { id: string }

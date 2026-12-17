@@ -1,3 +1,4 @@
+import type { ParseKeys } from 'i18next'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -92,6 +93,12 @@ export function LoadError({
 }
 
 /**
+ * The i18n key of a failed write, for the dialogs below. The builder's by
+ * default; another feature passes its own (e.g. the meal builder's).
+ */
+type ErrorKeyOf = (error: unknown) => ParseKeys
+
+/**
  * A dialog with one name field (rename a program or a day). `onSave` runs
  * the write; the dialog closes when it succeeds and shows its error
  * otherwise.
@@ -103,6 +110,7 @@ export function NameDialog({
   label,
   initialName,
   onSave,
+  errorKey = builderErrorKey,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -110,6 +118,7 @@ export function NameDialog({
   label: string
   initialName: string
   onSave: (name: string) => Promise<unknown>
+  errorKey?: ErrorKeyOf
 }) {
   // Like ConfirmDialog: no closing while the save runs, or its error is lost.
   const [pending, setPending] = useState(false)
@@ -127,6 +136,7 @@ export function NameDialog({
             label={label}
             initialName={initialName}
             onSave={onSave}
+            errorKey={errorKey}
             onPendingChange={setPending}
             onSaved={() => onOpenChange(false)}
           />
@@ -140,12 +150,14 @@ function NameForm({
   label,
   initialName,
   onSave,
+  errorKey,
   onPendingChange,
   onSaved,
 }: {
   label: string
   initialName: string
   onSave: (name: string) => Promise<unknown>
+  errorKey: ErrorKeyOf
   onPendingChange: (pending: boolean) => void
   onSaved: () => void
 }) {
@@ -189,7 +201,7 @@ function NameForm({
         error={nameError(error)}
       />
       {saveError !== null ? (
-        <FormError>{t(builderErrorKey(saveError))}</FormError>
+        <FormError>{t(errorKey(saveError))}</FormError>
       ) : null}
       <DialogFooter>
         <DialogClose asChild>
@@ -227,6 +239,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   onConfirm,
+  errorKey = builderErrorKey,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -234,6 +247,7 @@ export function ConfirmDialog({
   description: string
   confirmLabel: string
   onConfirm: () => Promise<unknown>
+  errorKey?: ErrorKeyOf
 }) {
   const { t } = useTranslation()
   const [pending, setPending] = useState(false)
@@ -267,9 +281,7 @@ export function ConfirmDialog({
             {description}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {error !== null ? (
-          <FormError>{t(builderErrorKey(error))}</FormError>
-        ) : null}
+        {error !== null ? <FormError>{t(errorKey(error))}</FormError> : null}
         <AlertDialogFooter>
           <AlertDialogCancel className="h-11 text-base" disabled={pending}>
             {t('builder.cancel')}

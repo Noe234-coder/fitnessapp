@@ -11,6 +11,7 @@ import { InviteAthletePage } from '@/features/invites/invite-athlete-page'
 import { CategoriesPage } from '@/features/library/categories-page'
 import { ExercisesPage } from '@/features/library/exercises-page'
 import { FoodsPage } from '@/features/nutrition/foods-page'
+import { MealPlanPage } from '@/features/nutrition/meal-plan-page'
 import { SwapsPage } from '@/features/nutrition/swaps-page'
 
 import { RootLayout } from './root-layout'
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
               { path: 'athletes/:athleteId', Component: AthletePage },
               { path: 'foods', Component: FoodsPage },
               { path: 'foods/swaps', Component: SwapsPage },
+              { path: 'meal-plans/:mealPlanId', Component: MealPlanPage },
             ],
           },
         ],

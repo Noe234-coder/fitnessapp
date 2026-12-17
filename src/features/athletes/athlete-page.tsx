@@ -22,6 +22,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/features/auth/form-fields'
+import { MealPlansSection } from '@/features/nutrition/meal-plans-section'
 
 import { useAthleteLabel } from './athlete-label'
 import {
@@ -113,6 +114,7 @@ export function AthletePage() {
             athlete={athlete}
             onCopy={(source) => openPlanDialog({ kind: 'copy', source })}
           />
+          <MealPlansSection key={`nutrition-${athlete.id}`} athlete={athlete} />
           <PlanDialog
             open={planOpen}
             onOpenChange={setPlanOpen}
