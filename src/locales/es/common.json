@@ -190,6 +190,70 @@
   },
   "athletes": {
     "title": "Atletas",
-    "athleteTitle": "Atleta"
+    "athleteTitle": "Atleta",
+    "loadError": "No se han podido cargar tus atletas.",
+    "retry": "Reintentar",
+    "empty": "Aún no tienes atletas activos.",
+    "invite": "Invitar a un atleta",
+    "noName": "Sin nombre",
+    "selfName": "{{name}} (tú)",
+    "notLinked": "Esta persona no está entre tus atletas activos.",
+    "backToList": "Ver tus atletas",
+    "blocks": {
+      "title": "Bloques",
+      "loadError": "No se han podido cargar sus bloques.",
+      "empty": "Aún no tiene ningún bloque. Asígnale un programa para empezar.",
+      "assign": "Asignar programa",
+      "startsOn": "Empieza el {{date}}",
+      "noStartsOn": "Sin fecha de inicio",
+      "open": "Abrir",
+      "copy": "Copiar a nuevo bloque",
+      "saveAsTemplate": "Guardar como plantilla",
+      "savingAsTemplate": "Guardando…",
+      "savedAsTemplate": "«{{name}}» se ha guardado como plantilla.",
+      "openTemplate": "Abrir la plantilla",
+      "activate": "Activar",
+      "activateNeedsDate": "Para activarlo necesita una fecha de inicio."
+    },
+    "status": {
+      "draft": "Borrador",
+      "active": "Activo",
+      "archived": "Archivado"
+    },
+    "planForm": {
+      "assignTitle": "Asignar programa",
+      "assignDescription": "Se copia la plantilla entera para {{athlete}}: días, ejercicios y series de cada semana. Lo que cambies en su bloque no afecta a la plantilla.",
+      "copyTitle": "Copiar a nuevo bloque",
+      "copyDescription": "Se crea un bloque nuevo, en borrador, con los días, ejercicios y series de «{{name}}».",
+      "template": "Plantilla",
+      "templatePlaceholder": "Elige una plantilla",
+      "templateRequired": "Elige una plantilla.",
+      "noTemplates": "Aún no tienes plantillas. Crea una en Programas.",
+      "goToPrograms": "Ir a Programas",
+      "name": "Nombre del bloque",
+      "nameRequired": "Escribe un nombre.",
+      "nameTooLong": "El nombre no puede tener más de {{max}} caracteres.",
+      "copyName": "{{name}} (copia)",
+      "startsOn": "Fecha de inicio (un lunes)",
+      "startsOnRequired": "Elige la fecha de inicio.",
+      "startsOnNotMonday": "La fecha de inicio tiene que ser un lunes.",
+      "cancel": "Cancelar",
+      "submit": "Crear bloque",
+      "submitting": "Creando…"
+    },
+    "activateDialog": {
+      "title": "¿Activar «{{name}}»?",
+      "description": "Pasará a ser el bloque activo de {{athlete}}.",
+      "archivesCurrent": "El bloque activo ahora, «{{name}}», pasará a archivado.",
+      "cancel": "Cancelar",
+      "confirm": "Activar",
+      "confirming": "Activando…"
+    },
+    "errors": {
+      "notFound": "Ese bloque o plantilla ya no existe. Recarga la página e inténtalo de nuevo.",
+      "invalidRequest": "No se ha podido hacer con estos datos. Revisa que la fecha de inicio sea un lunes y vuelve a intentarlo.",
+      "forbidden": "No tienes permiso para hacer esto. Puede que este atleta ya no esté vinculado contigo.",
+      "otherActive": "Este atleta tiene otro bloque activo que tú no puedes ver (por ejemplo, de un entrenador anterior). No se puede activar este mientras ese siga activo."
+    }
   }
 }
