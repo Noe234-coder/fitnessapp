@@ -128,6 +128,7 @@ function PlanForm({
 
   function chooseTemplate(id: string) {
     setTemplateId(id)
+    setErrors((current) => ({ ...current, sourceId: null, name: null }))
     if (!nameEdited) {
       setName(templates.data?.find((row) => row.id === id)?.name ?? '')
     }
@@ -247,6 +248,7 @@ function PlanForm({
         onChange={(event) => {
           setName(event.target.value)
           setNameEdited(true)
+          setErrors((current) => ({ ...current, name: null }))
         }}
         error={
           errors.name === 'required'
@@ -263,7 +265,10 @@ function PlanForm({
         type="date"
         name="starts-on"
         value={startsOn}
-        onChange={(event) => setStartsOn(event.target.value)}
+        onChange={(event) => {
+          setStartsOn(event.target.value)
+          setErrors((current) => ({ ...current, startsOn: null }))
+        }}
         error={
           errors.startsOn === 'required'
             ? t('athletes.planForm.startsOnRequired')

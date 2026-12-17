@@ -170,7 +170,9 @@ export async function fetchMesocycle(
 
 export const mesocycleQuery = (trainerId: string, mesocycleId: string) =>
   queryOptions({
-    queryKey: builderKeys.mesocycle(mesocycleId),
+    // Per trainer too: on a shared browser, a trainer signed in after another
+    // must never be shown the other's cached tree while his own request runs.
+    queryKey: [...builderKeys.mesocycle(mesocycleId), trainerId],
     queryFn: () => fetchMesocycle(trainerId, mesocycleId),
     enabled: trainerId !== '' && mesocycleId !== '',
   })

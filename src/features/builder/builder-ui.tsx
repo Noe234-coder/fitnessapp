@@ -111,8 +111,13 @@ export function NameDialog({
   initialName: string
   onSave: (name: string) => Promise<unknown>
 }) {
+  // Like ConfirmDialog: no closing while the save runs, or its error is lost.
+  const [pending, setPending] = useState(false)
+  function changeOpen(next: boolean) {
+    if (!pending) onOpenChange(next)
+  }
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="text-lg">{title}</DialogTitle>
@@ -122,6 +127,7 @@ export function NameDialog({
             label={label}
             initialName={initialName}
             onSave={onSave}
+            onPendingChange={setPending}
             onSaved={() => onOpenChange(false)}
           />
         ) : null}
@@ -134,11 +140,13 @@ function NameForm({
   label,
   initialName,
   onSave,
+  onPendingChange,
   onSaved,
 }: {
   label: string
   initialName: string
   onSave: (name: string) => Promise<unknown>
+  onPendingChange: (pending: boolean) => void
   onSaved: () => void
 }) {
   const { t } = useTranslation()
@@ -158,12 +166,15 @@ function NameForm({
     setError(null)
     setSaveError(null)
     setPending(true)
+    onPendingChange(true)
     try {
       await onSave(parsed.name)
+      onPendingChange(false)
       onSaved()
     } catch (caught) {
       setSaveError(caught)
       setPending(false)
+      onPendingChange(false)
     }
   }
 
@@ -187,6 +198,7 @@ function NameForm({
             variant="outline"
             size="lg"
             className="h-11 text-base"
+            disabled={pending}
           >
             {t('builder.cancel')}
           </Button>

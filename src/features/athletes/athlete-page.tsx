@@ -109,6 +109,7 @@ export function AthletePage() {
       ) : (
         <>
           <Blocks
+            key={athlete.id}
             athlete={athlete}
             onCopy={(source) => openPlanDialog({ kind: 'copy', source })}
           />

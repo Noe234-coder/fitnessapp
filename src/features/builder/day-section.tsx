@@ -89,7 +89,9 @@ export function DaySection({
   const listError = move.error ?? moveExercise.error
 
   function moveDay(direction: -1 | 1) {
-    if (siblings) move.mutate({ days: siblings, index, direction })
+    if (!siblings) return
+    moveExercise.reset()
+    move.mutate({ days: siblings, index, direction })
   }
 
   return (
@@ -152,13 +154,14 @@ export function DaySection({
               isFirst={exerciseIndex === 0}
               isLast={exerciseIndex === day.day_exercises.length - 1}
               moveDisabled={busy}
-              onMove={(direction) =>
+              onMove={(direction) => {
+                move.reset()
                 moveExercise.mutate({
                   exercises: day.day_exercises,
                   index: exerciseIndex,
                   direction,
                 })
-              }
+              }}
             />
           ))}
         </ol>
