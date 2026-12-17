@@ -3,13 +3,19 @@ import { createBrowserRouter } from 'react-router'
 import { AthletePage } from '@/features/athletes/athlete-page'
 import { AthletesPage } from '@/features/athletes/athletes-page'
 import { LoginPage } from '@/features/auth/login-page'
-import { RequireAuth, RequireTrainer } from '@/features/auth/route-guards'
+import {
+  RequireActiveLink,
+  RequireAuth,
+  RequireTrainer,
+} from '@/features/auth/route-guards'
 import { AcceptInvitePage } from '@/features/invites/accept-invite-page'
 import { ProgramPage } from '@/features/builder/program-page'
 import { ProgramsPage } from '@/features/builder/programs-page'
 import { InviteAthletePage } from '@/features/invites/invite-athlete-page'
 import { CategoriesPage } from '@/features/library/categories-page'
 import { ExercisesPage } from '@/features/library/exercises-page'
+import { SessionPage } from '@/features/training/session-page'
+import { WeekPage } from '@/features/training/week-page'
 
 import { RootLayout } from './root-layout'
 import { HomePage } from './routes/home'
@@ -31,6 +37,18 @@ export const router = createBrowserRouter([
         Component: RequireAuth,
         children: [
           { index: true, Component: HomePage },
+          {
+            // The athlete's own screens: an athlete, or a trainer who is his
+            // own athlete (role hint hasActiveLink, cached: works offline).
+            Component: RequireActiveLink,
+            children: [
+              { path: 'training', Component: WeekPage },
+              {
+                path: 'training/:trainingDayId/week/:week',
+                Component: SessionPage,
+              },
+            ],
+          },
           {
             path: 'trainer',
             Component: RequireTrainer,

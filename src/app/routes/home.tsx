@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
+import { LogoutButton } from '@/features/sync/logout-button'
 
 const trainerLinks = [
   { to: '/trainer/programs', label: 'home.programs' },
@@ -11,10 +12,15 @@ const trainerLinks = [
   { to: '/trainer/invites', label: 'home.inviteAthlete' },
 ] as const
 
-/** Placeholder home page; replaced by the real screens in later steps. */
+/**
+ * The trainer's home page. An athlete lands on his training instead; a
+ * trainer who is his own athlete (D1) gets a "my training" button.
+ */
 export function HomePage() {
   const { t } = useTranslation()
-  const { user, role, logout } = useAuth()
+  const { user, role, hasActiveLink } = useAuth()
+
+  if (role === 'athlete') return <Navigate to="/training" replace />
 
   return (
     <main className="flex flex-1 flex-col justify-center gap-8 py-10">
@@ -30,6 +36,11 @@ export function HomePage() {
         </p>
       </div>
       <div className="space-y-3">
+        {role === 'trainer' && hasActiveLink ? (
+          <Button asChild size="lg" className="h-11 w-full text-base">
+            <Link to="/training">{t('home.myTraining')}</Link>
+          </Button>
+        ) : null}
         {role === 'trainer' ? (
           <>
             {trainerLinks.map(({ to, label }) => (
@@ -45,14 +56,7 @@ export function HomePage() {
             ))}
           </>
         ) : null}
-        <Button
-          variant="outline"
-          size="lg"
-          className="h-11 w-full text-base"
-          onClick={logout}
-        >
-          {t('auth.logout')}
-        </Button>
+        <LogoutButton />
       </div>
     </main>
   )

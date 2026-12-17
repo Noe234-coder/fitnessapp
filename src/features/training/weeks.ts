@@ -73,3 +73,21 @@ export function weekTiming(monday: string, todayMonday: string): WeekTiming {
   if (monday < todayMonday) return 'past'
   return monday === todayMonday ? 'current' : 'future'
 }
+
+/**
+ * The `?on=` parameter of the week view: a `YYYY-MM-DD` date, read as the
+ * Monday of its week. Null when missing or not a real date.
+ */
+export function parseMondayParam(raw: string | null): string | null {
+  if (raw === null || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null
+  const [year = 0, month = 1, day = 1] = raw.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  if (localDateString(date) !== raw) return null
+  return mondayOf(date)
+}
+
+/** A `YYYY-MM-DD` date as a local Date at midnight, for formatting. */
+export function toLocalDate(date: string): Date {
+  const [year = 1970, month = 1, day = 1] = date.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}

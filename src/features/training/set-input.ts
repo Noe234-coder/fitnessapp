@@ -50,3 +50,9 @@ export function formatDecimal(value: number | null, locale: string): string {
     useGrouping: false,
   }).format(value)
 }
+
+/** The session's free-text note: trimmed. Blank → null. */
+export function parseSessionNote(text: string): ParseResult<string> {
+  const trimmed = text.trim()
+  return { ok: true, value: trimmed === '' ? null : trimmed }
+}

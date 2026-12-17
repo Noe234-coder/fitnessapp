@@ -9,6 +9,11 @@ export type AuthContextValue = {
   user: AuthUser | null
   /** Null while the role hint is not known yet. Routing only: see RLS. */
   role: Role | null
+  /**
+   * The cached hint says he has an active trainer (an athlete, or a trainer
+   * who is his own athlete, D1). Routing only, like `role`.
+   */
+  hasActiveLink: boolean
   roleStatus: RoleStatus
   /** Re-reads the role hint from the server; null if it could not. */
   refreshRole: () => Promise<RoleHint | null>

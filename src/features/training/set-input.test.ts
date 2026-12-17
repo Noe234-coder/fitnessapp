@@ -4,6 +4,7 @@ import {
   formatDecimal,
   parseNoteInput,
   parseRepsInput,
+  parseSessionNote,
   parseWeightInput,
 } from './set-input'
 
@@ -72,5 +73,12 @@ describe('formatDecimal', () => {
     expect(formatDecimal(57.25, 'en')).toBe('57.25')
     expect(formatDecimal(1200, 'es')).toBe('1200')
     expect(formatDecimal(null, 'es')).toBe('')
+  })
+})
+
+describe('parseSessionNote', () => {
+  it('trims, and reads blank as no note', () => {
+    expect(parseSessionNote(' Bien ')).toEqual({ ok: true, value: 'Bien' })
+    expect(parseSessionNote('')).toEqual({ ok: true, value: null })
   })
 })

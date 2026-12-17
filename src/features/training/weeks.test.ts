@@ -5,6 +5,7 @@ import {
   blockInEffect,
   localDateString,
   mondayOf,
+  parseMondayParam,
   programWeekOf,
   weekTiming,
 } from './weeks'
@@ -73,5 +74,18 @@ describe('weekTiming', () => {
     expect(weekTiming('2026-12-07', '2026-12-14')).toBe('past')
     expect(weekTiming('2026-12-14', '2026-12-14')).toBe('current')
     expect(weekTiming('2026-12-21', '2026-12-14')).toBe('future')
+  })
+})
+
+describe('parseMondayParam', () => {
+  it('reads a date as the Monday of its week', () => {
+    expect(parseMondayParam('2026-12-14')).toBe('2026-12-14')
+    expect(parseMondayParam('2026-12-17')).toBe('2026-12-14')
+  })
+
+  it('ignores anything that is not a real date', () => {
+    expect(parseMondayParam(null)).toBeNull()
+    expect(parseMondayParam('2026-02-30')).toBeNull()
+    expect(parseMondayParam('hoy')).toBeNull()
   })
 })
