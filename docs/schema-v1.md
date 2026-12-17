@@ -3,6 +3,7 @@
 > **APPROVED 2026-11-10.** Not applied anywhere yet. Written 2026-11-09 (roadmap step 2a), reviewed with Noé on 2026-11-10 (D1–D12 and §5–6, one choice at a time).
 > **Revised 2026-11-16** with the trainer's answers: technique codes (partials became a technique), full check-in options, trainer corrections of logs, women's hip measurement.
 > **Revised 2026-11-17:** log integrity rules (`set_logs.training_day_id`, `on delete no action` from logs to plans, immutable ownership columns and session keys, no kind change on a logged day) and two view rules ("today" is `current_date`; when the body-fat estimate is null).
+> **Revised 2026-12-17 (step 7, meal builder):** a meal's target is its first option's macros, no typed meal targets (D9); swap factors can be a range (`food_swaps.factor_max`, D10).
 > This document is the reference for the migrations of step 2b. Inputs: decisions.md, trainer-workflow.md, reference-oct28-schema.md.
 > Open items that don't block the migrations are in §9; notes for later steps are in §11.
 
@@ -118,14 +119,15 @@ A trainer can also be his own athlete (D1): he then has both columns' rights on 
 - Foods are raw values (his guideline: weigh raw). Something prescribed cooked is its own food row.
 - **Liquids: ml is treated as g** (labels are per 100 ml; ~3% error for milk). The UI shows "g / ml". **Rejected:** an 'ml' unit with a density per food.
 
-### D9 · Daily macro targets keep a history; meal targets live on meals
+### D9 · Daily macro targets keep a history; a meal's target is its first option
 - `macro_targets` has one row per athlete, effective date and day type (training or rest), with P/C/F and a note ("superávit → déficit"). The current target per day type is the latest row with `effective_on ≤ today`, looked up independently, so changing only training days writes one row. It belongs to the athlete, not the meal plan, because his history spans plan changes.
-- Each meal keeps its own current P/C/F target and a `day_type` ('all', 'training' or 'rest'). The intra-workout meal is 'training'; every other meal is 'all'.
-- **Two sources of truth on purpose:** the daily target is what he wants, the meals are what he planned (his sheet has both). The builder shows the difference so a mismatch is always visible.
+- **Revised 2026-12-17 (step 7):** a meal has no typed target. **Its target is the macros of its first option** (lowest `position`, ties by `created_at`), computed from the items, as in his sheet, where the other options are tuned by hand to come close. Each meal has a `day_type` ('all', 'training' or 'rest'). The intra-workout meal is 'training'; every other meal is 'all'.
+- The plan's daily totals are the sum of its meals' targets, for training days (meals 'all' or 'training') and rest days ('all' or 'rest'). The builder's "save as daily target" writes them to `macro_targets` (two rows, an upsert on the natural key: saving twice on one date overwrites it), and shows the difference between the plan and the latest saved target.
 - The bodyweight and g/kg columns of his history table are **computed** from `daily_metrics` (average of the 7 days before the effective date), not typed. No data → shown as "—".
 
 ### D10 · Swaps come from the trainer's table: directed, factor applied to grams
-- `food_swaps (from_food, to_food, factor, nutrient_group carbs/protein/fat)`, unique per pair. "Equivalente" = factor 1.
+- `food_swaps (from_food, to_food, factor, factor_max, nutrient_group carbs/protein/fat)`, unique per pair (archived rows included: re-adding an archived pair restores it). "Equivalente" = factor 1.
+- **A factor can be a range** (added 2026-12-17, step 7): `factor` is the minimum, or the only value; `factor_max` (null or ≥ `factor`) the maximum. The athlete sees "120–130 g". Oil adjustments and other tips go in `note`.
 - **One table per trainer, shared by all his athletes** (confirmed 2026-11-10).
 - Directed: A→B ×1.25 doesn't imply B→A ×0.8, because his factors are hand-tuned. No chaining (A→B + B→C doesn't create A→C).
 - **Rejected:** computing swaps from macros (matches one macro, drifts on the others; overrides his judgment).
@@ -193,7 +195,7 @@ Every library table has `trainer_id` → trainers, `archived_at` and `unique (id
 
 **foods** — `name` · `brand` · `protein_g` · `carbs_g` · `fat_g` (per 100 g; ml treated as g) · `unit_name` · `unit_grams` (both set or both null) · `source` · `source_ref`.
 
-**food_swaps** — `nutrient_group` ('carbs' | 'protein' | 'fat') · `from_food_id` · `to_food_id` (both same trainer, different foods) · `factor` (> 0, applied to grams) · `note`. Unique (from_food_id, to_food_id).
+**food_swaps** — `nutrient_group` ('carbs' | 'protein' | 'fat') · `from_food_id` · `to_food_id` (both same trainer, different foods) · `factor` (> 0, applied to grams; the minimum of a range) · `factor_max` (null, or ≥ `factor`) · `note`. Unique (from_food_id, to_food_id).
 
 ### Training plan
 
@@ -234,7 +236,7 @@ Every table has `athlete_id` and `trainer_id` (always an athlete; no templates).
 
 **meal_plans** — `name` ("Volumen") · `status` · `guidelines` (hydration, weigh food raw…, **and his supplement list as free text**: amount and timing) · `copied_from_id` → meal_plans. One active per athlete.
 
-**meals** — `meal_plan_id` ↑ · `name` ("Desayuno") · `position` · `day_type` ('all' | 'training' | 'rest') · `target_protein_g` · `target_carbs_g` · `target_fat_g` · `notes` (portions, "verdura libre").
+**meals** — `meal_plan_id` ↑ · `name` ("Desayuno") · `position` · `day_type` ('all' | 'training' | 'rest') · `notes` (portions, "verdura libre"). No typed target: the meal's target is its first option's macros (D9).
 
 **meal_options** — `meal_id` ↑ · `position` · `label` · `notes` (recipe idea).
 
@@ -367,6 +369,7 @@ Each migration step adds the tests for the tables it creates; the meta tests cov
 Plus `supabase/tests/database/*.test.sql`, and `supabase/seed.sql` with test-only helpers and a few local fixtures (seed.sql is never pushed to the hosted project).
 The copy function for templates and plans is written in step 6 with the builder, with its own test.
 Step 6 added it, with the prescription save and activation functions, in `…_create_builder_functions` (`copy_mesocycle`, `save_prescription`, `activate_mesocycle`; tests in `08_builder_functions`).
+Step 7 added `…_meal_builder`: the meal target columns dropped, `food_swaps.factor_max`, and `copy_meal_plan`, `activate_meal_plan`, `duplicate_meal_option` (tests in `10_meal_builder`).
 When a link ends (`trainer_athletes.ended_at` set, a trainer change), the trigger `archive_plans_on_link_end` (`…_archive_plans_on_link_end`) archives the athlete's active mesocycle and meal plan from that trainer, so the new trainer can activate his own (tests in `09_link_end`).
 Everything runs on the local stack only. Pushing to the hosted project is a separate step, done after confirmation.
 
@@ -408,7 +411,7 @@ All logged in decisions.md on 2026-11-10 ("Schema v1 approved").
   - Edits to the prescription apply from the current week on (new version); weeks already trained keep their targets.
   - `starts_on` defaults to next Monday.
   - The copy function (template ↔ athlete plans) with its own test.
-- **Step 7 (meal builder):** show the sum of the meal targets against the daily target, with the difference. Show "g / ml" for amounts.
+- **Step 7 (meal builder):** show the sum of the meal targets (first options) against the latest saved daily target, with the difference. Show "g / ml" for amounts.
 - **Step 8 (athlete week view):** day status done / incomplete / skipped (D6); warm-up shown before every session; a swap that lands on a unit food shows both ("≈ 1,5 huevos L (95 g)"); a "my training" switch so a trainer who is his own athlete can use the athlete screens.
 - **Step 10 (check-in):** the form picks the week by day — Fri–Sun → this week, Mon–Thu → last week — and the athlete can change it.
 - **Step 11 (trainer review):** the trainer can correct set logs, daily metrics and measurements inline (online only).

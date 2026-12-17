@@ -36,16 +36,14 @@ values
   ('00000000-0000-0000-0000-000000001103', tests.user_id('t1'), tests.user_id('a2'), 'Volumen', 'active'),
   ('00000000-0000-0000-0000-000000001107', tests.user_id('t2'), tests.user_id('b1'), 'Definición', 'active');
 
-insert into public.meals (
-  id, trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
-)
+insert into public.meals (id, trainer_id, athlete_id, meal_plan_id, name)
 values
   ('00000000-0000-0000-0000-000000001202', tests.user_id('t1'), tests.user_id('a1'),
-   '00000000-0000-0000-0000-000000001102', 'Desayuno', 30, 60, 15),
+   '00000000-0000-0000-0000-000000001102', 'Desayuno'),
   ('00000000-0000-0000-0000-000000001203', tests.user_id('t1'), tests.user_id('a2'),
-   '00000000-0000-0000-0000-000000001103', 'Desayuno', 30, 60, 15),
+   '00000000-0000-0000-0000-000000001103', 'Desayuno'),
   ('00000000-0000-0000-0000-000000001207', tests.user_id('t2'), tests.user_id('b1'),
-   '00000000-0000-0000-0000-000000001107', 'Comida', 40, 80, 10);
+   '00000000-0000-0000-0000-000000001107', 'Comida');
 
 insert into public.meal_options (id, trainer_id, athlete_id, meal_id, position)
 values

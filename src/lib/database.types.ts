@@ -175,14 +175,14 @@ isOneToOne: false
                   ]
                 },"food_swaps": {
                   Row: {
-                    "archived_at": string | null,"created_at": string,"factor": number,"from_food_id": string,"id": string,"note": string | null,"nutrient_group": string,"to_food_id": string,"trainer_id": string,"updated_at": string
+                    "archived_at": string | null,"created_at": string,"factor": number,"factor_max": number | null,"from_food_id": string,"id": string,"note": string | null,"nutrient_group": string,"to_food_id": string,"trainer_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"created_at"?: string,"factor": number,"from_food_id": string,"id"?: string,"note"?: string | null,"nutrient_group": string,"to_food_id": string,"trainer_id": string,"updated_at"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"factor": number,"factor_max"?: number | null,"from_food_id": string,"id"?: string,"note"?: string | null,"nutrient_group": string,"to_food_id": string,"trainer_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"created_at"?: string,"factor"?: number,"from_food_id"?: string,"id"?: string,"note"?: string | null,"nutrient_group"?: string,"to_food_id"?: string,"trainer_id"?: string,"updated_at"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"factor"?: number,"factor_max"?: number | null,"from_food_id"?: string,"id"?: string,"note"?: string | null,"nutrient_group"?: string,"to_food_id"?: string,"trainer_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -419,14 +419,14 @@ isOneToOne: false
                   ]
                 },"meals": {
                   Row: {
-                    "athlete_id": string,"created_at": string,"day_type": string,"id": string,"meal_plan_id": string,"name": string,"notes": string | null,"position": number,"target_carbs_g": number,"target_fat_g": number,"target_protein_g": number,"trainer_id": string,"updated_at": string
+                    "athlete_id": string,"created_at": string,"day_type": string,"id": string,"meal_plan_id": string,"name": string,"notes": string | null,"position": number,"trainer_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "athlete_id": string,"created_at"?: string,"day_type"?: string,"id"?: string,"meal_plan_id": string,"name": string,"notes"?: string | null,"position"?: number,"target_carbs_g": number,"target_fat_g": number,"target_protein_g": number,"trainer_id": string,"updated_at"?: string
+                    "athlete_id": string,"created_at"?: string,"day_type"?: string,"id"?: string,"meal_plan_id": string,"name": string,"notes"?: string | null,"position"?: number,"trainer_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "athlete_id"?: string,"created_at"?: string,"day_type"?: string,"id"?: string,"meal_plan_id"?: string,"name"?: string,"notes"?: string | null,"position"?: number,"target_carbs_g"?: number,"target_fat_g"?: number,"target_protein_g"?: number,"trainer_id"?: string,"updated_at"?: string
+                    "athlete_id"?: string,"created_at"?: string,"day_type"?: string,"id"?: string,"meal_plan_id"?: string,"name"?: string,"notes"?: string | null,"position"?: number,"trainer_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -804,11 +804,20 @@ isOneToOne: false
             "accept_invitation":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"activate_meal_plan":
+{ Args: { "p_meal_plan_id": string }; Returns: undefined
+                           },
 "activate_mesocycle":
 { Args: { "p_mesocycle_id": string }; Returns: undefined
                            },
+"copy_meal_plan":
+{ Args: { "p_new_name": string,"p_source_id": string,"p_target_athlete_id": string }; Returns: string
+                           },
 "copy_mesocycle":
 { Args: { "new_name": string,"new_starts_on": string,"source_id": string,"target_athlete_id": string }; Returns: string
+                           },
+"duplicate_meal_option":
+{ Args: { "p_meal_option_id": string }; Returns: string
                            },
 "save_prescription":
 { Args: { "p_day_exercise_id": string,"p_only_this_week": boolean,"p_sets": Json,"p_week": number }; Returns: string
