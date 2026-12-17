@@ -186,7 +186,146 @@
   },
   "builder": {
     "title": "Programas",
-    "programTitle": "Programa"
+    "programTitle": "Programa",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "deleting": "Eliminando…",
+    "nameRequired": "Escribe un nombre.",
+    "nameTooLong": "El nombre no puede tener más de {{max}} caracteres.",
+    "programs": {
+      "description": "Tus plantillas de programa. Para dar una a un atleta, hazlo desde la ficha del atleta.",
+      "newName": "Nombre del nuevo programa",
+      "create": "Crear programa",
+      "creating": "Creando…",
+      "templatesTitle": "Plantillas",
+      "empty": "Aún no tienes plantillas. Crea la primera.",
+      "loadError": "No se han podido cargar tus programas."
+    },
+    "program": {
+      "loadError": "No se ha podido cargar el programa.",
+      "notFound": "Este programa no existe o ya no tienes acceso a él.",
+      "templateHint": "Plantilla: los cambios no afectan a las copias que ya tienen tus atletas.",
+      "athlete": "Atleta: {{name}}",
+      "noName": "sin nombre",
+      "startsOn": "Empieza el {{date}}",
+      "noStart": "Sin fecha de inicio",
+      "rename": "Renombrar",
+      "renameTitle": "Cambiar el nombre del programa",
+      "name": "Nombre",
+      "deleteTitle": "¿Eliminar «{{name}}»?",
+      "deleteDescription": "Se borrarán todos sus días, ejercicios y series. No se puede deshacer."
+    },
+    "status": {
+      "draft": "Borrador",
+      "active": "Activo",
+      "archived": "Archivado"
+    },
+    "week": {
+      "label": "Semana {{week}}",
+      "previous": "Semana anterior",
+      "next": "Semana siguiente",
+      "startsOn": "desde el {{date}}",
+      "current": "semana actual"
+    },
+    "days": {
+      "empty": "Este programa aún no tiene días. Añade el primero.",
+      "addTitle": "Añadir un día",
+      "newName": "Nombre del día",
+      "newNamePlaceholder": "Torso, Pierna…",
+      "add": "Añadir día",
+      "addWarmup": "Añadir día de calentamiento",
+      "warmupDefaultName": "Calentamiento y movilidad",
+      "warmupBadge": "Calentamiento",
+      "name": "Nombre",
+      "renameTitle": "Cambiar el nombre del día",
+      "renameNamed": "Cambiar el nombre de {{name}}",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "deleteNamed": "Eliminar {{name}}",
+      "deleteTitle": "¿Eliminar el día «{{name}}»?",
+      "deleteDescription": "Se borrarán sus ejercicios y sus series. No se puede deshacer."
+    },
+    "exercises": {
+      "empty": "Este día aún no tiene ejercicios.",
+      "add": "Añadir ejercicio",
+      "adding": "Añadiendo…",
+      "archived": "Archivado",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "notesNamed": "Notas de {{name}}",
+      "notesTitle": "Notas del entrenador",
+      "notesDescription": "Notas de {{name}} en este programa, además de las notas de técnica de la biblioteca.",
+      "notes": "Notas",
+      "deleteNamed": "Quitar {{name}}",
+      "deleteTitle": "¿Quitar «{{name}}» de este día?",
+      "deleteDescription": "Se borrarán sus series de todas las semanas. El ejercicio sigue en tu biblioteca.",
+      "pickerTitle": "Añadir ejercicio",
+      "pickerDescription": "Empieza con una serie de 8–12 repeticiones a RIR 1–2; después puedes cambiarla.",
+      "search": "Buscar",
+      "noResults": "Ningún ejercicio coincide con la búsqueda.",
+      "libraryEmpty": "Tu biblioteca no tiene ejercicios activos. Añádelos primero.",
+      "openLibrary": "Ir a la biblioteca",
+      "loadError": "No se ha podido cargar la biblioteca."
+    },
+    "sets": {
+      "setNumber": "{{number}}.",
+      "perSide": "x lado",
+      "none": "Sin series en esta semana.",
+      "changesThisWeek": "Cambia esta semana",
+      "edit": "Editar series"
+    },
+    "effort": {
+      "rir": "RIR",
+      "failure": "Fallo"
+    },
+    "technique": {
+      "myo_reps": "myo-reps",
+      "rest_pause": "rest-pause",
+      "drop_set": "drop set",
+      "partials": "parciales"
+    },
+    "setEditor": {
+      "title": "{{name}} · semana {{week}}",
+      "description": "Los cambios se aplican desde la semana {{week}}; las semanas anteriores no cambian.",
+      "setNumber": "Serie {{number}}",
+      "removeSet": "Quitar la serie {{number}}",
+      "addSet": "Añadir serie",
+      "reps": "Repeticiones",
+      "repsPlaceholder": "8/12, 20, 8/10 x lado",
+      "perSide": "Por lado",
+      "effort": "Esfuerzo",
+      "effortNone": "Sin esfuerzo",
+      "effortRir": "RIR",
+      "effortFailure": "Fallo",
+      "rirMin": "RIR mínimo",
+      "rirMax": "RIR máximo",
+      "technique": "Técnica",
+      "techniqueNone": "Ninguna",
+      "techniques": {
+        "myo_reps": "Myo-reps",
+        "rest_pause": "Rest-pause",
+        "drop_set": "Drop set",
+        "partials": "Parciales"
+      },
+      "notes": "Notas (opcional)",
+      "warmupNoEffort": "En el calentamiento las series no llevan esfuerzo ni técnica.",
+      "onlyThisWeek": "Solo esta semana",
+      "onlyThisWeekHelp": "La semana {{next}} vuelve a las series que tenía antes del cambio.",
+      "errors": {
+        "reps": "Escribe las repeticiones como 8/12, 8-12, 20 u 8/10 x lado, con el mínimo antes que el máximo.",
+        "rir": "Escribe un número del 0 al 10.",
+        "rirOrder": "El RIR máximo no puede ser menor que el mínimo."
+      }
+    },
+    "errors": {
+      "hasLogs": "No se puede eliminar: un atleta ya tiene entrenamientos registrados con esto.",
+      "oneWarmup": "Este programa ya tiene un día de calentamiento.",
+      "notFound": "Esto ya no existe o ya no tienes acceso. Vuelve a cargar la página.",
+      "invalidRequest": "No se han podido guardar los cambios. Revisa los datos e inténtalo de nuevo."
+    }
   },
   "athletes": {
     "title": "Atletas",
