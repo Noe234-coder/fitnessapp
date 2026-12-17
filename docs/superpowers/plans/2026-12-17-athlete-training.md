@@ -18,7 +18,7 @@
 - Route decisions use local state only (stored user + cached role hint); network errors never sign out; logout stays `signOut({ scope: 'local' })` through `authStore.logout()`.
 - Athlete writes only through the outbox, as upserts on the natural key (D12) with the key fields, the insert-required fields and the changed fields; deletes by natural key. `updated_at` is never sent.
 - Session id = UUID v5 of `` `${training_day_id}/${program_week}` `` in the repo's fixed namespace `TRAINING_SESSION_NAMESPACE`; set log ids = `crypto.randomUUID()`.
-- Persisted cache: only query keys starting with `'athlete'`, `maxAge` 30 days, `buster` = `` `v1:${userId}` ``; athlete queries use `networkMode: 'offlineFirst'` and `gcTime` 30 days.
+- Persisted cache: only query keys starting with `'athlete'`, `maxAge` 30 days, `buster` = `` `v1:${userId}` ``; athlete queries use `networkMode: 'offlineFirst'` and `gcTime: Infinity` (a 30-day timer overflows setTimeout and fires at once).
 - Errors: network/thrown, 5xx and 401 → retried at the next trigger; 42501, 23xxx, other 4xx, and a write that touched no row → `failed`, never retried automatically.
 - Every user-facing string in both `src/locales/es/common.json` and `src/locales/en/common.json` (namespaces `training.*`, `sync.*`, plus `home.myTraining`).
 - DB commands only under `flock /tmp/claude-1000/fitnessapp-db.lock` (shared local stack).
