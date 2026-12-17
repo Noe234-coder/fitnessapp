@@ -555,14 +555,14 @@ isOneToOne: false
                   ]
                 },"set_logs": {
                   Row: {
-                    "athlete_id": string,"created_at": string,"day_exercise_id": string,"id": string,"reps": number | null,"set_number": number,"training_day_id": string,"training_session_id": string,"updated_at": string,"weight_kg": number | null
+                    "athlete_id": string,"created_at": string,"day_exercise_id": string,"id": string,"note": string | null,"reps": number | null,"set_number": number,"training_day_id": string,"training_session_id": string,"updated_at": string,"weight_kg": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "athlete_id": string,"created_at"?: string,"day_exercise_id": string,"id"?: string,"reps"?: number | null,"set_number": number,"training_day_id": string,"training_session_id": string,"updated_at"?: string,"weight_kg"?: number | null
+                    "athlete_id": string,"created_at"?: string,"day_exercise_id": string,"id"?: string,"note"?: string | null,"reps"?: number | null,"set_number": number,"training_day_id": string,"training_session_id": string,"updated_at"?: string,"weight_kg"?: number | null
                   }
                   Update: {
-                    "athlete_id"?: string,"created_at"?: string,"day_exercise_id"?: string,"id"?: string,"reps"?: number | null,"set_number"?: number,"training_day_id"?: string,"training_session_id"?: string,"updated_at"?: string,"weight_kg"?: number | null
+                    "athlete_id"?: string,"created_at"?: string,"day_exercise_id"?: string,"id"?: string,"note"?: string | null,"reps"?: number | null,"set_number"?: number,"training_day_id"?: string,"training_session_id"?: string,"updated_at"?: string,"weight_kg"?: number | null
                   }
                   Relationships: [
                     {

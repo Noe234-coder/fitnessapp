@@ -460,7 +460,7 @@ select throws_ok(
 
 select throws_ok(
   $$ update public.set_logs set reps = -1 where id = '00000000-0000-0000-0000-000000002202' $$,
-  '23514', 'new row for relation "set_logs" violates check constraint "set_logs_reps_check"',
+  '23514', 'new row for relation "set_logs" violates check constraint "set_logs_reps_half_check"',
   'negative reps are rejected'
 );
 
@@ -622,7 +622,7 @@ select results_eq(
      where s.id = '00000000-0000-0000-0000-000000002202'
        and d.id = '00000000-0000-0000-0000-000000002402'
        and b.id = '00000000-0000-0000-0000-000000002502' $$,
-  $$ values (10::smallint, 57.50::numeric, 80.20::numeric, 85.0::numeric) $$,
+  $$ values (10::numeric, 57.50::numeric, 80.20::numeric, 85.0::numeric) $$,
   'the corrections are stored'
 );
 
