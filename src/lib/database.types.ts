@@ -803,6 +803,15 @@ isOneToOne: false
           Functions: {
             "accept_invitation":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"activate_mesocycle":
+{ Args: { "p_mesocycle_id": string }; Returns: undefined
+                           },
+"copy_mesocycle":
+{ Args: { "new_name": string,"new_starts_on": string,"source_id": string,"target_athlete_id": string }; Returns: string
+                           },
+"save_prescription":
+{ Args: { "p_day_exercise_id": string,"p_only_this_week": boolean,"p_sets": Json,"p_week": number }; Returns: string
                            }
           }
           Enums: {
