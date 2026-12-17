@@ -1,0 +1,68 @@
+import { supabase } from '@/lib/supabase'
+
+import type { SendResult } from './outbox'
+import { OUTBOX_TABLES, type OutboxEntry } from './outbox-rules'
+import { NoRowWrittenError } from './write-errors'
+
+// Sends one outbox entry with supabase-js (spec "Flush"): an upsert on the
+// natural key with the key fields plus the entry's fields, or a delete by
+// natural key. updated_at is never sent: the server trigger sets it.
+
+type Answer = {
+  data: Record<string, unknown>[] | null
+  error: { code: string; message: string } | null
+  status: number
+}
+
+/** The part of the query builder used here, for any outbox table. */
+type LooseTable = {
+  upsert(
+    values: Record<string, unknown>,
+    options: { onConflict: string },
+  ): { select(columns?: string): PromiseLike<Answer> }
+  delete(): {
+    match(query: Record<string, unknown>): {
+      select(columns: string): PromiseLike<Answer>
+    }
+  }
+  select(columns: string): {
+    match(query: Record<string, unknown>): PromiseLike<Answer>
+  }
+}
+
+function failure(answer: Answer): SendResult {
+  // Only the status and the code: never the row or the message's values.
+  return {
+    ok: false,
+    error: { status: answer.status, code: answer.error?.code ?? '' },
+  }
+}
+
+export async function sendEntry(entry: OutboxEntry): Promise<SendResult> {
+  const table = supabase.from(entry.table) as unknown as LooseTable
+  if (entry.op === 'upsert') {
+    const answer = await table
+      .upsert(
+        { ...entry.patch, ...entry.key },
+        { onConflict: OUTBOX_TABLES[entry.table].key.join(',') },
+      )
+      .select()
+    if (answer.error) return failure(answer)
+    const row = answer.data?.[0]
+    if (answer.data?.length !== 1 || !row) {
+      return { ok: false, error: new NoRowWrittenError() }
+    }
+    return { ok: true, row }
+  }
+
+  const answer = await table.delete().match(entry.key).select('id')
+  if (answer.error) return failure(answer)
+  if ((answer.data?.length ?? 0) > 0) return { ok: true, row: null }
+  // Nothing deleted: either the row never reached the server (it was
+  // created and removed offline), or RLS kept it (the link ended).
+  const check = await table.select('id').match(entry.key)
+  if (check.error) return failure(check)
+  return (check.data?.length ?? 0) === 0
+    ? { ok: true, row: null }
+    : { ok: false, error: new NoRowWrittenError() }
+}
