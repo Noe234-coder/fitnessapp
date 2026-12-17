@@ -129,7 +129,60 @@
   },
   "library": {
     "title": "Ejercicios",
-    "categoriesTitle": "Categorías de movimiento"
+    "categoriesTitle": "Categorías de movimiento",
+    "loadError": "No se ha podido cargar la biblioteca.",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "archived": "Archivado",
+    "nameRequired": "Escribe un nombre.",
+    "nameTooLong": "El nombre no puede tener más de {{max}} caracteres.",
+    "exercises": {
+      "add": "Añadir",
+      "search": "Buscar",
+      "searchPlaceholder": "Nombre del ejercicio",
+      "categoryFilter": "Categoría",
+      "allCategories": "Todas las categorías",
+      "showArchived": "Mostrar los archivados",
+      "manageCategories": "Gestionar categorías",
+      "empty": "Aún no tienes ejercicios. Añade el primero.",
+      "noResults": "Ningún ejercicio coincide con la búsqueda.",
+      "uncategorised": "Sin categoría",
+      "edit": "Editar {{name}}",
+      "archiveNamed": "Archivar {{name}}",
+      "unarchiveNamed": "Recuperar {{name}}"
+    },
+    "exerciseForm": {
+      "addTitle": "Nuevo ejercicio",
+      "editTitle": "Editar ejercicio",
+      "description": "Los ejercicios archivados no aparecen al crear programas, pero los programas que ya los usan los siguen mostrando.",
+      "name": "Nombre",
+      "category": "Categoría (opcional)",
+      "noCategory": "Sin categoría",
+      "archivedCategory": "{{name}} (archivada)",
+      "techniqueNotes": "Notas de técnica (opcional)",
+      "videoUrl": "Enlace al vídeo (opcional)",
+      "videoUrlInvalid": "Escribe un enlace completo que empiece por https://."
+    },
+    "categories": {
+      "description": "Ordena las categorías como quieras verlas en tu biblioteca.",
+      "newName": "Nueva categoría",
+      "add": "Añadir categoría",
+      "adding": "Añadiendo…",
+      "empty": "Aún no tienes categorías.",
+      "archivedTitle": "Archivadas",
+      "renameNamed": "Cambiar el nombre de {{name}}",
+      "renameTitle": "Cambiar el nombre",
+      "name": "Nombre",
+      "moveUp": "Subir {{name}}",
+      "moveDown": "Bajar {{name}}",
+      "archiveNamed": "Archivar {{name}}",
+      "unarchiveNamed": "Recuperar {{name}}"
+    },
+    "errors": {
+      "duplicateName": "Ya tienes otro con ese nombre. Elige uno distinto."
+    }
   },
   "builder": {
     "title": "Programas",

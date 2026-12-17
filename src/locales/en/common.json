@@ -129,7 +129,60 @@
   },
   "library": {
     "title": "Exercises",
-    "categoriesTitle": "Movement categories"
+    "categoriesTitle": "Movement categories",
+    "loadError": "The library could not be loaded.",
+    "retry": "Try again",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "archived": "Archived",
+    "nameRequired": "Enter a name.",
+    "nameTooLong": "The name can be at most {{max}} characters long.",
+    "exercises": {
+      "add": "Add",
+      "search": "Search",
+      "searchPlaceholder": "Exercise name",
+      "categoryFilter": "Category",
+      "allCategories": "All categories",
+      "showArchived": "Show archived",
+      "manageCategories": "Manage categories",
+      "empty": "You have no exercises yet. Add the first one.",
+      "noResults": "No exercise matches the search.",
+      "uncategorised": "Uncategorised",
+      "edit": "Edit {{name}}",
+      "archiveNamed": "Archive {{name}}",
+      "unarchiveNamed": "Restore {{name}}"
+    },
+    "exerciseForm": {
+      "addTitle": "New exercise",
+      "editTitle": "Edit exercise",
+      "description": "Archived exercises are not offered when building programs, but programs that already use them still show them.",
+      "name": "Name",
+      "category": "Category (optional)",
+      "noCategory": "Uncategorised",
+      "archivedCategory": "{{name}} (archived)",
+      "techniqueNotes": "Technique notes (optional)",
+      "videoUrl": "Video link (optional)",
+      "videoUrlInvalid": "Enter a full link that starts with https://."
+    },
+    "categories": {
+      "description": "Order the categories the way you want to see them in your library.",
+      "newName": "New category",
+      "add": "Add category",
+      "adding": "Adding…",
+      "empty": "You have no categories yet.",
+      "archivedTitle": "Archived",
+      "renameNamed": "Rename {{name}}",
+      "renameTitle": "Rename",
+      "name": "Name",
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "archiveNamed": "Archive {{name}}",
+      "unarchiveNamed": "Restore {{name}}"
+    },
+    "errors": {
+      "duplicateName": "You already have one with that name. Choose a different one."
+    }
   },
   "builder": {
     "title": "Programs",
