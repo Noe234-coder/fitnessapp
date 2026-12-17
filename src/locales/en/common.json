@@ -329,6 +329,70 @@
   },
   "athletes": {
     "title": "Athletes",
-    "athleteTitle": "Athlete"
+    "athleteTitle": "Athlete",
+    "loadError": "Your athletes could not be loaded.",
+    "retry": "Try again",
+    "empty": "You don't have any active athletes yet.",
+    "invite": "Invite an athlete",
+    "noName": "No name",
+    "selfName": "{{name}} (you)",
+    "notLinked": "This person is not one of your active athletes.",
+    "backToList": "See your athletes",
+    "blocks": {
+      "title": "Blocks",
+      "loadError": "Their blocks could not be loaded.",
+      "empty": "No blocks yet. Assign a program to get started.",
+      "assign": "Assign program",
+      "startsOn": "Starts {{date}}",
+      "noStartsOn": "No start date",
+      "open": "Open",
+      "copy": "Copy to new block",
+      "saveAsTemplate": "Save as template",
+      "savingAsTemplate": "Saving…",
+      "savedAsTemplate": "“{{name}}” has been saved as a template.",
+      "openTemplate": "Open the template",
+      "activate": "Activate",
+      "activateNeedsDate": "It needs a start date before it can be activated."
+    },
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "planForm": {
+      "assignTitle": "Assign program",
+      "assignDescription": "The whole template is copied for {{athlete}}: days, exercises and every week's sets. Changes to their block don't affect the template.",
+      "copyTitle": "Copy to new block",
+      "copyDescription": "A new draft block is created with the days, exercises and sets of “{{name}}”.",
+      "template": "Template",
+      "templatePlaceholder": "Choose a template",
+      "templateRequired": "Choose a template.",
+      "noTemplates": "You don't have any templates yet. Create one in Programs.",
+      "goToPrograms": "Go to Programs",
+      "name": "Block name",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "The name can't be longer than {{max}} characters.",
+      "copyName": "{{name}} (copy)",
+      "startsOn": "Start date (a Monday)",
+      "startsOnRequired": "Choose the start date.",
+      "startsOnNotMonday": "The start date must be a Monday.",
+      "cancel": "Cancel",
+      "submit": "Create block",
+      "submitting": "Creating…"
+    },
+    "activateDialog": {
+      "title": "Activate “{{name}}”?",
+      "description": "It will become {{athlete}}'s active block.",
+      "archivesCurrent": "The block that is active now, “{{name}}”, will be archived.",
+      "cancel": "Cancel",
+      "confirm": "Activate",
+      "confirming": "Activating…"
+    },
+    "errors": {
+      "notFound": "That block or template no longer exists. Reload the page and try again.",
+      "invalidRequest": "That couldn't be done with these details. Check that the start date is a Monday and try again.",
+      "forbidden": "You're not allowed to do this. This athlete may no longer be linked to you.",
+      "otherActive": "This athlete has another active block that you can't see (for example, from a previous trainer). This one can't be activated while that one is active."
+    }
   }
 }
