@@ -4,7 +4,8 @@ import { RouterProvider } from 'react-router/dom'
 
 import { AuthProvider } from '@/features/auth/auth-provider'
 import { PersistedQueries } from '@/features/sync/persisted-queries'
-import { startSync } from '@/features/sync/sync'
+import { outbox, startSync } from '@/features/sync/sync'
+import { registerTrainingCacheSync } from '@/features/training/training-cache-sync'
 import i18n from '@/lib/i18n'
 import { queryClient } from '@/lib/query-client'
 
@@ -14,6 +15,7 @@ import { UpdateBanner } from './update-banner'
 // The athlete's queries are persisted to IndexedDB and his writes go through
 // the Dexie outbox (features/sync). Started when this module loads, like the
 // auth store.
+registerTrainingCacheSync(outbox, queryClient)
 startSync()
 
 /**
