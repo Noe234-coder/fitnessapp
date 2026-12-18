@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { dayStatus } from './day-status'
+import { dayStatus, isLoggedSet } from './day-status'
 
 describe('dayStatus (D6)', () => {
   it('is done when the session is completed', () => {
@@ -40,5 +40,19 @@ describe('dayStatus (D6)', () => {
     expect(dayStatus({ completed_at: null, setCount: 0 }, 'current')).toBe(
       'pending',
     )
+  })
+})
+
+describe('isLoggedSet', () => {
+  const empty = { reps: null, weight_kg: null, note: null }
+
+  it('counts a set with reps, kg or a note', () => {
+    expect(isLoggedSet({ ...empty, reps: 0 })).toBe(true)
+    expect(isLoggedSet({ ...empty, weight_kg: 60 })).toBe(true)
+    expect(isLoggedSet({ ...empty, note: 'dolor' })).toBe(true)
+  })
+
+  it('does not count a set with every field empty', () => {
+    expect(isLoggedSet(empty)).toBe(false)
   })
 })

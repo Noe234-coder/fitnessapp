@@ -117,4 +117,57 @@ describe('createSessionWrites', () => {
     await h.writes.removeSet(setTarget(noSession, 4))
     expect(h.outbox.getSnapshot()).toEqual([])
   })
+
+  it('deletes a set whose reps, kg and note are all cleared', async () => {
+    const h = harness()
+    const sessionId = await sessionIdFor('day-1', 2)
+    const session: SessionRow = {
+      id: sessionId,
+      training_day_id: 'day-1',
+      program_week: 2,
+      performed_on: '2026-12-09',
+      completed_at: null,
+      notes: null,
+    }
+    const row: SetLogRow = {
+      id: 'set-x',
+      training_session_id: sessionId,
+      training_day_id: 'day-1',
+      day_exercise_id: 'de-1',
+      set_number: 1,
+      reps: 8,
+      weight_kg: 60,
+      note: null,
+    }
+    const target = { ...noSession, session }
+    await h.writes.saveSetFields(setTarget(target, 1, row), { reps: null })
+    expect(h.outbox.getSnapshot()[0]).toMatchObject({
+      op: 'upsert',
+      patch: { reps: null },
+    })
+    // The screen now shows reps cleared; clearing kg empties the set.
+    await h.writes.saveSetFields(setTarget(target, 1, { ...row, reps: null }), {
+      weight_kg: null,
+    })
+    expect(h.outbox.getSnapshot().map((entry) => entry.op)).toEqual(['delete'])
+  })
+
+  it('deletes a set cleared before the screen showed its first save', async () => {
+    const h = harness()
+    const first = h.writes.saveSetFields(setTarget(noSession, 1), { reps: 8 })
+    const second = h.writes.saveSetFields(setTarget(noSession, 1), {
+      reps: null,
+    })
+    await Promise.all([first, second])
+    const sets = h.outbox
+      .getSnapshot()
+      .filter((entry) => entry.table === 'set_logs')
+    expect(sets.map((entry) => entry.op)).toEqual(['delete'])
+  })
+
+  it('saves nothing when an empty set stays empty', async () => {
+    const h = harness()
+    await h.writes.saveSetFields(setTarget(noSession, 1), { note: null })
+    expect(h.outbox.getSnapshot()).toEqual([])
+  })
 })

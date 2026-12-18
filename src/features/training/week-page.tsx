@@ -9,7 +9,7 @@ import { FormError } from '@/features/auth/form-fields'
 import { LogoutButton } from '@/features/sync/logout-button'
 import { SyncErrors, SyncIndicator } from '@/features/sync/sync-status'
 
-import { dayStatus, type DayStatus } from './day-status'
+import { dayStatus, isLoggedSet, type DayStatus } from './day-status'
 import type { LogsData } from './logs-cache'
 import type { Block } from './training-api'
 import { useBlockLogs, usePlan } from './use-training'
@@ -210,8 +210,9 @@ function DayList({
       (row) => row.training_day_id === dayId && row.program_week === week,
     )
     const setCount = session
-      ? logs.setLogs.filter((row) => row.training_session_id === session.id)
-          .length
+      ? logs.setLogs.filter(
+          (row) => row.training_session_id === session.id && isLoggedSet(row),
+        ).length
       : 0
     return dayStatus(
       session ? { completed_at: session.completed_at, setCount } : null,

@@ -1,6 +1,7 @@
 import type { Outbox } from '@/lib/offline/outbox'
 import { rowKey, type OutboxChange } from '@/lib/offline/outbox-rules'
 
+import { isLoggedSet } from './day-status'
 import type { SessionRow, SetLogRow } from './logs-cache'
 import {
   sessionChange,
@@ -13,7 +14,8 @@ import {
 
 // The session screen's writes, all through the outbox (CLAUDE.md
 // "Offline"). The session row is created by the first write (a set, the
-// note, or "finish"), with today's local date as performed_on.
+// note, or "finish"), with today's local date as performed_on. A set whose
+// reps, kg and note are all cleared is deleted.
 //
 // The screen calls these without waiting, so they run one after another in
 // call order: a set removed right after it was typed is deleted after its
@@ -41,6 +43,21 @@ export type SessionWritesDeps = {
   today(): string
   /** A new random id for a set row. */
   newSetId(): string
+}
+
+type SetValues = {
+  reps: number | null
+  weight_kg: number | null
+  note: string | null
+}
+
+const EMPTY_SET: SetValues = { reps: null, weight_kg: null, note: null }
+
+/** The set fields a pending upsert's patch holds. */
+function pickSetFields(patch: Record<string, unknown>): Partial<SetValues> {
+  return Object.fromEntries(
+    Object.entries(patch).filter(([column]) => column in EMPTY_SET),
+  )
 }
 
 export function createSessionWrites(deps: SessionWritesDeps) {
@@ -110,8 +127,25 @@ export function createSessionWrites(deps: SessionWritesDeps) {
 
     saveSetFields(target: SetTarget, fields: SetFields): Promise<void> {
       return inOrder(async () => {
+        const deletion = setDelete({
+          ...target,
+          sessionId: await sessionIdOf(target),
+        })
+        const pending = pendingEntry(deletion)
+        const shown =
+          pending?.op === 'delete'
+            ? EMPTY_SET
+            : {
+                reps: target.existing?.reps ?? null,
+                weight_kg: target.existing?.weight_kg ?? null,
+                note: target.existing?.note ?? null,
+                ...pickSetFields(pending?.patch ?? {}),
+              }
+        if (!isLoggedSet({ ...shown, ...fields })) {
+          if (target.existing || pending) await outbox.enqueue(deletion)
+          return
+        }
         const sessionId = await ensureSession(target)
-        const pending = pendingEntry(setDelete({ ...target, sessionId }))
         const pendingId =
           pending?.op === 'upsert' && typeof pending.patch.id === 'string'
             ? pending.patch.id

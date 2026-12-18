@@ -12,6 +12,7 @@ import {
 } from '@/features/builder/prescription'
 import { outbox } from '@/features/sync/sync'
 
+import { isLoggedSet } from './day-status'
 import { DebouncedField } from './debounced-field'
 import { formatLastWeek, lastWeekLog, type LoggedSet } from './last-week'
 import type { LogsData, SessionRow } from './logs-cache'
@@ -304,7 +305,12 @@ function ExerciseCard({
           row.day_exercise_id === dayExercise.id,
       ) ?? [])
     : []
-  const maxLogged = Math.max(0, ...logged.map((row) => row.set_number))
+  // An empty row (every field cleared) keeps its id for the next save, but
+  // does not keep an extra set on screen.
+  const maxLogged = Math.max(
+    0,
+    ...logged.filter(isLoggedSet).map((row) => row.set_number),
+  )
   const rowCount = Math.max(sets.length, maxLogged, sets.length + extraRows)
 
   // Earlier weeks of this block, for "last week".
@@ -318,7 +324,9 @@ function ExerciseCard({
   )
   const history: LoggedSet[] = (logs?.setLogs ?? []).flatMap((row) => {
     const programWeek = weekBySession.get(row.training_session_id)
-    return programWeek !== undefined && row.day_exercise_id === dayExercise.id
+    return programWeek !== undefined &&
+      row.day_exercise_id === dayExercise.id &&
+      isLoggedSet(row)
       ? [{ ...row, program_week: programWeek }]
       : []
   })

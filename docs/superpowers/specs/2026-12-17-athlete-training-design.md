@@ -66,7 +66,9 @@ sent when there is signal.
 - The day list in `position` order, warm-up excluded. Each day shows its
   status for the shown week (D6):
   - **done**: a session with `completed_at` set;
-  - **incomplete**: a session with sets but no `completed_at`;
+  - **incomplete**: a session with sets but no `completed_at`. A set row
+    with reps, kg and note all empty is not a set: clearing all three
+    deletes the row;
   - **pending**: no session, current or future week;
   - **skipped**: no session, past week.
 
