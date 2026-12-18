@@ -3,17 +3,20 @@ import { queryOptions } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 
 import type { LogsData, SessionRow, SetLogRow } from './logs-cache'
+import { mondayOf, neededBlockIds } from './weeks'
 
-// The athlete's reads (spec "Offline core"): the trees of his two most
-// recent non-draft mesocycles, and his sessions and set logs for each of
-// them. Their keys start with 'athlete' and include his user id, so they
+// The athlete's reads (spec "Offline core"): the dates and statuses of all
+// his non-draft mesocycles, the trees of the ones the phone needs (this
+// week's block, the next one and the previous one: weeks.ts
+// neededBlockIds), and his sessions and set logs for each of those. Their
+// keys start with 'athlete' and include his user id, so they
 // are persisted to IndexedDB (only for him) and shown offline at once
 // (networkMode 'offlineFirst', set in lib/query-client.ts). Writes never go
 // through here: they go through the outbox.
 
 export const athleteKeys = {
   all: (userId: string) => ['athlete', userId] as const,
-  blocks: (userId: string) => ['athlete', userId, 'blocks'] as const,
+  plan: (userId: string) => ['athlete', userId, 'plan'] as const,
   logsAll: (userId: string) => ['athlete', userId, 'logs'] as const,
   logs: (userId: string, mesocycleId: string) =>
     ['athlete', userId, 'logs', mesocycleId] as const,
@@ -44,19 +47,16 @@ const BLOCK_TREE = `
   )
 `
 
-function selectBlocks(userId: string) {
+function selectTrees(userId: string, ids: string[]) {
   return supabase
     .from('mesocycles')
     .select(BLOCK_TREE)
     .eq('athlete_id', userId)
-    .neq('status', 'draft')
-    .not('starts_on', 'is', null)
-    .order('starts_on', { ascending: false })
-    .limit(2)
+    .in('id', ids)
 }
 
 type RawBlock = NonNullable<
-  Awaited<ReturnType<typeof selectBlocks>>['data']
+  Awaited<ReturnType<typeof selectTrees>>['data']
 >[number]
 type RawDay = RawBlock['training_days'][number]
 
@@ -114,17 +114,49 @@ export function toBlock(raw: RawBlock): Block | null {
   }
 }
 
-/** His two most recent non-draft blocks, latest start first. */
-export async function fetchBlocks(userId: string): Promise<Block[]> {
-  const { data, error } = await selectBlocks(userId)
-  if (error) throw new Error(`blocks: ${error.code}`)
-  return data.map(toBlock).filter((block) => block !== null)
+/** A non-draft block without its tree: what "in effect" is decided on. */
+export type BlockSummary = {
+  id: string
+  name: string
+  starts_on: string | null
+  status: string
 }
 
-export const blocksQuery = (userId: string) =>
+/** What the athlete screens read: every block's summary, needed trees. */
+export type AthletePlan = {
+  summaries: BlockSummary[]
+  /** The trees of neededBlockIds(summaries, this week), latest first. */
+  blocks: Block[]
+}
+
+/**
+ * His non-draft blocks (a handful of small rows: all of them, so the
+ * candidates are always complete), then the trees of the ones needed.
+ */
+export async function fetchPlan(userId: string): Promise<AthletePlan> {
+  const { data: summaries, error } = await supabase
+    .from('mesocycles')
+    .select('id, name, starts_on, status')
+    .eq('athlete_id', userId)
+    .neq('status', 'draft')
+    .not('starts_on', 'is', null)
+    .order('starts_on', { ascending: false })
+  if (error) throw new Error(`blocks: ${error.code}`)
+  const ids = neededBlockIds(summaries, mondayOf(new Date()))
+  if (ids.length === 0) return { summaries, blocks: [] }
+  const trees = await selectTrees(userId, ids)
+  if (trees.error) throw new Error(`blocks: ${trees.error.code}`)
+  const blocks = trees.data
+    .map(toBlock)
+    .filter((block) => block !== null)
+    .sort((a, b) => b.starts_on.localeCompare(a.starts_on))
+  return { summaries, blocks }
+}
+
+export const planQuery = (userId: string) =>
   queryOptions({
-    queryKey: athleteKeys.blocks(userId),
-    queryFn: () => fetchBlocks(userId),
+    queryKey: athleteKeys.plan(userId),
+    queryFn: () => fetchPlan(userId),
     enabled: userId !== '',
   })
 

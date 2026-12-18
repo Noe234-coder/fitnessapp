@@ -28,7 +28,7 @@ import type {
   PrescribedSet,
   TrainingDay,
 } from './training-api'
-import { useBlockLogs, useBlocks, useUserId } from './use-training'
+import { useBlockLogs, usePlan, useUserId } from './use-training'
 import { mondayOf, mondayOfProgramWeek, toLocalDate, weekTiming } from './weeks'
 
 /** The translations a prescribed set needs. */
@@ -57,15 +57,15 @@ export function SessionPage() {
   const { t } = useTranslation()
   const { trainingDayId = '', week: weekParam = '' } = useParams()
   const week = /^\d{1,2}$/.test(weekParam) ? Number(weekParam) : 0
-  const blocksQuery = useBlocks()
-  const blocks = blocksQuery.data ?? []
+  const planQuery = usePlan()
+  const blocks = planQuery.data?.blocks ?? []
   const logs = useBlockLogs(blocks)
   const block = blocks.find((candidate) =>
     candidate.days.some((day) => day.id === trainingDayId),
   )
   const day = block?.days.find((candidate) => candidate.id === trainingDayId)
 
-  if (blocksQuery.isPending) {
+  if (planQuery.isPending) {
     return (
       <main className="flex flex-1 flex-col py-6">
         <p role="status" className="text-sm text-muted-foreground">

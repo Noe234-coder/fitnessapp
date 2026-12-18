@@ -12,9 +12,10 @@ import { SyncErrors, SyncIndicator } from '@/features/sync/sync-status'
 import { dayStatus, type DayStatus } from './day-status'
 import type { LogsData } from './logs-cache'
 import type { Block } from './training-api'
-import { useBlockLogs, useBlocks } from './use-training'
+import { useBlockLogs, usePlan } from './use-training'
 import {
   addDays,
+  blockCandidates,
   blockInEffect,
   mondayOf,
   parseMondayParam,
@@ -51,10 +52,15 @@ export function WeekPage() {
   const [params, setParams] = useSearchParams()
   const todayMonday = mondayOf(new Date())
   const monday = parseMondayParam(params.get('on')) ?? todayMonday
-  const blocksQuery = useBlocks()
-  const blocks = blocksQuery.data ?? []
+  const planQuery = usePlan()
+  const summaries = planQuery.data?.summaries ?? []
+  const blocks = planQuery.data?.blocks ?? []
   const logs = useBlockLogs(blocks)
-  const block = blockInEffect(blocks, monday)
+  const inEffect = blockInEffect(summaries, monday)
+  // Only the trees of the blocks around this week are on the phone.
+  const block = inEffect
+    ? (blocks.find((candidate) => candidate.id === inEffect.id) ?? null)
+    : null
   const week = block ? programWeekOf(block.starts_on, monday) : null
   const timing = weekTiming(monday, todayMonday)
 
@@ -68,13 +74,13 @@ export function WeekPage() {
     setParams(next === todayMonday ? {} : { on: next }, { replace: true })
 
   let content
-  if (blocksQuery.isPending) {
+  if (planQuery.isPending) {
     content = (
       <p role="status" className="text-sm text-muted-foreground">
         {t('auth.loading')}
       </p>
     )
-  } else if (blocksQuery.isError && !blocksQuery.data) {
+  } else if (planQuery.isError && !planQuery.data) {
     content = (
       <div className="space-y-3">
         <FormError>{t('training.loadError')}</FormError>
@@ -82,16 +88,20 @@ export function WeekPage() {
           variant="outline"
           size="lg"
           className="h-11 w-full text-base"
-          onClick={() => void blocksQuery.refetch()}
+          onClick={() => void planQuery.refetch()}
         >
           {t('sync.retry')}
         </Button>
       </div>
     )
-  } else if (blocks.length === 0) {
+  } else if (blockCandidates(summaries).length === 0) {
     content = <p className="text-muted-foreground">{t('training.noBlock')}</p>
+  } else if (inEffect && !block) {
+    content = (
+      <p className="text-muted-foreground">{t('training.blockNotKept')}</p>
+    )
   } else if (!block || week === null) {
-    const first = blocks.at(-1)?.starts_on ?? monday
+    const first = blockCandidates(summaries).at(-1)?.starts_on ?? monday
     content = (
       <p className="text-muted-foreground">
         {t('training.beforeBlock', { date: formatDate(first) })}

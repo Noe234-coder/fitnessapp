@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   addDays,
+  blockCandidates,
   blockInEffect,
+  neededBlockIds,
   localDateString,
   mondayOf,
   parseMondayParam,
@@ -44,15 +46,15 @@ describe('programWeekOf', () => {
 })
 
 describe('blockInEffect', () => {
-  const old = { id: 'old', status: 'archived', starts_on: '2026-11-02' }
-  const next = { id: 'next', status: 'active', starts_on: '2026-12-21' }
+  const C = { id: 'C', status: 'archived', starts_on: '2026-12-07' }
+  const N = { id: 'N', status: 'active', starts_on: '2027-01-04' }
   const draft = { id: 'draft', status: 'draft', starts_on: '2026-12-14' }
-  const blocks = [next, old, draft]
+  const blocks = [N, C, draft]
 
   it('keeps the old block until the new one starts', () => {
-    expect(blockInEffect(blocks, '2026-12-14')).toBe(old)
-    expect(blockInEffect(blocks, '2026-12-21')).toBe(next)
-    expect(blockInEffect(blocks, '2027-01-04')).toBe(next)
+    expect(blockInEffect(blocks, '2026-12-14')).toBe(C)
+    expect(blockInEffect(blocks, '2027-01-04')).toBe(N)
+    expect(blockInEffect(blocks, '2027-02-01')).toBe(N)
   })
 
   it('ignores drafts and blocks without a start', () => {
@@ -65,7 +67,58 @@ describe('blockInEffect', () => {
   })
 
   it('is null before the first block', () => {
-    expect(blockInEffect(blocks, '2026-10-26')).toBeNull()
+    expect(blockInEffect(blocks, '2026-11-30')).toBeNull()
+  })
+
+  it('ignores a future block replaced by another one (scenario A)', () => {
+    // C active, then N (Jan 4) activated, then N2 (Jan 4) activated:
+    // activate_mesocycle archived C, then N.
+    const N1 = { id: 'N', status: 'archived', starts_on: '2027-01-04' }
+    const N2 = { id: 'N2', status: 'active', starts_on: '2027-01-04' }
+    const all = [N2, N1, C]
+    expect(blockCandidates(all).map((block) => block.id)).toEqual(['N2', 'C'])
+    expect(blockInEffect(all, '2026-12-14')).toBe(C)
+    expect(blockInEffect(all, '2027-01-04')).toBe(N2)
+  })
+
+  it('ignores a future block that was undone (scenario B)', () => {
+    // N (Jan 4) activated, then C activated again: N is archived.
+    const C2 = { ...C, status: 'active' }
+    const N1 = { id: 'N', status: 'archived', starts_on: '2027-01-04' }
+    const all = [N1, C2]
+    expect(blockInEffect(all, '2027-01-04')).toBe(C2)
+    expect(blockInEffect(all, '2027-02-01')).toBe(C2)
+  })
+
+  it('uses the archived blocks when nothing is active (link ended)', () => {
+    const old = { id: 'old', status: 'archived', starts_on: '2026-09-07' }
+    const all = [C, old]
+    expect(blockCandidates(all)).toEqual([C, old])
+    expect(blockInEffect(all, '2026-10-05')).toBe(old)
+    expect(blockInEffect(all, '2026-12-14')).toBe(C)
+  })
+})
+
+describe('neededBlockIds', () => {
+  const old = { id: 'old', status: 'archived', starts_on: '2026-09-07' }
+  const C = { id: 'C', status: 'archived', starts_on: '2026-11-02' }
+  const N = { id: 'N', status: 'active', starts_on: '2027-01-04' }
+
+  it("caches this week's block, the next one and the previous one", () => {
+    expect(neededBlockIds([N, C, old], '2026-12-14')).toEqual(['C', 'N', 'old'])
+  })
+
+  it('caches the current and previous blocks when nothing is next', () => {
+    expect(neededBlockIds([N, C, old], '2027-01-11')).toEqual(['N', 'C'])
+  })
+
+  it('caches the first block before it starts', () => {
+    expect(neededBlockIds([N], '2026-12-14')).toEqual(['N'])
+  })
+
+  it('never caches a superseded block', () => {
+    const N1 = { id: 'N1', status: 'archived', starts_on: '2027-01-04' }
+    expect(neededBlockIds([N, N1, C], '2026-12-14')).toEqual(['C', 'N'])
   })
 })
 

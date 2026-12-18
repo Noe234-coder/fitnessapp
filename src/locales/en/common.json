@@ -402,6 +402,7 @@
     "loadError": "Your plan could not be loaded. Check your connection and try again.",
     "noBlock": "Your trainer hasn't assigned you a plan yet.",
     "beforeBlock": "Your plan starts the week of {{date}}.",
+    "blockNotKept": "This block is no longer kept on the phone: only the current, previous and next ones are.",
     "noDays": "This block has no training days yet.",
     "week": {
       "label": "Week {{week}}",

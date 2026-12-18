@@ -107,7 +107,7 @@
 **Files:** `src/features/training/training-api.ts` (queries), `training-writes.ts` + `training-writes.test.ts`, `use-training.ts` (hooks with overlay).
 
 **Produces:**
-- `athleteKeys.blocks(userId)`, `athleteKeys.logs(userId, mesocycleId)`; `blocksQuery(userId)` (two latest non-draft mesocycles with starts_on, tree incl. warm-up and `exercise(name, technique_notes, video_url)`), `logsQuery(userId, block)` (`{ dayIds; sessions; setLogs }`, paged by 1000).
+- `athleteKeys.plan(userId)`, `athleteKeys.logs(userId, mesocycleId)`; `planQuery(userId)` (`{ summaries, blocks }`: every non-draft dated mesocycle's id, name, starts_on and status, and the trees of `neededBlockIds` (in effect this week, next, previous) incl. warm-up and `exercise(name, technique_notes, video_url)`), `logsQuery(userId, block)` (`{ dayIds; sessions; setLogs }`, paged by 1000).
 - `TRAINING_SESSION_NAMESPACE`; `sessionIdFor(dayId, week): Promise<string>`; `sessionChange(args: { userId; dayId; week; sessionId; performedOn: string; fields: { completed_at?; notes? } })`; `setChange(args: { userId; dayId; week; sessionId; dayExerciseId; setNumber; setId: string; fields })`; `setDelete(…)`. All return `OutboxChange`.
 - `registerTrainingCacheSync(outbox, queryClient)`.
 

@@ -50,21 +50,76 @@ export function mondayOfProgramWeek(startsOn: string, week: number): string {
   return addDays(startsOn, (week - 1) * 7)
 }
 
+type BlockLike = { id: string; status: string; starts_on: string | null }
+
 /**
- * The block in effect for the week starting on `monday`: the non-draft
- * mesocycle with the latest `starts_on` on or before it. A block activated
- * early (the old one is archived at once) takes over only on its start.
+ * The blocks that can be in effect (spec "Week view"):
+ * `activate_mesocycle()` archives the previous active block, so archived
+ * blocks include superseded ones (a next block replaced by another, or
+ * undone by re-activating the old one). The candidates are the active
+ * block plus the archived blocks that start before it; with no active
+ * block (the link ended), every archived block. Drafts and undated blocks
+ * never count. Latest start first.
  */
-export function blockInEffect<
-  T extends { status: string; starts_on: string | null },
->(blocks: readonly T[], monday: string): T | null {
-  let best: T | null = null
-  for (const block of blocks) {
-    if (block.status === 'draft' || block.starts_on === null) continue
-    if (block.starts_on > monday) continue
-    if (best === null || block.starts_on > (best.starts_on ?? '')) best = block
-  }
-  return best
+export function blockCandidates<T extends BlockLike>(
+  blocks: readonly T[],
+): T[] {
+  const dated = blocks.filter(
+    (block) => block.status !== 'draft' && block.starts_on !== null,
+  )
+  const active = dated.find((block) => block.status === 'active')
+  const candidates = active
+    ? dated.filter(
+        (block) =>
+          block === active ||
+          (block.status === 'archived' &&
+            (block.starts_on ?? '') < (active.starts_on ?? '')),
+      )
+    : dated.filter((block) => block.status === 'archived')
+  return candidates.sort((a, b) =>
+    (b.starts_on ?? '').localeCompare(a.starts_on ?? ''),
+  )
+}
+
+/**
+ * The block in effect for the week starting on `monday`: the candidate
+ * with the latest `starts_on` on or before it. A block activated early
+ * (the old one is archived at once) takes over only on its start.
+ */
+export function blockInEffect<T extends BlockLike>(
+  blocks: readonly T[],
+  monday: string,
+): T | null {
+  return (
+    blockCandidates(blocks).find(
+      (block) => (block.starts_on ?? '') <= monday,
+    ) ?? null
+  )
+}
+
+/**
+ * The blocks whose trees the phone keeps (spec "Offline core"): the one in
+ * effect this week, the next one if it starts later, and the previous one
+ * (for looking back across the change). Before the first block: that one.
+ */
+export function neededBlockIds<T extends BlockLike>(
+  blocks: readonly T[],
+  todayMonday: string,
+): string[] {
+  const candidates = blockCandidates(blocks)
+  const current = blockInEffect(candidates, todayMonday)
+  const later = candidates.filter(
+    (block) => (block.starts_on ?? '') > todayMonday,
+  )
+  const next = later.at(-1) ?? null
+  const previous = current
+    ? (candidates.find(
+        (block) => (block.starts_on ?? '') < (current.starts_on ?? ''),
+      ) ?? null)
+    : null
+  return [current, next, previous]
+    .filter((block): block is T => block !== null)
+    .map((block) => block.id)
 }
 
 export type WeekTiming = 'past' | 'current' | 'future'

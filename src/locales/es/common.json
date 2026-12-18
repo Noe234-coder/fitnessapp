@@ -402,6 +402,7 @@
     "loadError": "No se ha podido cargar tu plan. Comprueba la conexión e inténtalo de nuevo.",
     "noBlock": "Tu entrenador aún no te ha asignado un plan.",
     "beforeBlock": "Tu plan empieza la semana del {{date}}.",
+    "blockNotKept": "Este bloque ya no se guarda en el teléfono: solo el actual, el anterior y el siguiente.",
     "noDays": "Este bloque aún no tiene días de entrenamiento.",
     "week": {
       "label": "Semana {{week}}",

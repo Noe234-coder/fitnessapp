@@ -4,7 +4,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { useOutboxEntries } from '@/features/sync/use-outbox'
 
 import { overlayLogs, type LogsData } from './logs-cache'
-import { blocksQuery, logsQuery, type Block } from './training-api'
+import { logsQuery, planQuery, type Block } from './training-api'
 
 /** The signed-in user's id ('' while there is none). */
 export function useUserId(): string {
@@ -12,13 +12,13 @@ export function useUserId(): string {
   return user?.id ?? ''
 }
 
-/** His two most recent non-draft blocks. */
-export function useBlocks() {
-  return useQuery(blocksQuery(useUserId()))
+/** His blocks: every summary, and the trees the phone keeps. */
+export function usePlan() {
+  return useQuery(planQuery(useUserId()))
 }
 
 /**
- * The logs of every cached block (both are cached for offline use), keyed
+ * The logs of every block whose tree is cached (for offline use), keyed
  * by mesocycle id, with the pending outbox entries applied.
  */
 export function useBlockLogs(blocks: readonly Block[]) {
