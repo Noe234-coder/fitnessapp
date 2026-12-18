@@ -399,7 +399,6 @@
   },
   "training": {
     "title": "Entrenamiento",
-    "home": "Inicio",
     "loadError": "No se ha podido cargar tu plan. Comprueba la conexión e inténtalo de nuevo.",
     "noBlock": "Tu entrenador aún no te ha asignado un plan.",
     "beforeBlock": "Tu plan empieza la semana del {{date}}.",
@@ -458,7 +457,7 @@
     "offline": "Sin conexión. Tus cambios se guardan en el móvil.",
     "offlinePending": "Sin conexión. Cambios guardados en el móvil: {{count}}",
     "failed": "Cambios sin enviar: {{count}}",
-    "groupTitle": "{{day}}, semana {{week}}: cambios sin enviar: {{count}}",
+    "groupTitle": "{{label}}: cambios sin enviar: {{count}}",
     "unknownDay": "Entrenamiento",
     "retry": "Reintentar",
     "discard": "Descartar",
@@ -476,6 +475,13 @@
       "description": "Tienes cambios sin enviar o borradores en este móvil: {{count}}. Si cierras sesión ahora, se perderán.",
       "confirm": "Cerrar sesión y perderlos",
       "cancel": "Cancelar"
+    },
+    "context": {
+      "session": "{{day}}, semana {{week}}",
+      "meals": "Comidas, {{date}}",
+      "daily": "Diario, {{date}}",
+      "checkin": "Check-in, semana del {{date}}",
+      "measurements": "Medidas, {{date}}"
     }
   },
   "nutrition": {
@@ -720,5 +726,31 @@
       "deleteTitle": "¿Quitar «{{name}}»?",
       "deleteDescription": "Se quita este alimento de la opción."
     }
+  },
+  "nav": {
+    "label": "Secciones",
+    "training": "Entreno",
+    "meals": "Comidas",
+    "daily": "Diario",
+    "checkin": "Check-in",
+    "trainer": "Entrenador",
+    "comingSoon": "Esta sección llega pronto."
+  },
+  "meals": {
+    "title": "Comidas"
+  },
+  "daily": {
+    "title": "Diario"
+  },
+  "checkin": {
+    "title": "Check-in",
+    "tabs": {
+      "label": "Check-in o medidas",
+      "checkin": "Check-in",
+      "measurements": "Medidas"
+    }
+  },
+  "measurements": {
+    "title": "Medidas"
   }
 }

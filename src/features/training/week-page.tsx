@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon, HomeIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
@@ -8,7 +8,6 @@ import { useAuth } from '@/features/auth/auth-context'
 import { FormError } from '@/features/auth/form-fields'
 import { NoConnectionScreen } from '@/features/auth/screens'
 import { LogoutButton } from '@/features/sync/logout-button'
-import { SyncErrors, SyncIndicator } from '@/features/sync/sync-status'
 
 import { dayStatus, isLoggedSet, type DayStatus } from './day-status'
 import type { LogsData } from './logs-cache'
@@ -34,19 +33,11 @@ const STATUS_VARIANT: Record<DayStatus, 'default' | 'secondary' | 'outline'> = {
   skipped: 'outline',
 }
 
-/** Finds a training day's name in the cached blocks. */
-function dayNameIn(blocks: readonly Block[]) {
-  return (trainingDayId: string) =>
-    blocks
-      .flatMap((block) => block.days)
-      .find((day) => day.id === trainingDayId)?.name ?? null
-}
-
 /**
  * The athlete's week (spec "Week view"): the block in effect for the shown
- * week, its training days with their status, arrows to other weeks, the
- * sync indicator and the changes that could not be sent. Everything comes
- * from the cache, so it works offline.
+ * week, its training days with their status, and arrows to other weeks.
+ * The sync line and the changes that could not be sent are in the athlete
+ * shell. Everything comes from the cache, so it works offline.
  */
 export function WeekPage() {
   const { t, i18n } = useTranslation()
@@ -130,14 +121,6 @@ export function WeekPage() {
   return (
     <main className="flex flex-1 flex-col gap-5 py-6">
       <div className="space-y-2">
-        {role === 'trainer' ? (
-          <Button asChild variant="ghost" size="lg" className="-ml-2.5">
-            <Link to="/">
-              <HomeIcon aria-hidden />
-              {t('training.home')}
-            </Link>
-          </Button>
-        ) : null}
         <h1 className="text-3xl font-semibold tracking-tight">
           {t('training.title')}
         </h1>
@@ -183,9 +166,6 @@ export function WeekPage() {
           {t('training.week.current')}
         </Button>
       ) : null}
-
-      <SyncIndicator />
-      <SyncErrors dayName={dayNameIn(blocks)} />
 
       {content}
 

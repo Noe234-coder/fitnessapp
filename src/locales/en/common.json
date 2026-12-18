@@ -399,7 +399,6 @@
   },
   "training": {
     "title": "Training",
-    "home": "Home",
     "loadError": "Your plan could not be loaded. Check your connection and try again.",
     "noBlock": "Your trainer hasn't assigned you a plan yet.",
     "beforeBlock": "Your plan starts the week of {{date}}.",
@@ -458,7 +457,7 @@
     "offline": "Offline. Your changes are saved on this phone.",
     "offlinePending": "Offline. Changes saved on this phone: {{count}}",
     "failed": "Changes not sent: {{count}}",
-    "groupTitle": "{{day}}, week {{week}}: changes not sent: {{count}}",
+    "groupTitle": "{{label}}: changes not sent: {{count}}",
     "unknownDay": "Workout",
     "retry": "Retry",
     "discard": "Discard",
@@ -476,6 +475,13 @@
       "description": "You have unsent changes or drafts on this phone: {{count}}. If you log out now, they will be lost.",
       "confirm": "Log out and lose them",
       "cancel": "Cancel"
+    },
+    "context": {
+      "session": "{{day}}, week {{week}}",
+      "meals": "Meals, {{date}}",
+      "daily": "Daily, {{date}}",
+      "checkin": "Check-in, week of {{date}}",
+      "measurements": "Measurements, {{date}}"
     }
   },
   "nutrition": {
@@ -720,5 +726,31 @@
       "deleteTitle": "Remove “{{name}}”?",
       "deleteDescription": "This food is removed from the option."
     }
+  },
+  "nav": {
+    "label": "Sections",
+    "training": "Training",
+    "meals": "Meals",
+    "daily": "Daily",
+    "checkin": "Check-in",
+    "trainer": "Trainer",
+    "comingSoon": "This section is coming soon."
+  },
+  "meals": {
+    "title": "Meals"
+  },
+  "daily": {
+    "title": "Daily log"
+  },
+  "checkin": {
+    "title": "Check-in",
+    "tabs": {
+      "label": "Check-in or measurements",
+      "checkin": "Check-in",
+      "measurements": "Measurements"
+    }
+  },
+  "measurements": {
+    "title": "Measurements"
   }
 }
