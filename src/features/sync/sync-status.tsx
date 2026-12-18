@@ -88,8 +88,14 @@ export function SyncErrors({
         >
           <p className="font-medium">
             {t('sync.groupTitle', {
-              day: dayName(group.context.trainingDayId) ?? t('sync.unknownDay'),
-              week: group.context.programWeek,
+              day:
+                (group.context.kind === 'session'
+                  ? dayName(group.context.trainingDayId)
+                  : null) ?? t('sync.unknownDay'),
+              week:
+                group.context.kind === 'session'
+                  ? group.context.programWeek
+                  : 0,
               count: group.entries.length,
             })}
           </p>

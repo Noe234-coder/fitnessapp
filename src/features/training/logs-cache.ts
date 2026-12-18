@@ -59,7 +59,10 @@ function pick<T>(row: Record<string, unknown>, columns: readonly string[]): T {
 }
 
 function belongsTo(data: LogsData, entry: OutboxEntry): boolean {
-  return data.dayIds.includes(entry.context.trainingDayId)
+  return (
+    entry.context.kind === 'session' &&
+    data.dayIds.includes(entry.context.trainingDayId)
+  )
 }
 
 /** The block's logs with the pending outbox entries applied on top. */

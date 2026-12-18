@@ -48,7 +48,11 @@ describe('sessionChange', () => {
         notes: 'Bien',
       },
       group: 'session-id',
-      context: { trainingDayId: target.dayId, programWeek: 3 },
+      context: {
+        kind: 'session',
+        trainingDayId: target.dayId,
+        programWeek: 3,
+      },
     })
     expect(change.patch).not.toHaveProperty('updated_at')
   })

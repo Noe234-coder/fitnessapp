@@ -5,7 +5,12 @@
 
 import type { WriteErrorReason } from './write-errors'
 
-/** The tables the outbox writes, with their natural keys (D12). */
+/**
+ * The tables the outbox writes, with their natural keys (D12) and the
+ * fields an athlete changes. Only `training_sessions` sends its `id` (a
+ * UUID v5, the same on every device); every other row gets its id from the
+ * server default and is identified by its natural key (upsertPayload).
+ */
 export const OUTBOX_TABLES = {
   training_sessions: {
     key: ['training_day_id', 'program_week'],
@@ -13,23 +18,91 @@ export const OUTBOX_TABLES = {
     mutable: ['completed_at', 'notes'],
     /** Other entries of the same group depend on this row existing. */
     parent: true,
+    /** The patch's `id` is sent (and is the same on every device). */
+    sendsId: true,
   },
   set_logs: {
     key: ['training_session_id', 'day_exercise_id', 'set_number'],
     mutable: ['reps', 'weight_kg', 'note'],
     parent: false,
+    sendsId: false,
+  },
+  meal_logs: {
+    key: ['athlete_id', 'meal_id', 'logged_on'],
+    mutable: ['meal_option_id'],
+    parent: false,
+    sendsId: false,
+  },
+  daily_metrics: {
+    key: ['athlete_id', 'recorded_on'],
+    mutable: ['fasted_weight_kg', 'steps', 'sleep_minutes', 'stress'],
+    parent: false,
+    sendsId: false,
+  },
+  weekly_checkins: {
+    key: ['athlete_id', 'week_starts_on'],
+    mutable: [
+      'training_adherence',
+      'recovery',
+      'can_progress',
+      'energy',
+      'motivation',
+      'training_notes',
+      'diet_adherence',
+      'satiety',
+      'diet_satisfaction',
+      'diet_notes',
+      'diet_missed_reason',
+      'sleep_quality',
+      'message_to_trainer',
+    ],
+    parent: false,
+    sendsId: false,
+  },
+  body_measurements: {
+    key: ['athlete_id', 'measured_on'],
+    mutable: [
+      'chest_cm',
+      'biceps_left_cm',
+      'biceps_right_cm',
+      'upper_abdomen_cm',
+      'navel_cm',
+      'hip_cm',
+      'glute_cm',
+      'quad_left_cm',
+      'quad_right_cm',
+      'calf_left_cm',
+      'calf_right_cm',
+      'neck_cm',
+    ],
+    parent: false,
+    sendsId: false,
   },
 } as const satisfies Record<
   string,
-  { key: readonly string[]; mutable: readonly string[]; parent: boolean }
+  {
+    key: readonly string[]
+    mutable: readonly string[]
+    parent: boolean
+    sendsId: boolean
+  }
 >
 
 export type OutboxTable = keyof typeof OUTBOX_TABLES
 
 export type KeyValues = Record<string, string | number>
 
-/** What the athlete sees an error group as: "Torso, semana 3". */
-export type OutboxContext = { trainingDayId: string; programWeek: number }
+/**
+ * Which screen a change comes from, to label its error group (dates are
+ * local `YYYY-MM-DD`): "Torso, semana 3", "Comidas, 12 dic", "Diario, 12
+ * dic", "Check-in, semana del 8 dic", "Medidas, 12 dic".
+ */
+export type OutboxContext =
+  | { kind: 'session'; trainingDayId: string; programWeek: number }
+  | { kind: 'meals'; date: string }
+  | { kind: 'daily'; date: string }
+  | { kind: 'checkin'; weekStartsOn: string }
+  | { kind: 'measurements'; date: string }
 
 /** A change the app asks the outbox to send. */
 export type OutboxChange = {
@@ -43,7 +116,11 @@ export type OutboxChange = {
    * changed fields only. Never `updated_at`. Ignored for a delete.
    */
   patch: Record<string, unknown>
-  /** The parent row the change belongs to: the training session id. */
+  /**
+   * The parent row the change belongs to: the training session id for a
+   * session and its sets; the row's own rowKey for a table with no parent
+   * (standaloneChange).
+   */
   group: string
   context: OutboxContext
 }
@@ -66,6 +143,23 @@ export type OutboxEntry = NewOutboxEntry & { seq: number }
 export function rowKey(table: OutboxTable, key: KeyValues): string {
   const values = OUTBOX_TABLES[table].key.map((column) => String(key[column]))
   return `${table}:${values.join('|')}`
+}
+
+/** A change to a row with no parent: its group is its own row key. */
+export function standaloneChange(
+  change: Omit<OutboxChange, 'group'>,
+): OutboxChange {
+  return { ...change, group: rowKey(change.table, change.key) }
+}
+
+/**
+ * An entry stored before contexts had a `kind` (step 8: training only)
+ * gets `kind: 'session'`; any other entry is returned as is.
+ */
+export function withContextKind(entry: OutboxEntry): OutboxEntry {
+  if ('kind' in entry.context) return entry
+  const legacy = entry.context as { trainingDayId: string; programWeek: number }
+  return { ...entry, context: { kind: 'session', ...legacy } }
 }
 
 function nullMutableFields(table: OutboxTable): Record<string, null> {
@@ -138,7 +232,7 @@ export function isHeld(entry: OutboxEntry, entries: OutboxEntry[]): boolean {
 
 /** Failed changes, as the athlete sees and handles them. */
 export type ErrorGroup = {
-  /** `group:<session id>` or `entry:<entry id>`. */
+  /** `group:<parent id>` or `entry:<entry id>`. */
   key: string
   context: OutboxContext
   entries: OutboxEntry[]

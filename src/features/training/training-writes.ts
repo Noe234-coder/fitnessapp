@@ -1,4 +1,4 @@
-import type { OutboxChange } from '@/lib/offline/outbox-rules'
+import type { OutboxChange, OutboxContext } from '@/lib/offline/outbox-rules'
 import { uuidV5 } from '@/lib/offline/uuid-v5'
 
 // The outbox changes of the session screen (spec "Day / session screen",
@@ -38,8 +38,12 @@ export type SetFields = {
   note?: string | null
 }
 
-function context(target: SessionTarget) {
-  return { trainingDayId: target.dayId, programWeek: target.week }
+function context(target: SessionTarget): OutboxContext {
+  return {
+    kind: 'session',
+    trainingDayId: target.dayId,
+    programWeek: target.week,
+  }
 }
 
 /**

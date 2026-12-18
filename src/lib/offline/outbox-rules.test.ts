@@ -6,12 +6,19 @@ import {
   errorGroups,
   isHeld,
   mergeChange,
+  OUTBOX_TABLES,
   rowKey,
+  standaloneChange,
+  withContextKind,
   type OutboxChange,
   type OutboxEntry,
 } from './outbox-rules'
 
-const CONTEXT = { trainingDayId: 'day-1', programWeek: 3 }
+const CONTEXT = {
+  kind: 'session',
+  trainingDayId: 'day-1',
+  programWeek: 3,
+} as const
 
 function setChange(
   setNumber: number,
@@ -260,5 +267,99 @@ describe('applyOverlay', () => {
       'set_logs',
     )
     expect(result).toEqual([row(1, 8)])
+  })
+})
+
+describe('the wave 2 tables', () => {
+  function dailyChange(
+    patch: Record<string, unknown>,
+    date = '2026-12-12',
+  ): OutboxChange {
+    return standaloneChange({
+      userId: 'a1',
+      table: 'daily_metrics',
+      key: { athlete_id: 'a1', recorded_on: date },
+      op: 'upsert',
+      patch,
+      context: { kind: 'daily', date },
+    })
+  }
+
+  it('groups a row with no parent by its own row key', () => {
+    expect(dailyChange({ steps: 9000 }).group).toBe(
+      'daily_metrics:a1|2026-12-12',
+    )
+    const meal = standaloneChange({
+      userId: 'a1',
+      table: 'meal_logs',
+      key: { athlete_id: 'a1', meal_id: 'm1', logged_on: '2026-12-12' },
+      op: 'delete',
+      patch: {},
+      context: { kind: 'meals', date: '2026-12-12' },
+    })
+    expect(meal.group).toBe('meal_logs:a1|m1|2026-12-12')
+  })
+
+  it('never holds such a row, and a failure of it is a group of its own', () => {
+    const failed = stored(dailyChange({ steps: 1 }), {
+      status: 'failed',
+      lastError: 'constraint',
+    })
+    const other = stored(dailyChange({ steps: 2 }, '2026-12-13'))
+    expect(isHeld(other, [failed, other])).toBe(false)
+    expect(errorGroups([failed, other])).toEqual([
+      {
+        key: `entry:${failed.id}`,
+        context: { kind: 'daily', date: '2026-12-12' },
+        entries: [failed],
+        reason: 'constraint',
+      },
+    ])
+  })
+
+  it('adds a new daily row with its unset fields null', () => {
+    const result = applyOverlay(
+      [],
+      [stored(dailyChange({ steps: 9000 }))],
+      'daily_metrics',
+    )
+    expect(result).toEqual([
+      {
+        athlete_id: 'a1',
+        recorded_on: '2026-12-12',
+        fasted_weight_kg: null,
+        steps: 9000,
+        sleep_minutes: null,
+        stress: null,
+      },
+    ])
+  })
+
+  it('lists every check-in answer and measurement site', () => {
+    expect(OUTBOX_TABLES.weekly_checkins.mutable).toHaveLength(13)
+    expect(OUTBOX_TABLES.body_measurements.mutable).toHaveLength(12)
+    expect(OUTBOX_TABLES.weekly_checkins.key).toEqual([
+      'athlete_id',
+      'week_starts_on',
+    ])
+    expect(OUTBOX_TABLES.body_measurements.key).toEqual([
+      'athlete_id',
+      'measured_on',
+    ])
+  })
+})
+
+describe('withContextKind', () => {
+  it("tags a step 8 entry's context as a session", () => {
+    const legacy = {
+      ...stored(setChange(1, 'upsert', { reps: 8 })),
+      context: { trainingDayId: 'day-1', programWeek: 3 },
+    } as unknown as OutboxEntry
+    expect(withContextKind(legacy).context).toEqual(CONTEXT)
+  })
+
+  it('leaves a tagged context as it is', () => {
+    const entry = stored(setChange(1, 'upsert', { reps: 8 }))
+    expect(withContextKind(entry)).toBe(entry)
   })
 })
