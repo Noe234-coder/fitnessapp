@@ -154,19 +154,39 @@ set search_path = ''
 as $$
 declare
   caller_id uuid := (select auth.uid());
+  plan_athlete_id uuid;
   target public.meal_plans%rowtype;
 begin
   if p_meal_plan_id is null then
     raise exception 'invalid_request';
   end if;
 
-  -- The row lock makes two activations of the same plan wait for each other.
+  select p.athlete_id
+  into plan_athlete_id
+  from public.meal_plans p
+  where p.id = p_meal_plan_id
+    and p.trainer_id = caller_id;
+
+  if plan_athlete_id is null then
+    raise exception 'not_found';
+  end if;
+
+  -- Lock every plan of this athlete from this trainer, in id order, before
+  -- reading the status: two activations for the same athlete then run one
+  -- after the other (the second sees the first's result) instead of both
+  -- archiving the old plan and one failing on the one-active index.
+  perform 1
+  from public.meal_plans p
+  where p.athlete_id = plan_athlete_id
+    and p.trainer_id = caller_id
+  order by p.id
+  for update;
+
   select p.*
   into target
   from public.meal_plans p
   where p.id = p_meal_plan_id
-    and p.trainer_id = caller_id
-  for update;
+    and p.trainer_id = caller_id;
 
   if target.id is null then
     raise exception 'not_found';
@@ -193,7 +213,7 @@ end;
 $$;
 
 comment on function public.activate_meal_plan(uuid) is
-  'Makes one of the caller''s meal plans (draft or archived) the athlete''s active one: archives the athlete''s current active plan from the same trainer, if any, then activates this one. A no-op if it is already active. Errors are stable codes in the message: not_found (no such plan of the caller), invalid_request.';
+  'Makes one of the caller''s meal plans (draft or archived) the athlete''s active one: archives the athlete''s current active plan from the same trainer, if any, then activates this one. It first locks all of that athlete''s plans from the trainer (in id order), so concurrent activations run one after the other. A no-op if it is already active. Errors are stable codes in the message: not_found (no such plan of the caller), invalid_request.';
 
 revoke all on function public.activate_meal_plan(uuid) from public, anon;
 grant execute on function public.activate_meal_plan(uuid) to authenticated;
