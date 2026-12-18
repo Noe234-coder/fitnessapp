@@ -15,6 +15,7 @@ import { roundTo } from './decimal'
 import type { FoodInput } from './food-form'
 import type { ItemInput } from './item-form'
 import { sortByDisplayOrder, type Macros } from './macros'
+import { planSwapSave } from './swap-save'
 import { NutritionError, nutritionErrorKey } from './nutrition-errors'
 import type { SwapInput } from './swap-form'
 
@@ -202,17 +203,6 @@ export async function saveSwap(input: {
   swap: SwapInput
 }): Promise<void> {
   ensureOnline()
-  if (input.id !== null) {
-    checkOneRow(
-      await supabase
-        .from('food_swaps')
-        .update(input.swap)
-        .eq('id', input.id)
-        .select('id'),
-    )
-    return
-  }
-
   const existing = await supabase
     .from('food_swaps')
     .select('id, archived_at')
@@ -221,9 +211,22 @@ export async function saveSwap(input: {
     .eq('to_food_id', input.swap.to_food_id)
     .maybeSingle()
   if (existing.error) fail(existing.error)
-  if (existing.data && existing.data.archived_at === null) {
+  const plan = planSwapSave(input.id, existing.data)
+
+  if (plan.kind === 'exists') {
     throw new NutritionError('nutrition.errors.swapExists')
   }
+  if (plan.kind === 'update') {
+    checkOneRow(
+      await supabase
+        .from('food_swaps')
+        .update(input.swap)
+        .eq('id', plan.id)
+        .select('id'),
+    )
+    return
+  }
+  // insert, or restore the archived row of the pair with the new values.
   checkOneRow(
     await supabase
       .from('food_swaps')
@@ -233,6 +236,11 @@ export async function saveSwap(input: {
       )
       .select('id'),
   )
+  // An edited swap that moved to a restored pair is archived, not left
+  // behind as a second swap.
+  if (plan.kind === 'restore' && plan.archiveId !== null) {
+    await setSwapArchived({ id: plan.archiveId, archived: true })
+  }
 }
 
 export async function setSwapArchived(input: {
