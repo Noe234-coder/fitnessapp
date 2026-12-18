@@ -5,11 +5,15 @@ import { createGatedPersister } from '@/lib/offline/query-persistence'
 import { sendEntry } from '@/lib/offline/send'
 import { queryClient } from '@/lib/query-client'
 
+import { createRetryTimer, retryWaiting } from './retry-timer'
+
 // The app's outbox and persisted cache, wired to the auth state (spec
 // "Offline core"):
 // - only the signed-in user's entries are sent and shown;
-// - flushes on app open, window focus, the `online` event, and after each
-//   write (outbox.enqueue), one tab at a time (Web Locks);
+// - flushes on app open, window focus, the page becoming visible, the
+//   `online` event, and after each write (outbox.enqueue), one tab at a
+//   time (Web Locks); while a retryable error waits and the device is
+//   online, again after 30 s, 60 s, … at most every 5 min (retry-timer.ts);
 // - any sign-out clears the query cache, in memory and persisted, but keeps
 //   the outbox: those entries are sent when the same user signs in again.
 //   The logout button also clears his entries (clearOfflineDataForLogout).
@@ -77,6 +81,19 @@ export function startSync(): () => void {
   let lastStatus = authStore.getState().status
   if (lastStatus === 'signed_out') void clearQueryCache()
 
+  const retryTimer = createRetryTimer({
+    run: refresh,
+    setTimer: (fn, ms) => window.setTimeout(fn, ms),
+    clearTimer: (id) => window.clearTimeout(id),
+  })
+  const stopFlushed = outbox.onFlushed(() => {
+    retryTimer.update(
+      navigator.onLine &&
+        currentUserId() !== null &&
+        retryWaiting(outbox.getSnapshot()),
+    )
+  })
+
   const stopAuth = authStore.subscribe(() => {
     const { status } = authStore.getState()
     const user = currentUserId()
@@ -86,17 +103,29 @@ export function startSync(): () => void {
     if (signedOutNow || switchedUser) void clearQueryCache()
     if (user !== lastUser) {
       lastUser = user
+      retryTimer.cancel()
       refresh()
     }
   })
 
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') refresh()
+  }
+  const onOffline = () => retryTimer.cancel()
+
   window.addEventListener('focus', refresh)
   window.addEventListener('online', refresh)
+  window.addEventListener('offline', onOffline)
+  document.addEventListener('visibilitychange', onVisible)
   refresh()
 
   return () => {
     stopAuth()
+    stopFlushed()
+    retryTimer.cancel()
     window.removeEventListener('focus', refresh)
     window.removeEventListener('online', refresh)
+    window.removeEventListener('offline', onOffline)
+    document.removeEventListener('visibilitychange', onVisible)
   }
 }

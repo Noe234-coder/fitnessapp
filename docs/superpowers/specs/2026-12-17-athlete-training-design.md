@@ -126,8 +126,11 @@ sent when there is signal.
 - **Overlay:** the athlete screens show server data with the pending
   outbox entries applied on top. A reload with entries still pending shows
   the athlete's own changes, never older values.
-- **Flush:** on app open, on window focus, on the `online` event and right
-  after each write.
+- **Flush:** on app open, on window focus, when the page becomes visible,
+  on the `online` event and right after each write. While an entry waits
+  after a retryable error and the device is online, again after 30 s, 60 s,
+  … at most every 5 minutes. One tab at a time (a Web Lock, when the
+  browser has them); each request is aborted after 15 s (then retried).
   - One at a time, in `createdAt` order, so a session always goes before
     its sets.
   - Upserts go through supabase-js `upsert(…, { onConflict: <natural key> })`
