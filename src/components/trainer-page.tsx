@@ -35,8 +35,9 @@ export function TrainerPage({
             {t('common.back')}
           </Link>
         </Button>
-        <div className="flex items-start justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight break-words">
+        {/* Wraps: on a narrow phone the action drops below a long title. */}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="min-w-0 text-3xl font-semibold tracking-tight break-words">
             {title}
           </h1>
           {online && action ? <div className="shrink-0">{action}</div> : null}
