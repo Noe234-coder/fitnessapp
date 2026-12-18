@@ -38,7 +38,7 @@
 ### Task 1: Migration — half reps and set notes
 
 **Files:**
-- Create: `supabase/migrations/<ts>_set_log_halves_and_notes.sql` (`npx supabase migration new set_log_halves_and_notes </dev/null`)
+- Create: `supabase/migrations/20261218090000_set_log_halves_and_notes.sql` (created with `npx supabase migration new set_log_halves_and_notes </dev/null`, then renamed so it sorts after step 7's `20261217202734_meal_builder.sql`)
 - Create: `supabase/tests/database/11_set_log_halves.test.sql`
 - Modify: `supabase/tests/database/06_athlete_logs.test.sql` (the negative-reps test names the new constraint)
 - Regenerate: `src/lib/database.types.ts`

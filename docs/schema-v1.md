@@ -368,7 +368,7 @@ Plus `supabase/tests/database/*.test.sql`, and `supabase/seed.sql` with test-onl
 The copy function for templates and plans is written in step 6 with the builder, with its own test.
 Step 6 added it, with the prescription save and activation functions, in `…_create_builder_functions` (`copy_mesocycle`, `save_prescription`, `activate_mesocycle`; tests in `08_builder_functions`).
 When a link ends (`trainer_athletes.ended_at` set, a trainer change), the trigger `archive_plans_on_link_end` (`…_archive_plans_on_link_end`) archives the athlete's active mesocycle and meal plan from that trainer, so the new trainer can activate his own (tests in `09_link_end`).
-Step 8 changed `set_logs` in `…_set_log_halves_and_notes`: `reps` became `numeric(4,1)` in half steps (`set_logs_reps_half_check`) and `note` was added (tests in `11_set_log_halves`).
+Step 8 changed `set_logs` in `20261218090000_set_log_halves_and_notes` (after step 7's `…_meal_builder`): `reps` became `numeric(4,1)` in half steps (`set_logs_reps_half_check`) and `note` was added (tests in `11_set_log_halves`).
 Everything runs on the local stack only. Pushing to the hosted project is a separate step, done after confirmation.
 
 ## 8. Not in v1, and where each fits later
