@@ -19,7 +19,7 @@
 
 begin;
 
-select plan(60);
+select plan(63);
 
 -- ---------------------------------------------------------------------------
 -- Test helpers (as postgres; rolled back at the end). They run as the caller.
@@ -156,6 +156,19 @@ values
    '00000000-0000-0000-0000-000000001023', '00000000-0000-0000-0000-0000000010f4', 0, 150.5, 'g'),
   ('00000000-0000-0000-0000-000000001035', tests.user_id('t2'), tests.user_id('b1'),
    '00000000-0000-0000-0000-000000001024', '00000000-0000-0000-0000-0000000010f5', 0, 50, 'g');
+
+-- A plan T1 wrote for X while X was his athlete (the link has ended since).
+insert into public.meal_plans (id, trainer_id, athlete_id, name, status)
+values ('00000000-0000-0000-0000-000000001004', tests.user_id('t1'), tests.user_id('x'),
+        'Plan antiguo de X', 'draft');
+
+insert into public.meals (id, trainer_id, athlete_id, meal_plan_id, name, position, day_type)
+values ('00000000-0000-0000-0000-000000001014', tests.user_id('t1'), tests.user_id('x'),
+        '00000000-0000-0000-0000-000000001004', 'Cena', 0, 'all');
+
+insert into public.meal_options (id, trainer_id, athlete_id, meal_id, position)
+values ('00000000-0000-0000-0000-000000001025', tests.user_id('t1'), tests.user_id('x'),
+        '00000000-0000-0000-0000-000000001014', 0);
 
 -- ---------------------------------------------------------------------------
 -- Schema changes
@@ -499,6 +512,25 @@ select throws_ok(
   $$ select public.activate_meal_plan(null) $$,
   'P0001', 'invalid_request',
   'activating no plan gives invalid_request'
+);
+
+-- X's link with T1 has ended: T1 no longer reaches the plan he wrote for X.
+select throws_ok(
+  $$ select public.copy_meal_plan('00000000-0000-0000-0000-000000001004', tests.user_id('a1'), 'De X') $$,
+  'P0001', 'not_found',
+  'T1 cannot copy the plan of X, a former athlete: not_found'
+);
+
+select throws_ok(
+  $$ select public.duplicate_meal_option('00000000-0000-0000-0000-000000001025') $$,
+  'P0001', 'not_found',
+  'T1 cannot duplicate an option of X''s plan: not_found'
+);
+
+select throws_ok(
+  $$ select public.activate_meal_plan('00000000-0000-0000-0000-000000001004') $$,
+  'P0001', 'not_found',
+  'T1 cannot activate X''s plan: not_found'
 );
 
 -- As postgres: T1 cannot read B1's plan.
