@@ -9,6 +9,7 @@ const trainerLinks = [
   { to: '/trainer/programs', label: 'home.programs' },
   { to: '/trainer/athletes', label: 'home.athletes' },
   { to: '/trainer/exercises', label: 'home.exercises' },
+  { to: '/trainer/foods', label: 'home.foods' },
   { to: '/trainer/invites', label: 'home.inviteAthlete' },
 ] as const
 

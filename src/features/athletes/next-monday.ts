@@ -10,7 +10,7 @@ function pad(value: number, length: number): string {
 }
 
 /** A local date as `YYYY-MM-DD`. */
-function toIsoDate(date: Date): string {
+export function toIsoDate(date: Date): string {
   return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`
 }
 
