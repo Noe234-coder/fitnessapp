@@ -37,6 +37,15 @@ describe('classifyWriteError', () => {
     expect(
       classifyWriteError({ status: 0, code: '', message: 'AbortError' }),
     ).toEqual({ retry: true, reason: 'network' })
+    // What postgrest-js answers when AbortSignal.timeout() fires (send.ts):
+    // status 0, whatever the code, is never a constraint error.
+    expect(
+      classifyWriteError({
+        status: 0,
+        code: '23',
+        message: 'TimeoutError: signal timed out',
+      }),
+    ).toEqual({ retry: true, reason: 'network' })
     expect(
       classifyWriteError(new DOMException('timeout', 'TimeoutError')),
     ).toEqual({
