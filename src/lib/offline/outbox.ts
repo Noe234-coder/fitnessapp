@@ -126,11 +126,17 @@ export function createOutbox(deps: OutboxDeps) {
       }
 
       const { retry, reason } = classifyWriteError(result.error)
-      await update(entry.seq, (current) => ({
-        ...current,
-        lastError: reason,
-        status: retry ? current.status : 'failed',
-      }))
+      await update(entry.seq, (current) =>
+        // Changed while it was being sent: the refusal was for the old
+        // values, so the new revision stays pending and is sent again.
+        current.revision === entry.revision
+          ? {
+              ...current,
+              lastError: reason,
+              status: retry ? current.status : 'failed',
+            }
+          : { ...current, lastError: retry ? reason : null },
+      )
       await reload()
       // Retried at the next trigger (focus, online, a new write), not now.
       if (retry) break

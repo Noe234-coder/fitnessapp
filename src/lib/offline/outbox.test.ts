@@ -176,6 +176,30 @@ describe('flush', () => {
     expect(await h.storage.list('a1')).toEqual([])
   })
 
+  it('leaves a newer revision pending when the sent one is refused', async () => {
+    const h = harness()
+    await enqueueOffline(h, setChange(1, { reps: 8 }))
+    let release: (result: SendResult) => void = () => undefined
+    h.send.mockImplementationOnce(
+      (entry) =>
+        new Promise((resolve) => {
+          h.sent.push(structuredClone(entry))
+          release = resolve
+        }),
+    )
+    const flushing = h.outbox.flush()
+    await vi.waitFor(() => expect(h.send).toHaveBeenCalledOnce())
+    h.setOnline(false)
+    await h.outbox.enqueue(setChange(1, { reps: 9 }))
+    h.setOnline(true)
+    release({ ok: false, error: { status: 400, code: '23514' } })
+    await flushing
+    // The refusal was for reps 8; reps 9 was sent again and accepted.
+    expect(h.send).toHaveBeenCalledTimes(2)
+    expect(h.sent[1]?.patch).toEqual({ reps: 9 })
+    expect(await h.storage.list('a1')).toEqual([])
+  })
+
   it('stops at a retryable error and keeps the entries', async () => {
     const h = harness()
     await enqueueOffline(h, sessionChange(), setChange(1, { reps: 8 }))
