@@ -5,8 +5,6 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -43,6 +41,8 @@ import {
   type Owner,
 } from './nutrition-api'
 import { nutritionErrorKey } from './nutrition-errors'
+import { DialogCancelButton, PendingDialog } from './pending-dialog'
+import { useDialogPending } from './pending-dialog-context'
 import { useFormError } from './use-form-error'
 
 /**
@@ -66,7 +66,7 @@ export function ItemDialog({
 }) {
   const { t } = useTranslation()
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <PendingDialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
@@ -88,7 +88,7 @@ export function ItemDialog({
           />
         ) : null}
       </DialogContent>
-    </Dialog>
+    </PendingDialog>
   )
 }
 
@@ -157,6 +157,7 @@ function ItemForm({
       ? updateItem({ id: item.id, item: input })
       : addItem({ option, item: input, position }),
   )
+  useDialogPending(save.isPending)
   const submit = form.handleSubmit((input) =>
     save.mutate(input, { onSuccess: onSaved }),
   )
@@ -246,16 +247,7 @@ function ItemForm({
         <FormError>{t(nutritionErrorKey(save.error))}</FormError>
       ) : null}
       <DialogFooter>
-        <DialogClose asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="h-11 text-base"
-          >
-            {t('nutrition.cancel')}
-          </Button>
-        </DialogClose>
+        <DialogCancelButton />
         <Button
           type="submit"
           size="lg"

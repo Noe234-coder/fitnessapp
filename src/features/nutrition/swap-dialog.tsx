@@ -5,8 +5,6 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -33,6 +31,8 @@ import {
   type Swap,
 } from './nutrition-api'
 import { nutritionErrorKey } from './nutrition-errors'
+import { DialogCancelButton, PendingDialog } from './pending-dialog'
+import { useDialogPending } from './pending-dialog-context'
 import {
   GROUP_LABELS,
   NUTRIENT_GROUPS,
@@ -59,7 +59,7 @@ export function SwapDialog({
 }) {
   const { t } = useTranslation()
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <PendingDialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
@@ -84,7 +84,7 @@ export function SwapDialog({
           />
         ) : null}
       </DialogContent>
-    </Dialog>
+    </PendingDialog>
   )
 }
 
@@ -133,6 +133,7 @@ function SwapForm({
   const save = useNutritionMutation((input: SwapInput) =>
     saveSwap({ trainerId, id: swap?.id ?? null, swap: input }),
   )
+  useDialogPending(save.isPending)
   const submit = form.handleSubmit((input) =>
     save.mutate(input, { onSuccess: onSaved }),
   )
@@ -237,16 +238,7 @@ function SwapForm({
         <FormError>{t(nutritionErrorKey(save.error))}</FormError>
       ) : null}
       <DialogFooter>
-        <DialogClose asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="h-11 text-base"
-          >
-            {t('nutrition.cancel')}
-          </Button>
-        </DialogClose>
+        <DialogCancelButton />
         <Button
           type="submit"
           size="lg"

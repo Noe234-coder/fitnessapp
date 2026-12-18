@@ -12,8 +12,6 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -43,6 +41,8 @@ import {
   type Owner,
 } from './nutrition-api'
 import { nutritionErrorKey } from './nutrition-errors'
+import { DialogCancelButton, PendingDialog } from './pending-dialog'
+import { useDialogPending } from './pending-dialog-context'
 
 /**
  * One option of a meal: its macros (computed from its items), its
@@ -334,7 +334,7 @@ function OptionDialog({
 }) {
   const { t } = useTranslation()
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <PendingDialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="text-lg">
@@ -348,7 +348,7 @@ function OptionDialog({
           <OptionForm option={option} onSaved={() => onOpenChange(false)} />
         ) : null}
       </DialogContent>
-    </Dialog>
+    </PendingDialog>
   )
 }
 
@@ -365,6 +365,7 @@ function OptionForm({
   const [notes, setNotes] = useState(option.notes ?? '')
   const [tooLong, setTooLong] = useState(false)
   const save = useNutritionMutation(updateOption)
+  useDialogPending(save.isPending)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -415,16 +416,7 @@ function OptionForm({
         <FormError>{t(nutritionErrorKey(save.error))}</FormError>
       ) : null}
       <DialogFooter>
-        <DialogClose asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="h-11 text-base"
-          >
-            {t('nutrition.cancel')}
-          </Button>
-        </DialogClose>
+        <DialogCancelButton />
         <Button
           type="submit"
           size="lg"

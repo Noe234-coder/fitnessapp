@@ -6,8 +6,6 @@ import { useParams } from 'react-router'
 import { TrainerPage } from '@/components/trainer-page'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -35,6 +33,8 @@ import {
   type MealPlanTree,
 } from './nutrition-api'
 import { nutritionErrorKey } from './nutrition-errors'
+import { DialogCancelButton, PendingDialog } from './pending-dialog'
+import { useDialogPending } from './pending-dialog-context'
 import { PlanStatusBadge } from './plan-status'
 import { TargetHistory, TotalsPanel } from './totals-panel'
 
@@ -247,7 +247,7 @@ function GuidelinesDialog({
 }) {
   const { t } = useTranslation()
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <PendingDialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
@@ -264,7 +264,7 @@ function GuidelinesDialog({
           <GuidelinesForm tree={tree} onSaved={() => onOpenChange(false)} />
         ) : null}
       </DialogContent>
-    </Dialog>
+    </PendingDialog>
   )
 }
 
@@ -279,6 +279,7 @@ function GuidelinesForm({
   const id = useId()
   const [text, setText] = useState(tree.guidelines ?? '')
   const save = useNutritionMutation(updateMealPlan)
+  useDialogPending(save.isPending)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -307,16 +308,7 @@ function GuidelinesForm({
         <FormError>{t(nutritionErrorKey(save.error))}</FormError>
       ) : null}
       <DialogFooter>
-        <DialogClose asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="h-11 text-base"
-          >
-            {t('nutrition.cancel')}
-          </Button>
-        </DialogClose>
+        <DialogCancelButton />
         <Button
           type="submit"
           size="lg"

@@ -4,8 +4,6 @@ import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -37,6 +35,8 @@ import {
   useNutritionMutation,
 } from './nutrition-api'
 import { nutritionErrorKey } from './nutrition-errors'
+import { DialogCancelButton, PendingDialog } from './pending-dialog'
+import { useDialogPending } from './pending-dialog-context'
 
 /**
  * "Copy a plan": any meal plan of any of his active athletes (this one
@@ -57,7 +57,7 @@ export function CopyPlanDialog({
 }) {
   const { t } = useTranslation()
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <PendingDialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
@@ -72,7 +72,7 @@ export function CopyPlanDialog({
         </DialogHeader>
         {open ? <CopyPlanForm athleteId={athleteId} /> : null}
       </DialogContent>
-    </Dialog>
+    </PendingDialog>
   )
 }
 
@@ -91,6 +91,7 @@ function CopyPlanForm({ athleteId }: { athleteId: string }) {
   const [nameEdited, setNameEdited] = useState(false)
   const [error, setError] = useState<NameError | null>(null)
   const copy = useNutritionMutation(copyMealPlan)
+  useDialogPending(copy.isPending)
 
   if (athletes.isPending || plans.isPending) return <Loading />
   if (athletes.isError || plans.isError) {
@@ -146,16 +147,7 @@ function CopyPlanForm({ athleteId }: { athleteId: string }) {
           {t('nutrition.plans.noSources')}
         </p>
         <DialogFooter>
-          <DialogClose asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="h-11 text-base"
-            >
-              {t('nutrition.cancel')}
-            </Button>
-          </DialogClose>
+          <DialogCancelButton />
         </DialogFooter>
       </div>
     )
@@ -213,16 +205,7 @@ function CopyPlanForm({ athleteId }: { athleteId: string }) {
         <FormError>{t(nutritionErrorKey(copy.error))}</FormError>
       ) : null}
       <DialogFooter>
-        <DialogClose asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="h-11 text-base"
-          >
-            {t('nutrition.cancel')}
-          </Button>
-        </DialogClose>
+        <DialogCancelButton />
         <Button
           type="submit"
           size="lg"
