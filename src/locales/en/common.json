@@ -571,7 +571,8 @@
       "dateRequired": "Choose a date.",
       "note": "Note (optional)",
       "notePlaceholder": "Start of the cutting phase",
-      "overwriteHint": "If a target is already saved on that date, it is replaced."
+      "overwriteHint": "If a target is already saved on that date, it is replaced.",
+      "vsFutureTarget": "Against the target starting on {{date}}:"
     },
     "history": {
       "title": "Target history",

@@ -178,16 +178,31 @@ describe('dayTotals', () => {
 })
 
 describe('latestTargets', () => {
-  it('picks the latest effective_on per day type', () => {
+  const today = '2026-12-18'
+
+  it('picks the latest effective_on up to today, per day type', () => {
     const rows = [
       { id: '1', day_type: 'training', effective_on: '2026-11-01' },
       { id: '2', day_type: 'training', effective_on: '2026-12-14' },
       { id: '3', day_type: 'rest', effective_on: '2026-11-01' },
       { id: '4', day_type: 'training', effective_on: '2026-12-01' },
+      { id: '5', day_type: 'training', effective_on: '2026-12-28' },
+      { id: '6', day_type: 'rest', effective_on: '2026-12-18' },
     ]
-    const latest = latestTargets(rows)
+    const latest = latestTargets(rows, today)
+    expect(latest.training?.id).toBe('2')
+    expect(latest.rest?.id).toBe('6')
+    expect(latestTargets([], today)).toEqual({ training: null, rest: null })
+  })
+
+  it('falls back to the earliest future target when none has started', () => {
+    const rows = [
+      { id: '1', day_type: 'training', effective_on: '2027-01-11' },
+      { id: '2', day_type: 'training', effective_on: '2026-12-21' },
+      { id: '3', day_type: 'rest', effective_on: '2026-12-01' },
+    ]
+    const latest = latestTargets(rows, today)
     expect(latest.training?.id).toBe('2')
     expect(latest.rest?.id).toBe('3')
-    expect(latestTargets([])).toEqual({ training: null, rest: null })
   })
 })

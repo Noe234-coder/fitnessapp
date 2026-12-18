@@ -571,7 +571,8 @@
       "dateRequired": "Elige una fecha.",
       "note": "Nota (opcional)",
       "notePlaceholder": "Inicio etapa de déficit",
-      "overwriteHint": "Si ya hay un objetivo guardado en esa fecha, se sustituye."
+      "overwriteHint": "Si ya hay un objetivo guardado en esa fecha, se sustituye.",
+      "vsFutureTarget": "Frente al objetivo que empieza el {{date}}:"
     },
     "history": {
       "title": "Historial de objetivos",

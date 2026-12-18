@@ -131,17 +131,27 @@ export function dayTotals(meals: readonly MealForTotals[]): {
   return { training: total('training'), rest: total('rest') }
 }
 
-/** The saved target with the latest effective date, per day type. */
+/**
+ * The saved target in force on `today` (YYYY-MM-DD), per day type: the
+ * latest effective_on up to today (D9). When every row of a day type starts
+ * later, the earliest of them (the screen shows its date).
+ */
 export function latestTargets<
   T extends { day_type: string; effective_on: string },
->(rows: readonly T[]): { training: T | null; rest: T | null } {
-  const latest = (dayType: string) =>
-    rows
-      .filter((row) => row.day_type === dayType)
-      .reduce<T | null>(
-        (best, row) =>
-          best === null || row.effective_on > best.effective_on ? row : best,
-        null,
+>(rows: readonly T[], today: string): { training: T | null; rest: T | null } {
+  const pick = (dayType: string) => {
+    const ofType = rows.filter((row) => row.day_type === dayType)
+    const started = ofType.filter((row) => row.effective_on <= today)
+    if (started.length > 0) {
+      return started.reduce((best, row) =>
+        row.effective_on > best.effective_on ? row : best,
       )
-  return { training: latest('training'), rest: latest('rest') }
+    }
+    return ofType.reduce<T | null>(
+      (best, row) =>
+        best === null || row.effective_on < best.effective_on ? row : best,
+      null,
+    )
+  }
+  return { training: pick('training'), rest: pick('rest') }
 }

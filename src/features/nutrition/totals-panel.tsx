@@ -54,7 +54,8 @@ export function TotalsPanel({
   const { t, i18n } = useTranslation()
   const targets = useMacroTargets(athleteId)
   const [saveOpen, setSaveOpen] = useState(false)
-  const latest = latestTargets(targets.data ?? [])
+  const today = toIsoDate(new Date())
+  const latest = latestTargets(targets.data ?? [], today)
 
   return (
     <section
@@ -78,9 +79,12 @@ export function TotalsPanel({
             <MacroLine macros={totals[dayType]} className="block text-base" />
             {target ? (
               <p className="text-sm text-muted-foreground">
-                {t('nutrition.totals.vsTarget', {
-                  date: formatDate(target.effective_on, i18n.language),
-                })}{' '}
+                {t(
+                  target.effective_on > today
+                    ? 'nutrition.totals.vsFutureTarget'
+                    : 'nutrition.totals.vsTarget',
+                  { date: formatDate(target.effective_on, i18n.language) },
+                )}{' '}
                 <DiffLine
                   diff={diffMacros(totals[dayType], targetMacros(target))}
                 />
