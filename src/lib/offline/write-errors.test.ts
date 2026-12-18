@@ -22,6 +22,29 @@ describe('classifyWriteError', () => {
     })
   })
 
+  it('retries a timeout (408) and rate limiting (429)', () => {
+    expect(classifyWriteError({ status: 408, code: '' })).toEqual({
+      retry: true,
+      reason: 'server',
+    })
+    expect(classifyWriteError({ status: 429, code: '' })).toEqual({
+      retry: true,
+      reason: 'server',
+    })
+  })
+
+  it('retries an aborted request (status 0 after a timeout)', () => {
+    expect(
+      classifyWriteError({ status: 0, code: '', message: 'AbortError' }),
+    ).toEqual({ retry: true, reason: 'network' })
+    expect(
+      classifyWriteError(new DOMException('timeout', 'TimeoutError')),
+    ).toEqual({
+      retry: true,
+      reason: 'network',
+    })
+  })
+
   it('retries a 401: an expired token while the refresh runs', () => {
     expect(classifyWriteError({ status: 401, code: 'PGRST301' })).toEqual({
       retry: true,

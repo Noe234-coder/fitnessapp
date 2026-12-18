@@ -6,7 +6,7 @@
 export type WriteErrorReason =
   /** No answer: no connection, a timeout, an aborted request. */
   | 'network'
-  /** 5xx. */
+  /** 5xx, 408 (timeout) or 429 (rate limited). */
   | 'server'
   /** 401: an expired access token, refreshed by supabase-js meanwhile. */
   | 'auth'
@@ -14,7 +14,7 @@ export type WriteErrorReason =
   | 'rls'
   /** 23xxx: a constraint (check, unique, foreign key). */
   | 'constraint'
-  /** Any other 4xx. */
+  /** Any other 4xx (408 and 429 are retried, as 'server'). */
   | 'rejected'
   /** The request succeeded but wrote no row: RLS hid it. */
   | 'no_row'
@@ -48,7 +48,9 @@ export function classifyWriteError(error: unknown): WriteErrorClass {
   if (typeof status !== 'number' || status === 0) {
     return { retry: true, reason: 'network' }
   }
-  if (status >= 500) return { retry: true, reason: 'server' }
+  if (status >= 500 || status === 408 || status === 429) {
+    return { retry: true, reason: 'server' }
+  }
   if (status === 401) return { retry: true, reason: 'auth' }
   if (code === '42501') return { retry: false, reason: 'rls' }
   if (typeof code === 'string' && code.startsWith('23')) {
