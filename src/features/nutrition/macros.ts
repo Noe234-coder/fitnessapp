@@ -2,7 +2,10 @@
 // computed from items × foods (per 100 g) and never stored: kcal is
 // 4·P + 4·C + 9·F, a meal's target is its first option, and a day's totals
 // are the sum of its meals. Values stay unrounded here; screens round only
-// for display (format.ts).
+// for display (format.ts). Each result goes through cleanFloat, so binary
+// float noise (0.3 × 1.5 = 0.44999999999999996) never reaches the screen.
+
+import { cleanFloat } from './decimal'
 
 export type Macros = { protein: number; carbs: number; fat: number }
 
@@ -36,7 +39,7 @@ export type MealForTotals = {
 }
 
 export function kcal(macros: Macros): number {
-  return 4 * macros.protein + 4 * macros.carbs + 9 * macros.fat
+  return cleanFloat(4 * macros.protein + 4 * macros.carbs + 9 * macros.fat)
 }
 
 /** The grams an item weighs: its amount, or amount × the food's unit. */
@@ -53,18 +56,18 @@ export function itemGrams(item: {
 export function itemMacros(item: ItemForMacros): Macros {
   const scale = itemGrams(item) / 100
   return {
-    protein: item.food.protein_g * scale,
-    carbs: item.food.carbs_g * scale,
-    fat: item.food.fat_g * scale,
+    protein: cleanFloat(item.food.protein_g * scale),
+    carbs: cleanFloat(item.food.carbs_g * scale),
+    fat: cleanFloat(item.food.fat_g * scale),
   }
 }
 
 export function sumMacros(list: readonly Macros[]): Macros {
   return list.reduce(
     (total, macros) => ({
-      protein: total.protein + macros.protein,
-      carbs: total.carbs + macros.carbs,
-      fat: total.fat + macros.fat,
+      protein: cleanFloat(total.protein + macros.protein),
+      carbs: cleanFloat(total.carbs + macros.carbs),
+      fat: cleanFloat(total.fat + macros.fat),
     }),
     ZERO_MACROS,
   )
@@ -77,9 +80,9 @@ export function optionMacros(items: readonly ItemForMacros[]): Macros {
 /** `a − b`, per macro. */
 export function diffMacros(a: Macros, b: Macros): Macros {
   return {
-    protein: a.protein - b.protein,
-    carbs: a.carbs - b.carbs,
-    fat: a.fat - b.fat,
+    protein: cleanFloat(a.protein - b.protein),
+    carbs: cleanFloat(a.carbs - b.carbs),
+    fat: cleanFloat(a.fat - b.fat),
   }
 }
 

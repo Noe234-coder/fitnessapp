@@ -11,8 +11,26 @@ export function parseDecimal(text: string): number | null {
   return Number(trimmed.replace(',', '.'))
 }
 
-/** `value` rounded to `digits` decimals (what a numeric(p, digits) stores). */
+/** Moves the decimal point of `value` by `places`, on its written decimals. */
+function shift(value: number, places: number): number {
+  const [mantissa, exponent = '0'] = String(value).split('e')
+  return Number(`${mantissa}e${Number(exponent) + places}`)
+}
+
+/**
+ * `value` rounded to `digits` decimals (what a numeric(p, digits) stores),
+ * halves away from zero. It rounds the decimal JavaScript prints, so 1.005
+ * gives 1.01 (plain `Math.round(1.005 * 100)` gives 1). Never returns -0.
+ */
 export function roundTo(value: number, digits: number): number {
-  const factor = 10 ** digits
-  return Math.round(value * factor) / factor
+  const rounded = shift(Math.round(shift(Math.abs(value), digits)), -digits)
+  return value < 0 && rounded !== 0 ? -rounded : rounded
+}
+
+/**
+ * `value` without binary float noise (0.3 × 1.5 is 0.44999999999999996):
+ * rounded to 6 decimals, far below anything shown or stored.
+ */
+export function cleanFloat(value: number): number {
+  return roundTo(value, 6)
 }

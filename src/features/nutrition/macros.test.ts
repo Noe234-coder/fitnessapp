@@ -71,12 +71,35 @@ describe('itemMacros and optionMacros', () => {
     expect(macros.fat).toBeCloseTo(5.6 + 11.4)
   })
 
+  it('drops binary float noise: 150 g of a 0.3 g fat food is 0.45 g', () => {
+    const banana = { protein_g: 1.1, carbs_g: 20, fat_g: 0.3, unit_grams: null }
+    const macros = itemMacros({ amount: 150, amount_unit: 'g', food: banana })
+    expect(macros.fat).toBe(0.45)
+    expect(macros.protein).toBe(1.65)
+  })
+
   it('is zero for an option without items', () => {
     expect(optionMacros([])).toEqual({ protein: 0, carbs: 0, fat: 0 })
   })
 })
 
 describe('sumMacros and diffMacros', () => {
+  it('drops binary float noise in sums and differences', () => {
+    expect(
+      sumMacros([
+        { protein: 12.95, carbs: 0, fat: 0 },
+        { protein: 0.1, carbs: 0, fat: 0 },
+      ]).protein,
+    ).toBe(13.05)
+    expect(
+      diffMacros(
+        { protein: 0.3, carbs: 0, fat: 0 },
+        { protein: 0.1, carbs: 0, fat: 0 },
+      ).protein,
+    ).toBe(0.2)
+    expect(kcal({ protein: 0.1, carbs: 0.2, fat: 0 })).toBe(1.2)
+  })
+
   it('adds and subtracts per macro', () => {
     expect(
       sumMacros([

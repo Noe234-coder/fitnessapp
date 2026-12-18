@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { roundTo } from './decimal'
 import { formatFactor, formatGrams, formatKcal, formatSigned } from './format'
 
 describe('formatGrams', () => {
@@ -39,5 +40,21 @@ describe('formatFactor', () => {
   it('shows a range, or one value when both ends are equal', () => {
     expect(formatFactor(1.2, 1.3, 'es')).toBe('×1,2–1,3')
     expect(formatFactor(1.2, 1.2, 'es')).toBe('×1,2')
+  })
+})
+
+describe('formatGrams and saved targets', () => {
+  it('shows a computed value the way its saved copy (two decimals) shows', () => {
+    for (const value of [13.046, 13.05, 12.95 + 0.1, 0.3 * 1.5, 7.349]) {
+      expect(formatGrams(value, 'es')).toBe(
+        formatGrams(roundTo(value, 2), 'es'),
+      )
+    }
+    expect(formatGrams(12.95 + 0.1, 'es')).toBe('13,1')
+    expect(formatGrams(0.3 * 1.5, 'es')).toBe('0,5')
+  })
+
+  it('rounds signed differences the same way', () => {
+    expect(formatSigned(-(12.95 + 0.1), 'es')).toBe('−13,1')
   })
 })
