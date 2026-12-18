@@ -341,3 +341,28 @@ export function applyOverlay<T extends object>(
   }
   return result
 }
+
+/**
+ * A cached list of `entry.table` rows after the server accepted `entry`:
+ * the returned row (upsert) replaces the row with that natural key, or is
+ * added; a delete removes it. For features that cache plain row lists.
+ */
+export function applySentRow<T extends object>(
+  rows: readonly T[],
+  entry: OutboxEntry,
+  row: Record<string, unknown> | null,
+): T[] {
+  if (entry.op === 'delete') return applyOverlay(rows, [entry], entry.table)
+  if (!row) return [...rows]
+  const keyColumns = OUTBOX_TABLES[entry.table].key
+  const matches = (candidate: T) =>
+    keyColumns.every(
+      (column) =>
+        (candidate as Record<string, unknown>)[column] === entry.key[column],
+    )
+  const index = rows.findIndex(matches)
+  const result = [...rows]
+  if (index >= 0) result[index] = row as T
+  else result.push(row as T)
+  return result
+}
