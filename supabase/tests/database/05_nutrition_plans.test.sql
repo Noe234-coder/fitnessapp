@@ -17,7 +17,7 @@
 
 begin;
 
-select plan(86);
+select plan(83);
 
 -- ---------------------------------------------------------------------------
 -- Rows T1 does not create himself (as postgres; rolled back at the end)
@@ -39,19 +39,16 @@ values
   ('00000000-0000-0000-0000-000000001107', tests.user_id('t2'), tests.user_id('b1'), 'Plan de B1', 'active'),
   ('00000000-0000-0000-0000-000000001108', tests.user_id('t1'), tests.user_id('b1'), 'Plan antiguo de B1 con T1', 'archived');
 
-insert into public.meals (
-  id, trainer_id, athlete_id, meal_plan_id, name, position,
-  target_protein_g, target_carbs_g, target_fat_g
-)
+insert into public.meals (id, trainer_id, athlete_id, meal_plan_id, name, position)
 values
   ('00000000-0000-0000-0000-000000001203', tests.user_id('t1'), tests.user_id('a2'),
-   '00000000-0000-0000-0000-000000001103', 'Comida', 1, 40, 80, 15),
+   '00000000-0000-0000-0000-000000001103', 'Comida', 1),
   ('00000000-0000-0000-0000-000000001204', tests.user_id('t1'), tests.user_id('x'),
-   '00000000-0000-0000-0000-000000001104', 'Comida', 1, 40, 80, 15),
+   '00000000-0000-0000-0000-000000001104', 'Comida', 1),
   ('00000000-0000-0000-0000-000000001207', tests.user_id('t2'), tests.user_id('b1'),
-   '00000000-0000-0000-0000-000000001107', 'Comida', 1, 40, 80, 15),
+   '00000000-0000-0000-0000-000000001107', 'Comida', 1),
   ('00000000-0000-0000-0000-000000001208', tests.user_id('t1'), tests.user_id('b1'),
-   '00000000-0000-0000-0000-000000001108', 'Comida', 1, 40, 80, 15);
+   '00000000-0000-0000-0000-000000001108', 'Comida', 1);
 
 insert into public.meal_options (id, trainer_id, athlete_id, meal_id, position)
 values
@@ -101,14 +98,13 @@ select lives_ok(
 
 select lives_ok(
   $$ insert into public.meals (
-       id, trainer_id, athlete_id, meal_plan_id, name, position, day_type,
-       target_protein_g, target_carbs_g, target_fat_g
+       id, trainer_id, athlete_id, meal_plan_id, name, position, day_type
      )
      values
        ('00000000-0000-0000-0000-000000001202', tests.user_id('t1'), tests.user_id('a1'),
-        '00000000-0000-0000-0000-000000001102', 'Desayuno', 1, 'all', 30, 60.5, 15),
+        '00000000-0000-0000-0000-000000001102', 'Desayuno', 1, 'all'),
        ('00000000-0000-0000-0000-000000001212', tests.user_id('t1'), tests.user_id('a1'),
-        '00000000-0000-0000-0000-000000001102', 'Intraentreno', 2, 'training', 0, 40, 0) $$,
+        '00000000-0000-0000-0000-000000001102', 'Intraentreno', 2, 'training') $$,
   'T1 can add meals to A1''s plan, one of them for training days only'
 );
 
@@ -159,7 +155,7 @@ select results_eq(
 );
 
 select isnt_empty(
-  $$ update public.meals set target_carbs_g = 65
+  $$ update public.meals set notes = 'Verdura libre'
      where id = '00000000-0000-0000-0000-000000001202' returning id $$,
   'T1 can update a meal of A1''s plan'
 );
@@ -223,10 +219,10 @@ select throws_ok(
 
 select throws_ok(
   $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
+       trainer_id, athlete_id, meal_plan_id, name
      )
      values (tests.user_id('t1'), tests.user_id('x'),
-             '00000000-0000-0000-0000-000000001104', 'Cena', 30, 40, 10) $$,
+             '00000000-0000-0000-0000-000000001104', 'Cena') $$,
   '42501', 'new row violates row-level security policy for table "meals"',
   'T1 cannot add a meal to X''s old plan'
 );
@@ -358,10 +354,10 @@ select throws_ok(
 
 select throws_ok(
   $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
+       trainer_id, athlete_id, meal_plan_id, name
      )
      values (tests.user_id('t1'), tests.user_id('a1'),
-             '00000000-0000-0000-0000-000000001103', 'Comida cruzada', 30, 40, 10) $$,
+             '00000000-0000-0000-0000-000000001103', 'Comida cruzada') $$,
   '23503',
   'insert or update on table "meals" violates foreign key constraint "meals_meal_plan_id_athlete_id_trainer_id_fkey"',
   'A1''s meal under A2''s meal plan is rejected'
@@ -504,43 +500,12 @@ select throws_ok(
 
 select throws_ok(
   $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, day_type,
-       target_protein_g, target_carbs_g, target_fat_g
+       trainer_id, athlete_id, meal_plan_id, name, day_type
      )
      values (tests.user_id('t1'), tests.user_id('a1'),
-             '00000000-0000-0000-0000-000000001102', 'Recarga', 'refeed', 30, 40, 10) $$,
+             '00000000-0000-0000-0000-000000001102', 'Recarga', 'refeed') $$,
   '23514', 'new row for relation "meals" violates check constraint "meals_day_type_check"',
   'a meal day_type outside all / training / rest is rejected'
-);
-
-select throws_ok(
-  $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
-     )
-     values (tests.user_id('t1'), tests.user_id('a1'),
-             '00000000-0000-0000-0000-000000001102', 'Negativa', -1, 40, 10) $$,
-  '23514', 'new row for relation "meals" violates check constraint "meals_target_protein_g_check"',
-  'a negative protein target on a meal is rejected'
-);
-
-select throws_ok(
-  $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
-     )
-     values (tests.user_id('t1'), tests.user_id('a1'),
-             '00000000-0000-0000-0000-000000001102', 'Negativa', 30, -0.5, 10) $$,
-  '23514', 'new row for relation "meals" violates check constraint "meals_target_carbs_g_check"',
-  'a negative carbs target on a meal is rejected'
-);
-
-select throws_ok(
-  $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
-     )
-     values (tests.user_id('t1'), tests.user_id('a1'),
-             '00000000-0000-0000-0000-000000001102', 'Negativa', 30, 40, -10) $$,
-  '23514', 'new row for relation "meals" violates check constraint "meals_target_fat_g_check"',
-  'a negative fat target on a meal is rejected'
 );
 
 select throws_ok(
@@ -632,10 +597,10 @@ select throws_ok(
 
 select throws_ok(
   $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
+       trainer_id, athlete_id, meal_plan_id, name
      )
      values (tests.user_id('t1'), tests.user_id('a1'),
-             '00000000-0000-0000-0000-000000001102', 'Merienda', 20, 30, 10) $$,
+             '00000000-0000-0000-0000-000000001102', 'Merienda') $$,
   '42501', 'new row violates row-level security policy for table "meals"',
   'A1 cannot add a meal to his own plan'
 );
@@ -747,20 +712,20 @@ select is_empty(
 -- own row to it.
 select throws_ok(
   $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
+       trainer_id, athlete_id, meal_plan_id, name
      )
      values (tests.user_id('t1'), tests.user_id('b1'),
-             '00000000-0000-0000-0000-000000001108', 'Cena', 30, 40, 10) $$,
+             '00000000-0000-0000-0000-000000001108', 'Cena') $$,
   '42501', 'new row violates row-level security policy for table "meals"',
   'T2 cannot add a meal in T1''s name to the plan T1 wrote for B1'
 );
 
 select throws_ok(
   $$ insert into public.meals (
-       trainer_id, athlete_id, meal_plan_id, name, target_protein_g, target_carbs_g, target_fat_g
+       trainer_id, athlete_id, meal_plan_id, name
      )
      values (tests.user_id('t2'), tests.user_id('b1'),
-             '00000000-0000-0000-0000-000000001108', 'Cena', 30, 40, 10) $$,
+             '00000000-0000-0000-0000-000000001108', 'Cena') $$,
   '23503',
   'insert or update on table "meals" violates foreign key constraint "meals_meal_plan_id_athlete_id_trainer_id_fkey"',
   'T2 cannot attach his own meal to the plan T1 wrote for B1'
