@@ -422,6 +422,7 @@
     "session": {
       "back": "Back to the week",
       "notFound": "This day is not in your plan.",
+      "saveError": "This change couldn't be saved on this device. Reopen the app and try again.",
       "warmup": "Warm-up",
       "video": "Watch video",
       "techniqueNotes": "Technique",

@@ -10,6 +10,7 @@ import {
   formatReps,
   type EffortLabelKey,
 } from '@/features/builder/prescription'
+import { FormError } from '@/features/auth/form-fields'
 import { outbox } from '@/features/sync/sync'
 
 import { isLoggedSet } from './day-status'
@@ -137,6 +138,16 @@ function SessionScreen({
       (row) => row.training_day_id === day.id && row.program_week === week,
     ) ?? null
   const target: SessionTarget = { userId, dayId: day.id, week, session }
+  // The writes are not awaited by the inputs. One that can't be stored
+  // (IndexedDB unavailable, or no Web Crypto outside https) is reported
+  // here until a later write succeeds.
+  const [saveFailed, setSaveFailed] = useState(false)
+  const track = (write: Promise<void>) => {
+    write.then(
+      () => setSaveFailed(false),
+      () => setSaveFailed(true),
+    )
+  }
   const date = new Intl.DateTimeFormat(i18n.language, {
     day: 'numeric',
     month: 'short',
@@ -160,6 +171,12 @@ function SessionScreen({
         ) : null}
       </div>
 
+      {saveFailed ? (
+        <div className="sticky top-2 z-10">
+          <FormError>{t('training.session.saveError')}</FormError>
+        </div>
+      ) : null}
+
       {block.warmup && block.warmup.day_exercises.length > 0 ? (
         <WarmupSection warmup={block.warmup} week={week} />
       ) : null}
@@ -173,6 +190,7 @@ function SessionScreen({
           session={session}
           target={target}
           readOnly={readOnly}
+          track={track}
         />
       ))}
 
@@ -186,7 +204,7 @@ function SessionScreen({
             value={session?.notes ?? null}
             parse={parseSessionNote}
             format={(note) => note ?? ''}
-            onCommit={(notes) => void saveSessionFields(target, { notes })}
+            onCommit={(notes) => track(saveSessionFields(target, { notes }))}
             label={t('training.session.sessionNote')}
             invalidMessage=""
           />
@@ -200,7 +218,7 @@ function SessionScreen({
                 size="lg"
                 className="h-11 w-full text-base"
                 onClick={() =>
-                  void saveSessionFields(target, { completed_at: null })
+                  track(saveSessionFields(target, { completed_at: null }))
                 }
               >
                 {t('training.session.reopen')}
@@ -211,9 +229,11 @@ function SessionScreen({
               size="lg"
               className="h-11 w-full text-base"
               onClick={() =>
-                void saveSessionFields(target, {
-                  completed_at: new Date().toISOString(),
-                })
+                track(
+                  saveSessionFields(target, {
+                    completed_at: new Date().toISOString(),
+                  }),
+                )
               }
             >
               {t('training.session.finish')}
@@ -282,6 +302,7 @@ function ExerciseCard({
   session,
   target,
   readOnly,
+  track,
 }: {
   dayExercise: DayExercise
   week: number
@@ -289,6 +310,8 @@ function ExerciseCard({
   session: SessionRow | null
   target: SessionTarget
   readOnly: boolean
+  /** Reports a write's failure (see SessionScreen). */
+  track: (write: Promise<void>) => void
 }) {
   const { t, i18n } = useTranslation()
   const format = useSetFormat()
@@ -400,12 +423,12 @@ function ExerciseCard({
                 logged={row}
                 readOnly={readOnly}
                 onSave={(fields) =>
-                  void saveSetFields({ ...setTarget, existing: row }, fields)
+                  track(saveSetFields({ ...setTarget, existing: row }, fields))
                 }
                 onRemove={
                   isLastExtra && !readOnly
                     ? () => {
-                        void removeSet({ ...setTarget, existing: row })
+                        track(removeSet({ ...setTarget, existing: row }))
                         setExtraRows(Math.max(0, rowCount - 1 - sets.length))
                       }
                     : undefined

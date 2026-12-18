@@ -170,4 +170,24 @@ describe('createSessionWrites', () => {
     await h.writes.saveSetFields(setTarget(noSession, 1), { note: null })
     expect(h.outbox.getSnapshot()).toEqual([])
   })
+
+  it('rejects a write that could not be stored, and goes on with the next', async () => {
+    const h = harness()
+    let calls = 0
+    const writes = createSessionWrites({
+      outbox: h.outbox,
+      today: () => '2026-12-18',
+      newSetId: () => {
+        // crypto.randomUUID is missing outside a secure context.
+        if (++calls === 1) {
+          throw new TypeError('crypto.randomUUID is not a function')
+        }
+        return 'set-ok'
+      },
+    })
+    const first = writes.saveSetFields(setTarget(noSession, 1), { reps: 8 })
+    const second = writes.saveSetFields(setTarget(noSession, 2), { reps: 8 })
+    await expect(first).rejects.toThrow(TypeError)
+    await expect(second).resolves.toBeUndefined()
+  })
 })
