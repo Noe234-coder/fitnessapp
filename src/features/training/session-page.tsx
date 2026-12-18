@@ -40,7 +40,6 @@ import {
 const { saveSessionFields, saveSetFields, removeSet } = createSessionWrites({
   outbox,
   today: () => localDateString(new Date()),
-  newSetId: () => crypto.randomUUID(),
 })
 
 /** The translations a prescribed set needs. */
@@ -377,8 +376,8 @@ function ExerciseCard({
           row.day_exercise_id === dayExercise.id,
       ) ?? [])
     : []
-  // An empty row (every field cleared) keeps its id for the next save, but
-  // does not keep an extra set on screen.
+  // An empty row (every field cleared) does not keep an extra set on
+  // screen.
   const maxLogged = Math.max(
     0,
     ...logged.filter(isLoggedSet).map((row) => row.set_number),

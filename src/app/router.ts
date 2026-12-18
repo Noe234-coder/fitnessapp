@@ -8,18 +8,23 @@ import {
   RequireAuth,
   RequireTrainer,
 } from '@/features/auth/route-guards'
+import { CheckinPage } from '@/features/checkin/checkin-page'
+import { MeasurementsPage } from '@/features/checkin/measurements-page'
+import { DailyPage } from '@/features/daily/daily-page'
 import { AcceptInvitePage } from '@/features/invites/accept-invite-page'
 import { ProgramPage } from '@/features/builder/program-page'
 import { ProgramsPage } from '@/features/builder/programs-page'
 import { InviteAthletePage } from '@/features/invites/invite-athlete-page'
 import { CategoriesPage } from '@/features/library/categories-page'
 import { ExercisesPage } from '@/features/library/exercises-page'
+import { MealsPage } from '@/features/meals/meals-page'
 import { FoodsPage } from '@/features/nutrition/foods-page'
 import { MealPlanPage } from '@/features/nutrition/meal-plan-page'
 import { SwapsPage } from '@/features/nutrition/swaps-page'
 import { SessionPage } from '@/features/training/session-page'
 import { WeekPage } from '@/features/training/week-page'
 
+import { AthleteShell } from './athlete-shell'
 import { RootLayout } from './root-layout'
 import { HomePage } from './routes/home'
 import { NotFoundPage } from './routes/not-found'
@@ -42,13 +47,26 @@ export const router = createBrowserRouter([
           { index: true, Component: HomePage },
           {
             // The athlete's own screens: an athlete, or a trainer who is his
-            // own athlete (role hint hasActiveLink, cached: works offline).
+            // own athlete (role hint hasActiveLink, cached: works offline),
+            // inside the athlete shell (sync status and bottom bar).
             Component: RequireActiveLink,
             children: [
-              { path: 'training', Component: WeekPage },
               {
-                path: 'training/:trainingDayId/week/:week',
-                Component: SessionPage,
+                Component: AthleteShell,
+                children: [
+                  { path: 'training', Component: WeekPage },
+                  {
+                    path: 'training/:trainingDayId/week/:week',
+                    Component: SessionPage,
+                  },
+                  { path: 'meals', Component: MealsPage },
+                  { path: 'daily', Component: DailyPage },
+                  { path: 'checkin', Component: CheckinPage },
+                  {
+                    path: 'checkin/measurements',
+                    Component: MeasurementsPage,
+                  },
+                ],
               },
             ],
           },

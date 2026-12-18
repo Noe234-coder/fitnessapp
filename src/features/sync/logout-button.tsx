@@ -14,13 +14,14 @@ import {
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 
-import { clearOfflineDataForLogout, outbox } from './sync'
+import { countUnsent } from './logout-data'
+import { clearOfflineDataForLogout, drafts, outbox } from './sync'
 
 /**
  * The logout button (spec "Logout button"). If this user has unsent changes
- * on the phone, it asks first: logging out here deletes them, together with
- * the persisted cache, so the next person on this phone sees nothing of
- * his. Works offline (the logout itself is local).
+ * or drafts on the phone, it asks first: logging out here deletes them,
+ * together with the persisted cache, so the next person on this phone sees
+ * nothing of his. Works offline (the logout itself is local).
  */
 export function LogoutButton() {
   const { t } = useTranslation()
@@ -38,12 +39,7 @@ export function LogoutButton() {
       logout()
       return
     }
-    let count = 0
-    try {
-      count = await outbox.countFor(user.id)
-    } catch {
-      // The outbox can't be read: there is nothing to warn about.
-    }
+    const count = await countUnsent(user.id, { outbox, drafts })
     if (count > 0) {
       setUnsent(count)
       setConfirming(true)

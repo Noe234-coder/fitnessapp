@@ -23,7 +23,6 @@ function entry(change: Parameters<typeof mergeChange>[1]): OutboxEntry {
 }
 
 const set1: SetLogRow = {
-  id: 'set-1',
   training_session_id: 'session-2',
   training_day_id: 'day-1',
   day_exercise_id: 'de-1',
@@ -43,14 +42,13 @@ const data: LogsData = {
 describe('overlayLogs', () => {
   it("applies this block's pending entries only", () => {
     const mine = entry(
-      setChange({ ...base, setNumber: 1, setId: 'x', fields: { reps: 11.5 } }),
+      setChange({ ...base, setNumber: 1, fields: { reps: 11.5 } }),
     )
     const other = entry(
       setChange({
         ...base,
         dayId: 'day-9',
         setNumber: 1,
-        setId: 'y',
         fields: { reps: 3 },
       }),
     )
@@ -68,10 +66,11 @@ describe('overlayLogs', () => {
 describe('applySentEntry', () => {
   it('writes the returned row, without extra columns', () => {
     const sent = entry(
-      setChange({ ...base, setNumber: 1, setId: 'x', fields: { reps: 9 } }),
+      setChange({ ...base, setNumber: 1, fields: { reps: 9 } }),
     )
     const result = applySentEntry(data, sent, {
       ...set1,
+      id: 'server-id',
       reps: 9,
       athlete_id: 'a1',
       updated_at: '2026-12-17T10:00:00Z',
@@ -90,7 +89,6 @@ describe('applySentEntry', () => {
         ...base,
         dayId: 'day-9',
         setNumber: 1,
-        setId: 'x',
         fields: { reps: 9 },
       }),
     )

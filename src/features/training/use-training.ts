@@ -18,6 +18,15 @@ export function usePlan() {
   return useQuery(planQuery(useUserId()))
 }
 
+/** Finds a training day's name in the cached blocks (null if not there). */
+export function useDayName(): (trainingDayId: string) => string | null {
+  const blocks = usePlan().data?.blocks ?? []
+  return (trainingDayId) =>
+    blocks
+      .flatMap((block) => block.days)
+      .find((day) => day.id === trainingDayId)?.name ?? null
+}
+
 /**
  * The logs of every block whose tree is cached (for offline use), keyed
  * by mesocycle id, with the pending outbox entries applied.

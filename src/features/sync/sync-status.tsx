@@ -12,13 +12,14 @@ import { errorGroups } from '@/lib/offline/outbox-rules'
 import { useOnline } from '@/lib/use-online'
 import { cn } from '@/lib/utils'
 
+import { contextLabel, formatShortDate } from './context-label'
 import { outbox } from './sync'
 import { syncSummary } from './sync-summary'
 import { useOutboxEntries } from './use-outbox'
 
 /**
- * The small sync line (spec "Week view"): all saved, N pending, offline, or
- * failed changes.
+ * The small sync line (in the athlete shell): all saved, N pending,
+ * offline, or failed changes.
  */
 export function SyncIndicator({ className }: { className?: string }) {
   const { t } = useTranslation()
@@ -55,16 +56,16 @@ export function SyncIndicator({ className }: { className?: string }) {
 }
 
 /**
- * The failed changes, one group per session (or per lone set), each with
- * "Reintentar" and "Descartar". `dayName` labels a group from the cached
- * plan.
+ * The failed changes, one group per session (or per lone row), each with
+ * "Reintentar" and "Descartar", labelled by the screen they come from
+ * (context-label.ts). `dayName` names a training day from the cached plan.
  */
 export function SyncErrors({
   dayName,
 }: {
   dayName: (trainingDayId: string) => string | null
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const groups = errorGroups(useOutboxEntries())
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -88,8 +89,11 @@ export function SyncErrors({
         >
           <p className="font-medium">
             {t('sync.groupTitle', {
-              day: dayName(group.context.trainingDayId) ?? t('sync.unknownDay'),
-              week: group.context.programWeek,
+              label: contextLabel(group.context, {
+                t,
+                dayName,
+                formatDate: (date) => formatShortDate(date, i18n.language),
+              }),
               count: group.entries.length,
             })}
           </p>

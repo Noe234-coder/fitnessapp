@@ -48,7 +48,11 @@ describe('sessionChange', () => {
         notes: 'Bien',
       },
       group: 'session-id',
-      context: { trainingDayId: target.dayId, programWeek: 3 },
+      context: {
+        kind: 'session',
+        trainingDayId: target.dayId,
+        programWeek: 3,
+      },
     })
     expect(change.patch).not.toHaveProperty('updated_at')
   })
@@ -58,18 +62,14 @@ describe('setChange and setDelete', () => {
   const set = { ...target, dayExerciseId: 'de-1', setNumber: 2 }
 
   it('upserts on the natural key with the changed fields only', () => {
-    const change = setChange({
-      ...set,
-      setId: 'set-id',
-      fields: { reps: 11.5 },
-    })
+    const change = setChange({ ...set, fields: { reps: 11.5 } })
     expect(change.key).toEqual({
       training_session_id: 'session-id',
       day_exercise_id: 'de-1',
       set_number: 2,
     })
+    // No id: the server creates it, and the row is known by its key.
     expect(change.patch).toEqual({
-      id: 'set-id',
       athlete_id: 'a1',
       training_day_id: target.dayId,
       reps: 11.5,

@@ -201,7 +201,7 @@ export async function fetchLogs(
       supabase
         .from('set_logs')
         .select(
-          'id, training_session_id, training_day_id, day_exercise_id, set_number, reps, weight_kg, note',
+          'training_session_id, training_day_id, day_exercise_id, set_number, reps, weight_kg, note',
         )
         .eq('athlete_id', userId)
         .in('training_day_id', dayIds)

@@ -1,10 +1,16 @@
 import { authStore } from '@/features/auth/auth'
-import { dexieOutboxStorage, queryCacheStorage } from '@/lib/offline/db'
+import {
+  dexieDraftStorage,
+  dexieOutboxStorage,
+  queryCacheStorage,
+} from '@/lib/offline/db'
+import { createDrafts } from '@/lib/offline/drafts'
 import { createOutbox } from '@/lib/offline/outbox'
 import { createGatedPersister } from '@/lib/offline/query-persistence'
 import { sendEntry } from '@/lib/offline/send'
 import { queryClient } from '@/lib/query-client'
 
+import { clearUnsent } from './logout-data'
 import { createRetryTimer, retryWaiting } from './retry-timer'
 
 // The app's outbox and persisted cache, wired to the auth state (spec
@@ -16,7 +22,8 @@ import { createRetryTimer, retryWaiting } from './retry-timer'
 //   online, again after 30 s, 60 s, … at most every 5 min (retry-timer.ts);
 // - any sign-out clears the query cache, in memory and persisted, but keeps
 //   the outbox: those entries are sent when the same user signs in again.
-//   The logout button also clears his entries (clearOfflineDataForLogout).
+//   The logout button also clears his entries and his drafts
+//   (clearOfflineDataForLogout); any other sign-out keeps both.
 // Nothing here ever signs out.
 
 function currentUserId(): string | null {
@@ -45,6 +52,12 @@ export const outbox = createOutbox({
   withLock: withTabLock,
 })
 
+/**
+ * The device drafts (lib/offline/drafts.ts): saveDraft, getDraft,
+ * deleteDraft, countDraftsFor, clearDraftsFor.
+ */
+export const drafts = createDrafts(dexieDraftStorage, () => Date.now())
+
 export const cachePersistence = createGatedPersister(queryCacheStorage)
 
 async function clearQueryCache(): Promise<void> {
@@ -57,13 +70,12 @@ async function clearQueryCache(): Promise<void> {
   }
 }
 
-/** The logout button, once confirmed: this user's unsent changes are lost. */
+/**
+ * The logout button, once confirmed: this user's unsent changes and drafts
+ * are lost. Storage errors are ignored: what can't be read can't be shown.
+ */
 export async function clearOfflineDataForLogout(userId: string): Promise<void> {
-  try {
-    await outbox.clearUser(userId)
-  } catch {
-    // Storage unavailable: the entries can't be read back either.
-  }
+  await clearUnsent(userId, { outbox, drafts })
   await clearQueryCache()
 }
 
