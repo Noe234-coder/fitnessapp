@@ -9,6 +9,7 @@ import {
   OUTBOX_TABLES,
   rowKey,
   standaloneChange,
+  upsertPayload,
   withContextKind,
   type OutboxChange,
   type OutboxEntry,
@@ -361,5 +362,45 @@ describe('withContextKind', () => {
   it('leaves a tagged context as it is', () => {
     const entry = stored(setChange(1, 'upsert', { reps: 8 }))
     expect(withContextKind(entry)).toBe(entry)
+  })
+})
+
+describe('upsertPayload', () => {
+  it("sends a session's id: it is the same on every device", () => {
+    const entry = stored(sessionChange({ notes: 'x' }))
+    expect(upsertPayload(entry)).toEqual({
+      id: 'session-1',
+      notes: 'x',
+      training_day_id: 'day-1',
+      program_week: 3,
+    })
+  })
+
+  it("never sends a set log's id, even one stored by step 8", () => {
+    const entry = stored(setChange(2, 'upsert', { id: 'old-v4', reps: 8 }))
+    expect(upsertPayload(entry)).toEqual({
+      reps: 8,
+      training_session_id: 'session-1',
+      day_exercise_id: 'de-1',
+      set_number: 2,
+    })
+  })
+
+  it('leaves the id of a new-table row to the server', () => {
+    const entry = stored(
+      standaloneChange({
+        userId: 'a1',
+        table: 'body_measurements',
+        key: { athlete_id: 'a1', measured_on: '2026-12-12' },
+        op: 'upsert',
+        patch: { id: 'x', neck_cm: 38.5 },
+        context: { kind: 'measurements', date: '2026-12-12' },
+      }),
+    )
+    expect(upsertPayload(entry)).toEqual({
+      neck_cm: 38.5,
+      athlete_id: 'a1',
+      measured_on: '2026-12-12',
+    })
   })
 })

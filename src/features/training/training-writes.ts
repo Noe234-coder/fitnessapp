@@ -3,8 +3,10 @@ import { uuidV5 } from '@/lib/offline/uuid-v5'
 
 // The outbox changes of the session screen (spec "Day / session screen",
 // D12). Each upsert carries the natural key, the fields an insert needs (the
-// row id and the ownership columns, identical on every write of the row),
-// and the changed fields only. Never updated_at.
+// ownership columns, identical on every write of the row; the session's
+// UUID v5 id), and the changed fields only. A set log has no client id: the
+// server creates it and the row is known by its natural key. Never
+// updated_at.
 
 /**
  * The namespace of training session ids: a session's id is the UUID v5 of
@@ -80,9 +82,9 @@ function setKey(target: SetTarget) {
   }
 }
 
-/** An upsert of one set. `setId`: the row's known id, or a new v4. */
+/** An upsert of one set, by natural key (no id: the server creates it). */
 export function setChange(
-  target: SetTarget & { setId: string; fields: SetFields },
+  target: SetTarget & { fields: SetFields },
 ): OutboxChange {
   return {
     userId: target.userId,
@@ -90,7 +92,6 @@ export function setChange(
     key: setKey(target),
     op: 'upsert',
     patch: {
-      id: target.setId,
       athlete_id: target.userId,
       training_day_id: target.dayId,
       ...target.fields,

@@ -162,6 +162,22 @@ export function withContextKind(entry: OutboxEntry): OutboxEntry {
   return { ...entry, context: { kind: 'session', ...legacy } }
 }
 
+/**
+ * What an upsert sends: the changed fields plus the natural key. The
+ * patch's `id` only for a table whose id is the same on every device
+ * (`sendsId`): otherwise an upsert landing on a row created by another
+ * device would rewrite its primary key. Entries stored before this rule
+ * may hold a set log's `id`; it is dropped here.
+ */
+export function upsertPayload(entry: OutboxEntry): Record<string, unknown> {
+  const fields = OUTBOX_TABLES[entry.table].sendsId
+    ? entry.patch
+    : Object.fromEntries(
+        Object.entries(entry.patch).filter(([column]) => column !== 'id'),
+      )
+  return { ...fields, ...entry.key }
+}
+
 function nullMutableFields(table: OutboxTable): Record<string, null> {
   return Object.fromEntries(
     OUTBOX_TABLES[table].mutable.map((column) => [column, null]),

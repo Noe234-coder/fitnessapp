@@ -13,8 +13,8 @@ export type SessionRow = {
   notes: string | null
 }
 
+/** A set log, known by its natural key (the client never uses its id). */
 export type SetLogRow = {
-  id: string
   training_session_id: string
   training_day_id: string
   day_exercise_id: string
@@ -42,7 +42,6 @@ const SESSION_COLUMNS = [
 ] as const
 
 const SET_LOG_COLUMNS = [
-  'id',
   'training_session_id',
   'training_day_id',
   'day_exercise_id',
