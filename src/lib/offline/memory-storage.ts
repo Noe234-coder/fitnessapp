@@ -1,3 +1,4 @@
+import type { Draft, DraftStorage } from './drafts'
 import type { OutboxStorage } from './outbox'
 import type { OutboxEntry } from './outbox-rules'
 
@@ -44,5 +45,34 @@ export function createMemoryOutboxStorage(): OutboxStorage {
       }
     },
     atomically: (fn) => fn(),
+  }
+}
+
+/** A DraftStorage kept in memory, for the tests. */
+export function createMemoryDraftStorage(): DraftStorage {
+  const rows = new Map<string, Draft>()
+  const id = (userId: string, kind: string, key: string) =>
+    JSON.stringify([userId, kind, key])
+
+  return {
+    async get(userId, kind, key) {
+      const draft = rows.get(id(userId, kind, key))
+      return draft && structuredClone(draft)
+    },
+    async put(draft) {
+      rows.set(id(draft.userId, draft.kind, draft.key), structuredClone(draft))
+    },
+    async remove(userId, kind, key) {
+      rows.delete(id(userId, kind, key))
+    },
+    async countUser(userId) {
+      return [...rows.values()].filter((draft) => draft.userId === userId)
+        .length
+    },
+    async removeUser(userId) {
+      for (const [rowId, draft] of rows) {
+        if (draft.userId === userId) rows.delete(rowId)
+      }
+    },
   }
 }
