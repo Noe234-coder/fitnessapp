@@ -1,5 +1,5 @@
 import { MessageSquareIcon, Trash2Icon } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -42,6 +42,12 @@ export function SetRow({
 }) {
   const { t, i18n } = useTranslation()
   const [noteOpen, setNoteOpen] = useState(false)
+  // Once removed, a field's last save (on blur or as the row unmounts)
+  // must not bring the set back.
+  const removed = useRef(false)
+  const save = (fields: SetFields) => {
+    if (!removed.current) onSave(fields)
+  }
   const number = (value: number | null) => formatDecimal(value, i18n.language)
   const showNote = !readOnly && (noteOpen || Boolean(logged?.note))
 
@@ -69,7 +75,7 @@ export function SetRow({
             value={logged?.reps ?? null}
             parse={parseRepsInput}
             format={number}
-            onCommit={(reps) => onSave({ reps })}
+            onCommit={(reps) => save({ reps })}
             label={t('training.session.repsLabel', { number: setNumber })}
             placeholder={t('training.session.reps')}
             invalidMessage={t('training.session.invalidReps')}
@@ -80,7 +86,7 @@ export function SetRow({
             value={logged?.weight_kg ?? null}
             parse={parseWeightInput}
             format={number}
-            onCommit={(weight_kg) => onSave({ weight_kg })}
+            onCommit={(weight_kg) => save({ weight_kg })}
             label={t('training.session.weightLabel', { number: setNumber })}
             placeholder={t('training.session.weight')}
             invalidMessage={t('training.session.invalidWeight')}
@@ -107,7 +113,10 @@ export function SetRow({
               aria-label={t('training.session.removeSet', {
                 number: setNumber,
               })}
-              onClick={onRemove}
+              onClick={() => {
+                removed.current = true
+                onRemove()
+              }}
             >
               <Trash2Icon className="size-5" aria-hidden />
             </Button>
@@ -121,7 +130,7 @@ export function SetRow({
           value={logged?.note ?? null}
           parse={parseNoteInput}
           format={(note) => note ?? ''}
-          onCommit={(note) => onSave({ note })}
+          onCommit={(note) => save({ note })}
           label={t('training.session.noteLabel', { number: setNumber })}
           placeholder={t('training.session.notePlaceholder')}
           invalidMessage={t('training.session.invalidNote')}

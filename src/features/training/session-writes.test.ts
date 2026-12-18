@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest'
+
+import { createMemoryOutboxStorage } from '@/lib/offline/memory-storage'
+import { createOutbox } from '@/lib/offline/outbox'
+
+import type { SessionRow, SetLogRow } from './logs-cache'
+import { createSessionWrites, type SessionTarget } from './session-writes'
+import { sessionIdFor } from './training-writes'
+
+function harness() {
+  let ids = 0
+  const outbox = createOutbox({
+    storage: createMemoryOutboxStorage(),
+    send: async () => ({ ok: true, row: null }),
+    // Offline: every change stays in the outbox, to be inspected.
+    isOnline: () => false,
+    currentUserId: () => 'a1',
+    now: () => 1000,
+    newId: () => `entry-${++ids}`,
+  })
+  const writes = createSessionWrites({
+    outbox,
+    today: () => '2026-12-18',
+    newSetId: () => `set-${++ids}`,
+  })
+  return { outbox, writes }
+}
+
+const noSession: SessionTarget = {
+  userId: 'a1',
+  dayId: 'day-1',
+  week: 2,
+  session: null,
+}
+
+function setTarget(
+  target: SessionTarget,
+  setNumber: number,
+  existing: SetLogRow | null = null,
+) {
+  return { ...target, dayExerciseId: 'de-1', setNumber, existing }
+}
+
+describe('createSessionWrites', () => {
+  it('creates the session with today as performed_on, then the set', async () => {
+    const h = harness()
+    await h.writes.saveSetFields(setTarget(noSession, 1), { reps: 8 })
+    const entries = h.outbox.getSnapshot()
+    expect(entries.map((entry) => [entry.table, entry.op])).toEqual([
+      ['training_sessions', 'upsert'],
+      ['set_logs', 'upsert'],
+    ])
+    expect(entries[0]?.patch).toMatchObject({ performed_on: '2026-12-18' })
+    expect(entries[1]?.patch).toMatchObject({ reps: 8 })
+  })
+
+  it("keeps a known session's performed_on", async () => {
+    const h = harness()
+    const session: SessionRow = {
+      id: await sessionIdFor('day-1', 2),
+      training_day_id: 'day-1',
+      program_week: 2,
+      performed_on: '2026-12-09',
+      completed_at: null,
+      notes: null,
+    }
+    await h.writes.saveSessionFields({ ...noSession, session }, { notes: 'x' })
+    expect(h.outbox.getSnapshot()[0]?.patch).toMatchObject({
+      performed_on: '2026-12-09',
+      notes: 'x',
+    })
+  })
+
+  it('removes a set typed just before, with one tap', async () => {
+    const h = harness()
+    // The save is still on its way when the row is removed: the screen
+    // has not shown the new row yet (existing is null).
+    const saving = h.writes.saveSetFields(setTarget(noSession, 4), {
+      reps: 8,
+    })
+    const removing = h.writes.removeSet(setTarget(noSession, 4))
+    await Promise.all([saving, removing])
+    const sets = h.outbox
+      .getSnapshot()
+      .filter((entry) => entry.table === 'set_logs')
+    expect(sets).toHaveLength(1)
+    expect(sets[0]?.op).toBe('delete')
+  })
+
+  it('removes a logged set', async () => {
+    const h = harness()
+    const sessionId = await sessionIdFor('day-1', 2)
+    const session: SessionRow = {
+      id: sessionId,
+      training_day_id: 'day-1',
+      program_week: 2,
+      performed_on: '2026-12-09',
+      completed_at: null,
+      notes: null,
+    }
+    const row: SetLogRow = {
+      id: 'set-x',
+      training_session_id: sessionId,
+      training_day_id: 'day-1',
+      day_exercise_id: 'de-1',
+      set_number: 4,
+      reps: 8,
+      weight_kg: null,
+      note: null,
+    }
+    await h.writes.removeSet(setTarget({ ...noSession, session }, 4, row))
+    expect(h.outbox.getSnapshot().map((entry) => entry.op)).toEqual(['delete'])
+  })
+
+  it('sends nothing when removing a set that was never saved', async () => {
+    const h = harness()
+    await h.writes.removeSet(setTarget(noSession, 4))
+    expect(h.outbox.getSnapshot()).toEqual([])
+  })
+})

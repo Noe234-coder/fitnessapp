@@ -10,16 +10,12 @@ import {
   formatReps,
   type EffortLabelKey,
 } from '@/features/builder/prescription'
+import { outbox } from '@/features/sync/sync'
 
 import { DebouncedField } from './debounced-field'
 import { formatLastWeek, lastWeekLog, type LoggedSet } from './last-week'
 import type { LogsData, SessionRow } from './logs-cache'
-import {
-  removeSet,
-  saveSessionFields,
-  saveSetFields,
-  type SessionTarget,
-} from './session-writes'
+import { createSessionWrites, type SessionTarget } from './session-writes'
 import { formatDecimal, parseSessionNote } from './set-input'
 import { SetRow } from './set-row'
 import type {
@@ -29,7 +25,19 @@ import type {
   TrainingDay,
 } from './training-api'
 import { useBlockLogs, usePlan, useUserId } from './use-training'
-import { mondayOf, mondayOfProgramWeek, toLocalDate, weekTiming } from './weeks'
+import {
+  localDateString,
+  mondayOf,
+  mondayOfProgramWeek,
+  toLocalDate,
+  weekTiming,
+} from './weeks'
+
+const { saveSessionFields, saveSetFields, removeSet } = createSessionWrites({
+  outbox,
+  today: () => localDateString(new Date()),
+  newSetId: () => crypto.randomUUID(),
+})
 
 /** The translations a prescribed set needs. */
 function useSetFormat() {
@@ -389,7 +397,7 @@ function ExerciseCard({
                 onRemove={
                   isLastExtra && !readOnly
                     ? () => {
-                        if (row) void removeSet(setTarget)
+                        void removeSet({ ...setTarget, existing: row })
                         setExtraRows(Math.max(0, rowCount - 1 - sets.length))
                       }
                     : undefined
