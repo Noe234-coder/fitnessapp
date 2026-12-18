@@ -249,11 +249,13 @@ begin
   end if;
 
   -- Locking the meal makes two duplications in the same meal wait for each
-  -- other, so the renumbering below sees every option.
+  -- other, so the renumbering below sees every option. "No key update" is
+  -- enough (the meal itself is not changed) and does not block inserts of
+  -- rows that reference it.
   perform 1
   from public.meals m
   where m.id = source.meal_id
-  for update;
+  for no key update;
 
   -- The source's place in display order (0-based).
   select r.rank
@@ -289,7 +291,9 @@ begin
   insert into public.meal_option_items (
     trainer_id, athlete_id, meal_option_id, food_id, position, amount, amount_unit
   )
-  select i.trainer_id, i.athlete_id, copy_id, i.food_id, i.position, i.amount, i.amount_unit
+  select i.trainer_id, i.athlete_id, copy_id, i.food_id,
+         (row_number() over (order by i.position, i.created_at, i.id) - 1)::smallint,
+         i.amount, i.amount_unit
   from public.meal_option_items i
   where i.meal_option_id = source.id;
 
@@ -298,7 +302,7 @@ end;
 $$;
 
 comment on function public.duplicate_meal_option(uuid) is
-  'Copies one of the caller''s meal options (label, notes, items) into the same meal, right after the source: the meal''s options are renumbered 0, 1, 2… in display order (position, created_at, id). Returns the new option''s id. Errors are stable codes in the message: not_found (no such option of the caller), invalid_request.';
+  'Copies one of the caller''s meal options (label, notes, items) into the same meal, right after the source: the meal''s options are renumbered 0, 1, 2… in display order (position, created_at, id), and the copy''s items are numbered the same way. Returns the new option''s id. Errors are stable codes in the message: not_found (no such option of the caller), invalid_request.';
 
 revoke all on function public.duplicate_meal_option(uuid) from public, anon;
 grant execute on function public.duplicate_meal_option(uuid) to authenticated;

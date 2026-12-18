@@ -19,7 +19,7 @@
 
 begin;
 
-select plan(59);
+select plan(60);
 
 -- ---------------------------------------------------------------------------
 -- Test helpers (as postgres; rolled back at the end). They run as the caller.
@@ -84,14 +84,15 @@ as $$
   left join i on i.meal_option_id = o.id;
 $$;
 
--- The items of one option, without ids.
+-- The items of one option, without ids, with their rank in display order.
 create function tests.option_items(p_meal_option_id uuid)
-returns table (food_id uuid, item_position smallint, amount numeric, amount_unit text)
+returns table (food_id uuid, item_rank bigint, amount numeric, amount_unit text)
 language sql
 stable
 set search_path = ''
 as $$
-  select i.food_id, i.position, i.amount, i.amount_unit
+  select i.food_id, row_number() over (order by i.position, i.created_at, i.id) - 1,
+         i.amount, i.amount_unit
   from public.meal_option_items i
   where i.meal_option_id = p_meal_option_id;
 $$;
@@ -146,9 +147,9 @@ insert into public.meal_option_items (
 )
 values
   ('00000000-0000-0000-0000-000000001031', tests.user_id('t1'), tests.user_id('a1'),
-   '00000000-0000-0000-0000-000000001021', '00000000-0000-0000-0000-0000000010f1', 0, 80, 'g'),
+   '00000000-0000-0000-0000-000000001021', '00000000-0000-0000-0000-0000000010f1', 4, 80, 'g'),
   ('00000000-0000-0000-0000-000000001032', tests.user_id('t1'), tests.user_id('a1'),
-   '00000000-0000-0000-0000-000000001021', '00000000-0000-0000-0000-0000000010f2', 1, 2, 'unit'),
+   '00000000-0000-0000-0000-000000001021', '00000000-0000-0000-0000-0000000010f2', 2, 2, 'unit'),
   ('00000000-0000-0000-0000-000000001033', tests.user_id('t1'), tests.user_id('a1'),
    '00000000-0000-0000-0000-000000001022', '00000000-0000-0000-0000-0000000010f3', 0, 100, 'g'),
   ('00000000-0000-0000-0000-000000001034', tests.user_id('t1'), tests.user_id('a1'),
@@ -404,7 +405,16 @@ select results_eq(
 select bag_eq(
   $$ select * from tests.option_items(current_setting('test.dup')::uuid) $$,
   $$ select * from tests.option_items('00000000-0000-0000-0000-000000001021') $$,
-  'the copy has the same items'
+  'the copy has the same items, in the same order'
+);
+
+select results_eq(
+  $$ select food_id, position from public.meal_option_items
+     where meal_option_id = current_setting('test.dup')::uuid
+     order by position $$,
+  $$ values ('00000000-0000-0000-0000-0000000010f2'::uuid, 0::smallint),
+            ('00000000-0000-0000-0000-0000000010f1'::uuid, 1::smallint) $$,
+  'the copy''s items are numbered 0, 1 in display order (the source has 2 and 4)'
 );
 
 select results_eq(
