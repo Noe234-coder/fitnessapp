@@ -15,6 +15,7 @@ export type NutritionFormErrorKey =
   | 'nutrition.form.errors.sameFood'
   | 'nutrition.form.errors.factor'
   | 'nutrition.form.errors.factorMaxBelow'
+  | 'nutrition.form.errors.thousands'
 
 /** The longest name or brand the forms accept. */
 export const TEXT_MAX_LENGTH = NAME_MAX_LENGTH

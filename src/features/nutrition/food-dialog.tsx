@@ -13,7 +13,7 @@ import {
 import { FormError, TextField } from '@/features/auth/form-fields'
 import { useTrainerId } from '@/features/library/library-api'
 
-import { parseDecimal } from './decimal'
+import { isThousandsGrouping, parseDecimal } from './decimal'
 import {
   foodFormDefaults,
   foodFormSchema,
@@ -84,7 +84,7 @@ function FoodForm({
   const trainerId = useTrainerId()
   const fieldError = useFormError()
   const form = useForm<FoodFormValues, unknown, FoodInput>({
-    resolver: zodResolver(foodFormSchema),
+    resolver: zodResolver(foodFormSchema(i18n.language)),
     defaultValues: foodFormDefaults(food, i18n.language),
   })
   const errors = form.formState.errors
@@ -100,7 +100,9 @@ function FoodForm({
     control: form.control,
     name: ['protein', 'carbs', 'fat'],
   })
-  const typed = [protein, carbs, fat].map(parseDecimal)
+  const typed = [protein, carbs, fat].map((text) =>
+    isThousandsGrouping(text, i18n.language) ? null : parseDecimal(text),
+  )
   const preview = typed.every((value) => value !== null)
     ? formatKcal(
         kcal({

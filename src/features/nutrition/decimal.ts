@@ -11,6 +11,17 @@ export function parseDecimal(text: string): number | null {
   return Number(trimmed.replace(',', '.'))
 }
 
+const SPANISH_THOUSANDS = /^\d{1,3}(?:\.\d{3})+$/
+
+/**
+ * True when `text` reads as a number with thousands points in Spanish
+ * ("1.000", "12.500"): parseDecimal would take it as a decimal (1, 12.5), so
+ * the forms refuse it in `es` instead of saving a value 1000 times smaller.
+ */
+export function isThousandsGrouping(text: string, locale: string): boolean {
+  return locale.split('-')[0] === 'es' && SPANISH_THOUSANDS.test(text.trim())
+}
+
 /** Moves the decimal point of `value` by `places`, on its written decimals. */
 function shift(value: number, places: number): number {
   const [mantissa, exponent = '0'] = String(value).split('e')

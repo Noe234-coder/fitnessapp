@@ -133,8 +133,9 @@ function ItemForm({
       itemFormSchema(
         (foodId) =>
           foods.find((food) => food.id === foodId)?.unit_grams ?? null,
+        i18n.language,
       ),
-    [foods],
+    [foods, i18n.language],
   )
   const form = useForm<ItemFormValues, unknown, ItemInput>({
     resolver: zodResolver(schema),

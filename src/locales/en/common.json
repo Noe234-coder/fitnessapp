@@ -492,7 +492,8 @@
         "groupRequired": "Choose a group.",
         "sameFood": "Choose a food other than the first one.",
         "factor": "Enter a number above 0.",
-        "factorMaxBelow": "The maximum can't be below the factor."
+        "factorMaxBelow": "The maximum can't be below the factor.",
+        "thousands": "Use a decimal point and no thousands separator."
       }
     },
     "errors": {

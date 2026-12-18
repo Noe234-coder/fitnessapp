@@ -103,7 +103,7 @@ function SwapForm({
   const groupId = useId()
   const noteId = useId()
   const form = useForm<SwapFormValues, unknown, SwapInput>({
-    resolver: zodResolver(swapFormSchema),
+    resolver: zodResolver(swapFormSchema(i18n.language)),
     defaultValues: swap
       ? {
           group: (NUTRIENT_GROUPS as readonly string[]).includes(

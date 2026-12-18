@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { parseDecimal, roundTo } from './decimal'
+import { isThousandsGrouping, parseDecimal, roundTo } from './decimal'
 import {
   MAX_GRAMS,
   TEXT_MAX_LENGTH,
@@ -38,69 +38,76 @@ function parseMacro(text: string): number | null {
   return value !== null && value <= 100 ? roundTo(value, 2) : null
 }
 
-export const foodFormSchema = z
-  .object({
-    name: z.string(),
-    brand: z.string(),
-    protein: z.string(),
-    carbs: z.string(),
-    fat: z.string(),
-    unitName: z.string(),
-    unitGrams: z.string(),
-  })
-  .superRefine((value, ctx) => {
-    const issue = (
-      path: keyof FoodFormValues,
-      message: NutritionFormErrorKey,
-    ) => ctx.addIssue({ code: 'custom', path: [path], message })
+/** The food form's schema; `locale` decides how numbers are read. */
+export function foodFormSchema(locale: string) {
+  return z
+    .object({
+      name: z.string(),
+      brand: z.string(),
+      protein: z.string(),
+      carbs: z.string(),
+      fat: z.string(),
+      unitName: z.string(),
+      unitGrams: z.string(),
+    })
+    .superRefine((value, ctx) => {
+      const issue = (
+        path: keyof FoodFormValues,
+        message: NutritionFormErrorKey,
+      ) => ctx.addIssue({ code: 'custom', path: [path], message })
 
-    const name = value.name.trim()
-    if (name === '') issue('name', 'nutrition.form.errors.nameRequired')
-    else if (name.length > TEXT_MAX_LENGTH) {
-      issue('name', 'nutrition.form.errors.nameTooLong')
-    }
-    if (value.brand.trim().length > TEXT_MAX_LENGTH) {
-      issue('brand', 'nutrition.form.errors.brandTooLong')
-    }
-    for (const macro of ['protein', 'carbs', 'fat'] as const) {
-      if (parseMacro(value[macro]) === null) {
-        issue(macro, 'nutrition.form.errors.macro')
+      const name = value.name.trim()
+      if (name === '') issue('name', 'nutrition.form.errors.nameRequired')
+      else if (name.length > TEXT_MAX_LENGTH) {
+        issue('name', 'nutrition.form.errors.nameTooLong')
       }
-    }
+      if (value.brand.trim().length > TEXT_MAX_LENGTH) {
+        issue('brand', 'nutrition.form.errors.brandTooLong')
+      }
+      for (const macro of ['protein', 'carbs', 'fat'] as const) {
+        if (isThousandsGrouping(value[macro], locale)) {
+          issue(macro, 'nutrition.form.errors.thousands')
+        } else if (parseMacro(value[macro]) === null) {
+          issue(macro, 'nutrition.form.errors.macro')
+        }
+      }
 
-    const unitName = value.unitName.trim()
-    const unitGrams = value.unitGrams.trim()
-    if (unitName === '' && unitGrams === '') return
-    if (unitName === '')
-      issue('unitName', 'nutrition.form.errors.unitIncomplete')
-    else if (unitName.length > TEXT_MAX_LENGTH) {
-      issue('unitName', 'nutrition.form.errors.nameTooLong')
-    }
-    if (unitGrams === '') {
-      issue('unitGrams', 'nutrition.form.errors.unitIncomplete')
-    } else {
-      const grams = parseDecimal(unitGrams)
-      if (grams === null || roundTo(grams, 2) <= 0 || grams > MAX_GRAMS) {
-        issue('unitGrams', 'nutrition.form.errors.unitGrams')
+      const unitName = value.unitName.trim()
+      const unitGrams = value.unitGrams.trim()
+      if (unitName === '' && unitGrams === '') return
+      if (unitName === '')
+        issue('unitName', 'nutrition.form.errors.unitIncomplete')
+      else if (unitName.length > TEXT_MAX_LENGTH) {
+        issue('unitName', 'nutrition.form.errors.nameTooLong')
       }
-    }
-  })
-  .transform((value): FoodInput => {
-    // Valid here: the refinement above ran first.
-    const brand = value.brand.trim()
-    const unitName = value.unitName.trim()
-    const unitGrams = parseDecimal(value.unitGrams)
-    const hasUnit = unitName !== '' && unitGrams !== null
-    return {
-      name: value.name.trim(),
-      brand: brand === '' ? null : brand,
-      protein_g: parseMacro(value.protein) ?? 0,
-      carbs_g: parseMacro(value.carbs) ?? 0,
-      fat_g: parseMacro(value.fat) ?? 0,
-      unit_name: hasUnit ? unitName : null,
-      unit_grams: hasUnit ? roundTo(unitGrams, 2) : null,
-    }
-  })
+      if (unitGrams === '') {
+        issue('unitGrams', 'nutrition.form.errors.unitIncomplete')
+      } else if (isThousandsGrouping(unitGrams, locale)) {
+        issue('unitGrams', 'nutrition.form.errors.thousands')
+      } else {
+        const grams = parseDecimal(unitGrams)
+        if (grams === null || roundTo(grams, 2) <= 0 || grams > MAX_GRAMS) {
+          issue('unitGrams', 'nutrition.form.errors.unitGrams')
+        }
+      }
+    })
+    .transform((value): FoodInput => {
+      // Valid here: the refinement above ran first.
+      const brand = value.brand.trim()
+      const unitName = value.unitName.trim()
+      const unitGrams = parseDecimal(value.unitGrams)
+      const hasUnit = unitName !== '' && unitGrams !== null
+      return {
+        name: value.name.trim(),
+        brand: brand === '' ? null : brand,
+        protein_g: parseMacro(value.protein) ?? 0,
+        carbs_g: parseMacro(value.carbs) ?? 0,
+        fat_g: parseMacro(value.fat) ?? 0,
+        unit_name: hasUnit ? unitName : null,
+        unit_grams: hasUnit ? roundTo(unitGrams, 2) : null,
+      }
+    })
+}
 
 /** A stored number as the form shows it: the locale's decimal separator. */
 export function numberText(value: number, locale: string): string {

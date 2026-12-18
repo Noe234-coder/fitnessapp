@@ -492,7 +492,8 @@
         "groupRequired": "Elige un grupo.",
         "sameFood": "Elige un alimento distinto del primero.",
         "factor": "Escribe un número mayor que 0.",
-        "factorMaxBelow": "El máximo no puede ser menor que el factor."
+        "factorMaxBelow": "El máximo no puede ser menor que el factor.",
+        "thousands": "Escribe los decimales con coma: «1.000» se leería como 1. Para mil, escribe 1000."
       }
     },
     "errors": {

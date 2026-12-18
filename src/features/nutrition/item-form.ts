@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { parseDecimal, roundTo } from './decimal'
+import { isThousandsGrouping, parseDecimal, roundTo } from './decimal'
 import { MAX_GRAMS, type NutritionFormErrorKey } from './form-errors'
 
 // The item editor (React Hook Form + Zod): a food, an amount and its unit.
@@ -19,8 +19,14 @@ export type ItemInput = {
   amountUnit: 'g' | 'unit'
 }
 
-/** `unitGramsOf` gives the selected food's `unit_grams` (null: no unit). */
-export function itemFormSchema(unitGramsOf: (foodId: string) => number | null) {
+/**
+ * `unitGramsOf` gives the selected food's `unit_grams` (null: no unit);
+ * `locale` decides how numbers are read.
+ */
+export function itemFormSchema(
+  unitGramsOf: (foodId: string) => number | null,
+  locale: string,
+) {
   return z
     .object({
       foodId: z.string(),
@@ -36,7 +42,13 @@ export function itemFormSchema(unitGramsOf: (foodId: string) => number | null) {
       if (value.foodId === '')
         issue('foodId', 'nutrition.form.errors.foodRequired')
       const amount = parseDecimal(value.amount)
-      if (amount === null || roundTo(amount, 2) <= 0 || amount > MAX_GRAMS) {
+      if (isThousandsGrouping(value.amount, locale)) {
+        issue('amount', 'nutrition.form.errors.thousands')
+      } else if (
+        amount === null ||
+        roundTo(amount, 2) <= 0 ||
+        amount > MAX_GRAMS
+      ) {
         issue('amount', 'nutrition.form.errors.amount')
       }
       if (

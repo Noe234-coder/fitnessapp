@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { parseDecimal, roundTo } from './decimal'
+import { isThousandsGrouping, parseDecimal, roundTo } from './decimal'
 import type { NutritionFormErrorKey } from './form-errors'
 
 // The swap form (D10): a directed swap from one food to another, with a
@@ -50,56 +50,67 @@ function isGroup(value: string): value is NutrientGroup {
   return (NUTRIENT_GROUPS as readonly string[]).includes(value)
 }
 
-export const swapFormSchema = z
-  .object({
-    group: z.enum([...NUTRIENT_GROUPS, '']),
-    fromFoodId: z.string(),
-    toFoodId: z.string(),
-    factor: z.string(),
-    factorMax: z.string(),
-    note: z.string(),
-  })
-  .superRefine((value, ctx) => {
-    const issue = (
-      path: keyof SwapFormValues,
-      message: NutritionFormErrorKey,
-    ) => ctx.addIssue({ code: 'custom', path: [path], message })
+/** The swap form's schema; `locale` decides how numbers are read. */
+export function swapFormSchema(locale: string) {
+  return z
+    .object({
+      group: z.enum([...NUTRIENT_GROUPS, '']),
+      fromFoodId: z.string(),
+      toFoodId: z.string(),
+      factor: z.string(),
+      factorMax: z.string(),
+      note: z.string(),
+    })
+    .superRefine((value, ctx) => {
+      const issue = (
+        path: keyof SwapFormValues,
+        message: NutritionFormErrorKey,
+      ) => ctx.addIssue({ code: 'custom', path: [path], message })
 
-    if (value.group === '')
-      issue('group', 'nutrition.form.errors.groupRequired')
-    if (value.fromFoodId === '') {
-      issue('fromFoodId', 'nutrition.form.errors.foodRequired')
-    }
-    if (value.toFoodId === '') {
-      issue('toFoodId', 'nutrition.form.errors.foodRequired')
-    } else if (value.toFoodId === value.fromFoodId) {
-      issue('toFoodId', 'nutrition.form.errors.sameFood')
-    }
-    const factor = parseFactor(value.factor)
-    if (factor === null) {
-      issue('factor', 'nutrition.form.errors.factor')
-      return
-    }
-    if (value.factorMax.trim() === '') return
-    const factorMax = parseFactor(value.factorMax)
-    if (factorMax === null) issue('factorMax', 'nutrition.form.errors.factor')
-    else if (factorMax < factor) {
-      issue('factorMax', 'nutrition.form.errors.factorMaxBelow')
-    }
-  })
-  .transform((value): SwapInput => {
-    // Valid here: the refinement above ran first.
-    const note = value.note.trim()
-    return {
-      nutrient_group: isGroup(value.group) ? value.group : 'carbs',
-      from_food_id: value.fromFoodId,
-      to_food_id: value.toFoodId,
-      factor: parseFactor(value.factor) ?? 1,
-      factor_max:
-        value.factorMax.trim() === '' ? null : parseFactor(value.factorMax),
-      note: note === '' ? null : note,
-    }
-  })
+      if (value.group === '')
+        issue('group', 'nutrition.form.errors.groupRequired')
+      if (value.fromFoodId === '') {
+        issue('fromFoodId', 'nutrition.form.errors.foodRequired')
+      }
+      if (value.toFoodId === '') {
+        issue('toFoodId', 'nutrition.form.errors.foodRequired')
+      } else if (value.toFoodId === value.fromFoodId) {
+        issue('toFoodId', 'nutrition.form.errors.sameFood')
+      }
+      if (isThousandsGrouping(value.factor, locale)) {
+        issue('factor', 'nutrition.form.errors.thousands')
+        return
+      }
+      const factor = parseFactor(value.factor)
+      if (factor === null) {
+        issue('factor', 'nutrition.form.errors.factor')
+        return
+      }
+      if (value.factorMax.trim() === '') return
+      if (isThousandsGrouping(value.factorMax, locale)) {
+        issue('factorMax', 'nutrition.form.errors.thousands')
+        return
+      }
+      const factorMax = parseFactor(value.factorMax)
+      if (factorMax === null) issue('factorMax', 'nutrition.form.errors.factor')
+      else if (factorMax < factor) {
+        issue('factorMax', 'nutrition.form.errors.factorMaxBelow')
+      }
+    })
+    .transform((value): SwapInput => {
+      // Valid here: the refinement above ran first.
+      const note = value.note.trim()
+      return {
+        nutrient_group: isGroup(value.group) ? value.group : 'carbs',
+        from_food_id: value.fromFoodId,
+        to_food_id: value.toFoodId,
+        factor: parseFactor(value.factor) ?? 1,
+        factor_max:
+          value.factorMax.trim() === '' ? null : parseFactor(value.factorMax),
+        note: note === '' ? null : note,
+      }
+    })
+}
 
 type GroupableSwap = {
   nutrient_group: string

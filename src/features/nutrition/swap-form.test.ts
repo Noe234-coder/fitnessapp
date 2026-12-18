@@ -12,13 +12,13 @@ const valid: SwapFormValues = {
 }
 
 function messages(values: SwapFormValues): string[] {
-  const result = swapFormSchema.safeParse(values)
+  const result = swapFormSchema('es').safeParse(values)
   return result.success ? [] : result.error.issues.map((issue) => issue.message)
 }
 
 describe('swapFormSchema', () => {
   it('reads a factor range and trims the note', () => {
-    expect(swapFormSchema.parse(valid)).toEqual({
+    expect(swapFormSchema('es').parse(valid)).toEqual({
       nutrient_group: 'carbs',
       from_food_id: 'rice',
       to_food_id: 'pasta',
@@ -30,7 +30,7 @@ describe('swapFormSchema', () => {
 
   it('reads a single factor (blank maximum) and a blank note as null', () => {
     expect(
-      swapFormSchema.parse({ ...valid, factorMax: ' ', note: '' }),
+      swapFormSchema('es').parse({ ...valid, factorMax: ' ', note: '' }),
     ).toMatchObject({ factor_max: null, note: null })
   })
 
@@ -61,6 +61,18 @@ describe('swapFormSchema', () => {
     expect(messages({ ...valid, toFoodId: 'rice' })).toEqual([
       'nutrition.form.errors.sameFood',
     ])
+  })
+})
+
+describe('swapFormSchema and Spanish thousands', () => {
+  it('refuses "1.000" in es and reads it as 1 in en', () => {
+    expect(messages({ ...valid, factor: '1.000', factorMax: '' })).toEqual([
+      'nutrition.form.errors.thousands',
+    ])
+    expect(
+      swapFormSchema('en').parse({ ...valid, factor: '1.000', factorMax: '' })
+        .factor,
+    ).toBe(1)
   })
 })
 

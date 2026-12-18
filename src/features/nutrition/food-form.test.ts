@@ -18,7 +18,7 @@ const valid: FoodFormValues = {
 
 /** The error message (an i18n key) of each failing field. */
 function errors(values: FoodFormValues): Record<string, string> {
-  const result = foodFormSchema.safeParse(values)
+  const result = foodFormSchema('es').safeParse(values)
   if (result.success) return {}
   return Object.fromEntries(
     result.error.issues.map((issue) => [issue.path.join('.'), issue.message]),
@@ -27,7 +27,7 @@ function errors(values: FoodFormValues): Record<string, string> {
 
 describe('foodFormSchema', () => {
   it('trims, reads decimal commas and blank optional fields as null', () => {
-    expect(foodFormSchema.parse(valid)).toEqual({
+    expect(foodFormSchema('es').parse(valid)).toEqual({
       name: 'Huevo L',
       brand: null,
       protein_g: 12.5,
@@ -37,7 +37,7 @@ describe('foodFormSchema', () => {
       unit_grams: 60,
     })
     expect(
-      foodFormSchema.parse({
+      foodFormSchema('es').parse({
         ...valid,
         brand: ' Marca ',
         unitName: '',
@@ -75,6 +75,17 @@ describe('foodFormSchema', () => {
   it('needs unit grams above 0', () => {
     expect(errors({ ...valid, unitGrams: '0' })).toEqual({
       unitGrams: 'nutrition.form.errors.unitGrams',
+    })
+  })
+  it('refuses Spanish thousands ("1.000") in es, reads them as decimals in en', () => {
+    expect(errors({ ...valid, protein: '1.000', unitGrams: '1.000' })).toEqual({
+      protein: 'nutrition.form.errors.thousands',
+      unitGrams: 'nutrition.form.errors.thousands',
+    })
+    expect(
+      foodFormSchema('en').parse({ ...valid, protein: '1.000' }),
+    ).toMatchObject({
+      protein_g: 1,
     })
   })
 })

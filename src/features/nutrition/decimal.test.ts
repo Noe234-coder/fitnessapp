@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { cleanFloat, parseDecimal, roundTo } from './decimal'
+import {
+  cleanFloat,
+  isThousandsGrouping,
+  parseDecimal,
+  roundTo,
+} from './decimal'
 
 describe('parseDecimal', () => {
   it('reads a decimal comma or a decimal point', () => {
@@ -50,5 +55,20 @@ describe('cleanFloat', () => {
     expect(cleanFloat(0.3 * 1.5)).toBe(0.45)
     expect(cleanFloat(12.95 + 0.1)).toBe(13.05)
     expect(cleanFloat(25.84)).toBe(25.84)
+  })
+})
+
+describe('isThousandsGrouping', () => {
+  it('spots Spanish thousands separators ("1.000" is a thousand in es)', () => {
+    for (const text of ['1.000', '12.500', ' 1.000.000 ', '100.000']) {
+      expect(isThousandsGrouping(text, 'es'), text).toBe(true)
+    }
+  })
+
+  it('leaves decimals alone, and every number in English', () => {
+    for (const text of ['1.5', '1,000', '1.0000', '1000', '12,500']) {
+      expect(isThousandsGrouping(text, 'es'), text).toBe(false)
+    }
+    expect(isThousandsGrouping('1.000', 'en')).toBe(false)
   })
 })

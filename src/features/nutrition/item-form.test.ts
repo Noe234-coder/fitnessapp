@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { itemFormSchema } from './item-form'
 
 const units: Record<string, number | null> = { egg: 60, oats: null }
-const schema = itemFormSchema((foodId) => units[foodId] ?? null)
+const unitGramsOf = (foodId: string) => units[foodId] ?? null
+const schema = itemFormSchema(unitGramsOf, 'es')
 
 describe('itemFormSchema', () => {
   it('reads grams with a decimal comma', () => {
@@ -42,5 +43,24 @@ describe('itemFormSchema', () => {
       'nutrition.form.errors.amount',
       'nutrition.form.errors.foodRequired',
     ])
+  })
+
+  it('refuses Spanish thousands ("1.000") in es, reads them as decimals in en', () => {
+    const result = schema.safeParse({
+      foodId: 'oats',
+      amount: '1.000',
+      unit: 'g',
+    })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      'nutrition.form.errors.thousands',
+    ])
+    expect(
+      itemFormSchema(unitGramsOf, 'en').parse({
+        foodId: 'oats',
+        amount: '1.000',
+        unit: 'g',
+      }).amount,
+    ).toBe(1)
   })
 })
