@@ -32,6 +32,7 @@
     "programs": "Programs",
     "exercises": "Exercises",
     "athletes": "Athletes",
+    "myTraining": "My training",
     "foods": "Foods"
   },
   "invites": {
@@ -394,6 +395,87 @@
       "invalidRequest": "That couldn't be done with these details. Check that the start date is a Monday and try again.",
       "forbidden": "You're not allowed to do this. This athlete may no longer be linked to you.",
       "otherActive": "This athlete has another active block that you can't see (for example, from a previous trainer). This one can't be activated while that one is active."
+    }
+  },
+  "training": {
+    "title": "Training",
+    "home": "Home",
+    "loadError": "Your plan could not be loaded. Check your connection and try again.",
+    "noBlock": "Your trainer hasn't assigned you a plan yet.",
+    "beforeBlock": "Your plan starts the week of {{date}}.",
+    "blockNotKept": "This block is no longer kept on the phone: only the current, previous and next ones are.",
+    "noDays": "This block has no training days yet.",
+    "week": {
+      "label": "Week {{week}}",
+      "of": "Week of {{date}}",
+      "previous": "Previous week",
+      "next": "Next week",
+      "current": "Go to this week",
+      "short": "W{{week}}"
+    },
+    "futureWeek": "Future week: you can only see the targets here.",
+    "status": {
+      "done": "Done",
+      "incomplete": "Incomplete",
+      "pending": "Pending",
+      "skipped": "Skipped"
+    },
+    "session": {
+      "back": "Back to the week",
+      "notFound": "This day is not in your plan.",
+      "saveError": "This change couldn't be saved on this device. Reopen the app and try again.",
+      "loadingLogs": "Loading what you have already logged…",
+      "warmup": "Warm-up",
+      "video": "Watch video",
+      "techniqueNotes": "Technique",
+      "coachNotes": "Coach's notes",
+      "noSets": "No sets prescribed this week.",
+      "set": "Set {{number}}",
+      "extra": "Extra",
+      "target": "Target",
+      "lastWeek": "Previous",
+      "reps": "Reps",
+      "weight": "kg",
+      "repsLabel": "Reps of set {{number}}",
+      "weightLabel": "Kilos of set {{number}}",
+      "note": "Note",
+      "noteLabel": "Note of set {{number}}",
+      "notePlaceholder": "+ band, 5+5 per side…",
+      "invalidReps": "Whole or half reps, like 8 or 11.5.",
+      "invalidWeight": "Kilos with up to 2 decimals, like 57.5.",
+      "invalidNote": "The note can't be longer than 200 characters.",
+      "addSet": "Add set",
+      "removeSet": "Remove set {{number}}",
+      "sessionNote": "Workout note",
+      "finish": "Finish workout",
+      "reopen": "Reopen",
+      "finished": "Workout finished."
+    }
+  },
+  "sync": {
+    "saved": "All saved",
+    "pending": "Changes waiting to be sent: {{count}}",
+    "offline": "Offline. Your changes are saved on this phone.",
+    "offlinePending": "Offline. Changes saved on this phone: {{count}}",
+    "failed": "Changes not sent: {{count}}",
+    "groupTitle": "{{day}}, week {{week}}: changes not sent: {{count}}",
+    "unknownDay": "Workout",
+    "retry": "Retry",
+    "discard": "Discard",
+    "reason": {
+      "network": "Could not reach the server.",
+      "server": "The server failed. It will be tried again.",
+      "auth": "Your session is being renewed. It will be tried again.",
+      "rls": "You are not allowed to save this. Are you still linked to your trainer?",
+      "constraint": "The server rejected an invalid value.",
+      "rejected": "The server rejected the change.",
+      "no_row": "The change was not saved. Are you still linked to your trainer?"
+    },
+    "logout": {
+      "title": "Log out?",
+      "description": "You have changes that were not sent: {{count}}. If you log out now, they will be lost.",
+      "confirm": "Log out and lose them",
+      "cancel": "Cancel"
     }
   },
   "nutrition": {

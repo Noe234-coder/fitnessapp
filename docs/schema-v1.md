@@ -251,7 +251,7 @@ Every table has `athlete_id`. Logs point into plans with `(x_id, athlete_id)`, s
 
 **training_sessions** — `training_day_id` ↑ · `program_week` (≥ 1) · `performed_on` · `completed_at` (null = in progress) · `notes`. Unique (training_day_id, program_week). Id = UUID v5 (D12). Trigger: rejects warm-up days (D7).
 
-**set_logs** — `training_session_id` ↑ · `day_exercise_id` ↑ · `training_day_id` (copied down, D3) · `set_number` · `reps` · `weight_kg`. One row per set, which is what the later volume and progress features need.
+**set_logs** — `training_session_id` ↑ · `day_exercise_id` ↑ · `training_day_id` (copied down, D3) · `set_number` · `reps` (`numeric(4,1)`, ≥ 0 in whole or half steps: 11.5) · `weight_kg` · `note` (the athlete's short note on the set, "+ banda", "5+5 por lado": null or 1–200 characters after trimming). One row per set, which is what the later volume and progress features need. Half reps and the note were added in step 8 (`…_set_log_halves_and_notes`).
 `training_day_id` has two composite FKs: `(training_session_id, training_day_id)` → training_sessions `(id, training_day_id)` and `(day_exercise_id, training_day_id)` → day_exercises `(id, training_day_id)`. Together they stop a set from belonging to an exercise of another day than its session's.
 
 **meal_logs** — a ticked meal.
@@ -371,6 +371,7 @@ The copy function for templates and plans is written in step 6 with the builder,
 Step 6 added it, with the prescription save and activation functions, in `…_create_builder_functions` (`copy_mesocycle`, `save_prescription`, `activate_mesocycle`; tests in `08_builder_functions`).
 Step 7 added `…_meal_builder`: the meal target columns dropped, `food_swaps.factor_max`, and `copy_meal_plan`, `activate_meal_plan`, `duplicate_meal_option` (tests in `10_meal_builder`).
 When a link ends (`trainer_athletes.ended_at` set, a trainer change), the trigger `archive_plans_on_link_end` (`…_archive_plans_on_link_end`) archives the athlete's active mesocycle and meal plan from that trainer, so the new trainer can activate his own (tests in `09_link_end`).
+Step 8 changed `set_logs` in `20261218090000_set_log_halves_and_notes` (after step 7's `…_meal_builder`): `reps` became `numeric(4,1)` in half steps (`set_logs_reps_half_check`) and `note` was added (tests in `11_set_log_halves`).
 Everything runs on the local stack only. Pushing to the hosted project is a separate step, done after confirmation.
 
 ## 8. Not in v1, and where each fits later

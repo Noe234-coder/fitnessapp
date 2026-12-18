@@ -13,6 +13,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status: state.status,
       user: state.user,
       role: roleOf(state),
+      hasActiveLink: state.hint?.hasActiveLink ?? false,
       roleStatus: state.roleStatus,
       refreshRole: authStore.refreshRole,
       linkAccepted: authStore.linkAccepted,

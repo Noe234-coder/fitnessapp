@@ -31,3 +31,13 @@ export function RequireTrainer() {
   const auth = useAuth()
   return auth.role === 'trainer' ? <Outlet /> : <Navigate to="/" replace />
 }
+
+/**
+ * Layout route for the athlete's own screens (his training), inside
+ * RequireAuth: an athlete, or a trainer who is his own athlete. From the
+ * cached role hint only, so it works offline.
+ */
+export function RequireActiveLink() {
+  const auth = useAuth()
+  return auth.hasActiveLink ? <Outlet /> : <Navigate to="/" replace />
+}

@@ -44,15 +44,21 @@ sent when there is signal.
 ## Goals
 
 ### 1. Week view (`/training`)
-- **The block in effect for a week** is the athlete's non-draft mesocycle
-  (active or archived) with the latest `starts_on` on or before that week's
-  Monday.
+- **The block in effect for a week** is, among the candidates, the one
+  with the latest `starts_on` on or before that week's Monday. The
+  candidates are the active block plus the archived blocks whose
+  `starts_on` is earlier than the active block's (with no active block, all
+  archived blocks). Archived blocks that start on or after the active one
+  were superseded (`activate_mesocycle()` archived them when another block
+  was activated after them) and are never in effect.
   - The trainer usually activates the next block during the last week of
     the current one. `activate_mesocycle()` archives the old block at once,
     but the week view keeps showing (and logging into) the old block until
     the new block's `starts_on`.
   - Week navigation crosses from one block into the other naturally.
-  - The athlete's two most recent non-draft blocks are cached.
+  - The dates and statuses of all his non-draft blocks are cached; the
+    trees only of the block in effect this week, the next candidate (if it
+    starts later) and the previous one.
 - The current program week of a block is
   `W = floor((today − starts_on) / 7) + 1`, using the device's local date.
 - Arrows to move to the previous or next week. Previous weeks stay
@@ -60,7 +66,9 @@ sent when there is signal.
 - The day list in `position` order, warm-up excluded. Each day shows its
   status for the shown week (D6):
   - **done**: a session with `completed_at` set;
-  - **incomplete**: a session with sets but no `completed_at`;
+  - **incomplete**: a session with sets but no `completed_at`. A set row
+    with reps, kg and note all empty is not a set: clearing all three
+    deletes the row;
   - **pending**: no session, current or future week;
   - **skipped**: no session, past week.
 
@@ -102,8 +110,9 @@ sent when there is signal.
   IndexedDB storage. Only **athlete query keys** (prefix `['athlete', …]`)
   are persisted, with a max age of 30 days and a buster that includes the
   user id. Trainer screens stay unpersisted. The athlete's queries:
-  - the trees of the two most recent non-draft mesocycles (all
-    prescription versions and sets, plus the warm-up);
+  - the dates and statuses of his non-draft mesocycles, and the trees of
+    the ones around this week (see "Week view": all prescription versions
+    and sets, plus the warm-up);
   - the exercise names, notes and video links it uses;
   - his sessions and set logs for those mesocycles (all weeks; a block is a
     few thousand rows at most).
@@ -119,8 +128,11 @@ sent when there is signal.
 - **Overlay:** the athlete screens show server data with the pending
   outbox entries applied on top. A reload with entries still pending shows
   the athlete's own changes, never older values.
-- **Flush:** on app open, on window focus, on the `online` event and right
-  after each write.
+- **Flush:** on app open, on window focus, when the page becomes visible,
+  on the `online` event and right after each write. While an entry waits
+  after a retryable error and the device is online, again after 30 s, 60 s,
+  … at most every 5 minutes. One tab at a time (a Web Lock, when the
+  browser has them); each request is aborted after 15 s (then retried).
   - One at a time, in `createdAt` order, so a session always goes before
     its sets.
   - Upserts go through supabase-js `upsert(…, { onConflict: <natural key> })`

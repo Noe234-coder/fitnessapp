@@ -32,6 +32,7 @@
     "programs": "Programas",
     "exercises": "Ejercicios",
     "athletes": "Atletas",
+    "myTraining": "Mi entrenamiento",
     "foods": "Alimentos"
   },
   "invites": {
@@ -394,6 +395,87 @@
       "invalidRequest": "No se ha podido hacer con estos datos. Revisa que la fecha de inicio sea un lunes y vuelve a intentarlo.",
       "forbidden": "No tienes permiso para hacer esto. Puede que este atleta ya no esté vinculado contigo.",
       "otherActive": "Este atleta tiene otro bloque activo que tú no puedes ver (por ejemplo, de un entrenador anterior). No se puede activar este mientras ese siga activo."
+    }
+  },
+  "training": {
+    "title": "Entrenamiento",
+    "home": "Inicio",
+    "loadError": "No se ha podido cargar tu plan. Comprueba la conexión e inténtalo de nuevo.",
+    "noBlock": "Tu entrenador aún no te ha asignado un plan.",
+    "beforeBlock": "Tu plan empieza la semana del {{date}}.",
+    "blockNotKept": "Este bloque ya no se guarda en el teléfono: solo el actual, el anterior y el siguiente.",
+    "noDays": "Este bloque aún no tiene días de entrenamiento.",
+    "week": {
+      "label": "Semana {{week}}",
+      "of": "Semana del {{date}}",
+      "previous": "Semana anterior",
+      "next": "Semana siguiente",
+      "current": "Ir a esta semana",
+      "short": "S{{week}}"
+    },
+    "futureWeek": "Semana futura: aquí solo ves los objetivos.",
+    "status": {
+      "done": "Hecho",
+      "incomplete": "Incompleto",
+      "pending": "Pendiente",
+      "skipped": "Saltado"
+    },
+    "session": {
+      "back": "Volver a la semana",
+      "notFound": "Este día no está en tu plan.",
+      "saveError": "No se ha podido guardar el cambio en este dispositivo. Vuelve a abrir la app e inténtalo de nuevo.",
+      "loadingLogs": "Cargando lo que ya has registrado…",
+      "warmup": "Calentamiento",
+      "video": "Ver vídeo",
+      "techniqueNotes": "Técnica",
+      "coachNotes": "Notas del entrenador",
+      "noSets": "Sin series prescritas esta semana.",
+      "set": "Serie {{number}}",
+      "extra": "Extra",
+      "target": "Objetivo",
+      "lastWeek": "Anterior",
+      "reps": "Reps",
+      "weight": "kg",
+      "repsLabel": "Repeticiones de la serie {{number}}",
+      "weightLabel": "Kilos de la serie {{number}}",
+      "note": "Nota",
+      "noteLabel": "Nota de la serie {{number}}",
+      "notePlaceholder": "+ banda, 5+5 por lado…",
+      "invalidReps": "Repeticiones enteras o medias, como 8 u 11,5.",
+      "invalidWeight": "Kilos con hasta 2 decimales, como 57,5.",
+      "invalidNote": "La nota no puede tener más de 200 caracteres.",
+      "addSet": "Añadir serie",
+      "removeSet": "Quitar la serie {{number}}",
+      "sessionNote": "Nota del entrenamiento",
+      "finish": "Terminar entrenamiento",
+      "reopen": "Reabrir",
+      "finished": "Entrenamiento terminado."
+    }
+  },
+  "sync": {
+    "saved": "Todo guardado",
+    "pending": "Cambios pendientes de enviar: {{count}}",
+    "offline": "Sin conexión. Tus cambios se guardan en el móvil.",
+    "offlinePending": "Sin conexión. Cambios guardados en el móvil: {{count}}",
+    "failed": "Cambios sin enviar: {{count}}",
+    "groupTitle": "{{day}}, semana {{week}}: cambios sin enviar: {{count}}",
+    "unknownDay": "Entrenamiento",
+    "retry": "Reintentar",
+    "discard": "Descartar",
+    "reason": {
+      "network": "No se pudo conectar con el servidor.",
+      "server": "El servidor ha fallado. Se volverá a intentar.",
+      "auth": "Tu sesión se está renovando. Se volverá a intentar.",
+      "rls": "No tienes permiso para guardar esto. ¿Sigues vinculado a tu entrenador?",
+      "constraint": "El servidor ha rechazado un valor no válido.",
+      "rejected": "El servidor ha rechazado el cambio.",
+      "no_row": "El cambio no se ha guardado. ¿Sigues vinculado a tu entrenador?"
+    },
+    "logout": {
+      "title": "¿Cerrar sesión?",
+      "description": "Tienes cambios sin enviar: {{count}}. Si cierras sesión ahora, se perderán.",
+      "confirm": "Cerrar sesión y perderlos",
+      "cancel": "Cancelar"
     }
   },
   "nutrition": {
