@@ -9,7 +9,7 @@ import { queryClient } from '@/lib/query-client'
 // "Offline core"):
 // - only the signed-in user's entries are sent and shown;
 // - flushes on app open, window focus, the `online` event, and after each
-//   write (outbox.enqueue);
+//   write (outbox.enqueue), one tab at a time (Web Locks);
 // - any sign-out clears the query cache, in memory and persisted, but keeps
 //   the outbox: those entries are sent when the same user signs in again.
 //   The logout button also clears his entries (clearOfflineDataForLogout).
@@ -20,6 +20,17 @@ function currentUserId(): string | null {
   return state.status === 'signed_in' ? (state.user?.id ?? null) : null
 }
 
+/**
+ * Flushes hold a Web Lock shared by every tab of the app, so two tabs never
+ * send the same entry at once. Without Web Locks, each tab flushes alone.
+ */
+function withTabLock<T>(run: () => Promise<T>): Promise<T> {
+  if ('locks' in navigator) {
+    return navigator.locks.request('fitnessapp-outbox', () => run())
+  }
+  return run()
+}
+
 export const outbox = createOutbox({
   storage: dexieOutboxStorage,
   send: sendEntry,
@@ -27,6 +38,7 @@ export const outbox = createOutbox({
   currentUserId,
   now: () => Date.now(),
   newId: () => crypto.randomUUID(),
+  withLock: withTabLock,
 })
 
 export const cachePersistence = createGatedPersister(queryCacheStorage)

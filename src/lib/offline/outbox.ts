@@ -44,6 +44,11 @@ export type OutboxDeps = {
   currentUserId(): string | null
   now(): number
   newId(): string
+  /**
+   * Runs a flush while holding a lock shared by the app's tabs (Web Locks),
+   * so two tabs never send the same entry at once. Optional.
+   */
+  withLock?<T>(run: () => Promise<T>): Promise<T>
 }
 
 export function createOutbox(deps: OutboxDeps) {
@@ -149,13 +154,21 @@ export function createOutbox(deps: OutboxDeps) {
       runAgain = true
       return running
     }
+    const withLock =
+      deps.withLock ?? (<T>(run: () => Promise<T>): Promise<T> => run())
     running = (async () => {
-      let sentAny = false
+      let sentAny: boolean
       try {
-        do {
-          runAgain = false
-          if (await runOnce()) sentAny = true
-        } while (runAgain)
+        sentAny = await withLock(async () => {
+          let sent = false
+          do {
+            runAgain = false
+            if (await runOnce()) sent = true
+            // Another tab may have sent entries while this one waited.
+            if (!runAgain) await reload()
+          } while (runAgain)
+          return sent
+        })
       } finally {
         running = null
       }

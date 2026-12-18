@@ -285,6 +285,35 @@ describe('flush', () => {
   })
 })
 
+describe('flush lock', () => {
+  it('runs each flush inside withLock, when given', async () => {
+    const storage = createMemoryOutboxStorage()
+    const calls: string[] = []
+    const outbox = createOutbox({
+      storage,
+      send: async () => {
+        calls.push('send')
+        return { ok: true, row: null }
+      },
+      isOnline: () => true,
+      currentUserId: () => 'a1',
+      now: () => 1000,
+      newId: () => 'id',
+      withLock: async (run) => {
+        calls.push('lock')
+        const result = await run()
+        calls.push('unlock')
+        return result
+      },
+    })
+    await outbox.enqueue(sessionChange())
+    await outbox.flush()
+    expect(calls).toEqual(['lock', 'send', 'unlock'])
+    await outbox.flush()
+    expect(calls).toEqual(['lock', 'send', 'unlock', 'lock', 'unlock'])
+  })
+})
+
 describe('error groups', () => {
   it('retries a group: clears the failed state and sends it', async () => {
     const h = harness()
