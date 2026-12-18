@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { useOutboxEntries } from '@/features/sync/use-outbox'
 
 import { overlayLogs, type LogsData } from './logs-cache'
+import { queryView, type QueryView } from './query-view'
 import { logsQuery, planQuery, type Block } from './training-api'
 
 /** The signed-in user's id ('' while there is none). */
@@ -31,15 +32,20 @@ export function useBlockLogs(blocks: readonly Block[]) {
   const error = results.some((result) => result.isError && !result.data)
   // Cheap: a block has a few thousand rows at most, and few pending entries.
   const byBlock = new Map<string, LogsData>()
-  for (const result of results) {
+  const views = new Map<string, QueryView>()
+  results.forEach((result, index) => {
+    const block = blocks[index]
+    if (block) views.set(block.id, queryView(result))
     if (result.data) {
       byBlock.set(result.data.mesocycleId, overlayLogs(result.data, entries))
     }
-  }
+  })
   return {
     byBlock,
+    /** What to show for a block's logs (query-view.ts). */
+    viewOf: (blockId: string): QueryView => views.get(blockId) ?? 'loading',
     pending,
     error,
-    refetch: () => results.map((r) => void r.refetch()),
+    refetch: () => results.map((result) => result.refetch()),
   }
 }

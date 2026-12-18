@@ -6,11 +6,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { FormError } from '@/features/auth/form-fields'
+import { NoConnectionScreen } from '@/features/auth/screens'
 import { LogoutButton } from '@/features/sync/logout-button'
 import { SyncErrors, SyncIndicator } from '@/features/sync/sync-status'
 
 import { dayStatus, isLoggedSet, type DayStatus } from './day-status'
 import type { LogsData } from './logs-cache'
+import { queryView } from './query-view'
 import type { Block } from './training-api'
 import { useBlockLogs, usePlan } from './use-training'
 import {
@@ -73,14 +75,19 @@ export function WeekPage() {
   const goTo = (next: string) =>
     setParams(next === todayMonday ? {} : { on: next }, { replace: true })
 
+  const planView = queryView(planQuery)
+  if (planView === 'offline') {
+    return <NoConnectionScreen onRetry={() => planQuery.refetch()} />
+  }
+
   let content
-  if (planQuery.isPending) {
+  if (planView === 'loading') {
     content = (
       <p role="status" className="text-sm text-muted-foreground">
         {t('auth.loading')}
       </p>
     )
-  } else if (planQuery.isError && !planQuery.data) {
+  } else if (planView === 'error') {
     content = (
       <div className="space-y-3">
         <FormError>{t('training.loadError')}</FormError>

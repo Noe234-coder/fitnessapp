@@ -11,12 +11,14 @@ import {
   type EffortLabelKey,
 } from '@/features/builder/prescription'
 import { FormError } from '@/features/auth/form-fields'
+import { NoConnectionScreen } from '@/features/auth/screens'
 import { outbox } from '@/features/sync/sync'
 
 import { isLoggedSet } from './day-status'
 import { DebouncedField } from './debounced-field'
 import { formatLastWeek, lastWeekLog, type LoggedSet } from './last-week'
 import type { LogsData, SessionRow } from './logs-cache'
+import { queryView } from './query-view'
 import { createSessionWrites, type SessionTarget } from './session-writes'
 import { formatDecimal, parseSessionNote } from './set-input'
 import { SetRow } from './set-row'
@@ -75,12 +77,43 @@ export function SessionPage() {
   )
   const day = block?.days.find((candidate) => candidate.id === trainingDayId)
 
-  if (planQuery.isPending) {
+  const planView = queryView(planQuery)
+  const logsView = block ? logs.viewOf(block.id) : 'loading'
+  if (
+    planView === 'offline' ||
+    (planView === 'ready' && logsView === 'offline')
+  ) {
+    return (
+      <NoConnectionScreen
+        onRetry={() => Promise.all([planQuery.refetch(), ...logs.refetch()])}
+      />
+    )
+  }
+  if (planView === 'loading') {
     return (
       <main className="flex flex-1 flex-col py-6">
         <p role="status" className="text-sm text-muted-foreground">
           {t('auth.loading')}
         </p>
+      </main>
+    )
+  }
+  if (planView === 'error' || logsView === 'error') {
+    return (
+      <main className="flex flex-1 flex-col gap-4 py-6">
+        <BackLink to="/training" />
+        <FormError>{t('training.loadError')}</FormError>
+        <Button
+          variant="outline"
+          size="lg"
+          className="h-11 w-full text-base"
+          onClick={() => {
+            void planQuery.refetch()
+            logs.refetch()
+          }}
+        >
+          {t('sync.retry')}
+        </Button>
       </main>
     )
   }
