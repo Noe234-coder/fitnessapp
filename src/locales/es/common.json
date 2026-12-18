@@ -423,6 +423,7 @@
       "back": "Volver a la semana",
       "notFound": "Este día no está en tu plan.",
       "saveError": "No se ha podido guardar el cambio en este dispositivo. Vuelve a abrir la app e inténtalo de nuevo.",
+      "loadingLogs": "Cargando lo que ya has registrado…",
       "warmup": "Calentamiento",
       "video": "Ver vídeo",
       "techniqueNotes": "Técnica",

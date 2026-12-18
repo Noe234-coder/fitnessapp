@@ -26,6 +26,7 @@ export function SetRow({
   lastWeek,
   logged,
   readOnly,
+  disabled,
   onSave,
   onRemove,
 }: {
@@ -36,6 +37,8 @@ export function SetRow({
   lastWeek: string | null
   logged: SetLogRow | null
   readOnly: boolean
+  /** Inputs shown but not editable yet (the session is still loading). */
+  disabled: boolean
   onSave: (fields: SetFields) => void
   /** Shown on the last extra set only. */
   onRemove?: () => void
@@ -81,6 +84,7 @@ export function SetRow({
             invalidMessage={t('training.session.invalidReps')}
             inputMode="decimal"
             enterKeyHint="next"
+            disabled={disabled}
           />
           <DebouncedField
             value={logged?.weight_kg ?? null}
@@ -92,6 +96,7 @@ export function SetRow({
             invalidMessage={t('training.session.invalidWeight')}
             inputMode="decimal"
             enterKeyHint="done"
+            disabled={disabled}
           />
           <Button
             type="button"
@@ -100,6 +105,7 @@ export function SetRow({
             className={cn('size-11', showNote ? 'text-primary' : null)}
             aria-label={t('training.session.noteLabel', { number: setNumber })}
             aria-pressed={showNote}
+            disabled={disabled}
             onClick={() => setNoteOpen((open) => !open)}
           >
             <MessageSquareIcon className="size-5" aria-hidden />
@@ -113,6 +119,7 @@ export function SetRow({
               aria-label={t('training.session.removeSet', {
                 number: setNumber,
               })}
+              disabled={disabled}
               onClick={() => {
                 removed.current = true
                 onRemove()
@@ -135,6 +142,7 @@ export function SetRow({
           placeholder={t('training.session.notePlaceholder')}
           invalidMessage={t('training.session.invalidNote')}
           autoFocus={noteOpen && !logged?.note}
+          disabled={disabled}
         />
       ) : null}
     </li>

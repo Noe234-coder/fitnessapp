@@ -138,6 +138,9 @@ function SessionScreen({
       (row) => row.training_day_id === day.id && row.program_week === week,
     ) ?? null
   const target: SessionTarget = { userId, dayId: day.id, week, session }
+  // Nothing is edited before the logs are known: a write on top of an
+  // unknown session would create it again with today as performed_on.
+  const disabled = logs === null
   // The writes are not awaited by the inputs. One that can't be stored
   // (IndexedDB unavailable, or no Web Crypto outside https) is reported
   // here until a later write succeeds.
@@ -171,6 +174,12 @@ function SessionScreen({
         ) : null}
       </div>
 
+      {disabled && !readOnly ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t('training.session.loadingLogs')}
+        </p>
+      ) : null}
+
       {saveFailed ? (
         <div className="sticky top-2 z-10">
           <FormError>{t('training.session.saveError')}</FormError>
@@ -190,6 +199,7 @@ function SessionScreen({
           session={session}
           target={target}
           readOnly={readOnly}
+          disabled={disabled}
           track={track}
         />
       ))}
@@ -207,6 +217,7 @@ function SessionScreen({
             onCommit={(notes) => track(saveSessionFields(target, { notes }))}
             label={t('training.session.sessionNote')}
             invalidMessage=""
+            disabled={disabled}
           />
           {session?.completed_at ? (
             <div className="space-y-2">
@@ -217,6 +228,7 @@ function SessionScreen({
                 variant="outline"
                 size="lg"
                 className="h-11 w-full text-base"
+                disabled={disabled}
                 onClick={() =>
                   track(saveSessionFields(target, { completed_at: null }))
                 }
@@ -228,6 +240,7 @@ function SessionScreen({
             <Button
               size="lg"
               className="h-11 w-full text-base"
+              disabled={disabled}
               onClick={() =>
                 track(
                   saveSessionFields(target, {
@@ -302,6 +315,7 @@ function ExerciseCard({
   session,
   target,
   readOnly,
+  disabled,
   track,
 }: {
   dayExercise: DayExercise
@@ -310,6 +324,8 @@ function ExerciseCard({
   session: SessionRow | null
   target: SessionTarget
   readOnly: boolean
+  /** The logs are still loading: inputs shown but not editable. */
+  disabled: boolean
   /** Reports a write's failure (see SessionScreen). */
   track: (write: Promise<void>) => void
 }) {
@@ -422,6 +438,7 @@ function ExerciseCard({
                 lastWeek={last ? formatLastWeek(last, week, lastFormat) : null}
                 logged={row}
                 readOnly={readOnly}
+                disabled={disabled}
                 onSave={(fields) =>
                   track(saveSetFields({ ...setTarget, existing: row }, fields))
                 }
@@ -444,6 +461,7 @@ function ExerciseCard({
           type="button"
           variant="outline"
           className="h-11 w-full text-base"
+          disabled={disabled}
           onClick={() => setExtraRows(rowCount + 1 - sets.length)}
         >
           <PlusIcon aria-hidden />
