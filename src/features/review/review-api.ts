@@ -379,7 +379,7 @@ export function useMealPlans(athleteId: string) {
 
 export type ReviewMealLog = Pick<
   Tables<'meal_logs'>,
-  'meal_id' | 'logged_on' | 'meal_option_id'
+  'athlete_id' | 'meal_id' | 'logged_on' | 'meal_option_id'
 >
 
 /** The week's meal logs and session dates (for the automatic day type). */
@@ -391,7 +391,7 @@ export async function fetchMealWeek(
   const [logs, sessions] = await Promise.all([
     supabase
       .from('meal_logs')
-      .select('meal_id, logged_on, meal_option_id')
+      .select('athlete_id, meal_id, logged_on, meal_option_id')
       .eq('athlete_id', athleteId)
       .gte('logged_on', monday)
       .lte('logged_on', sunday),

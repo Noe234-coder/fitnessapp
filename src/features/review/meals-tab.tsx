@@ -6,7 +6,16 @@ import { DiffLine, MacroLine } from '@/features/nutrition/macro-text'
 import { diffMacros } from '@/features/nutrition/macros'
 import { useMacroTargets } from '@/features/nutrition/nutrition-api'
 
-import { isTrainingDate, mealsDay } from './meals-day'
+import { autoDayType } from '@/features/meals/day-type'
+import {
+  dayTarget,
+  eatenMacros,
+  otherPlanTicks,
+  shownMeals,
+  targetOn,
+} from '@/features/meals/meal-day'
+import type { TargetRow } from '@/features/meals/meals-api'
+
 import {
   useMealPlans,
   useMealWeek,
@@ -62,7 +71,7 @@ export function MealsTab({ athleteId }: { athleteId: string }) {
             date={date}
             plans={plans.data}
             logs={week.data.logs.filter((log) => log.logged_on === date)}
-            training={isTrainingDate(week.data.sessions, date)}
+            training={autoDayType(week.data.sessions, date) === 'training'}
             targets={targets.data}
           />
         ))}
@@ -89,20 +98,14 @@ function DayCard({
   plans: ReviewMealPlan[]
   logs: ReviewMealLog[]
   training: boolean
-  targets: Parameters<typeof mealsDay>[0]['targets']
+  targets: readonly TargetRow[]
 }) {
   const { t, i18n } = useTranslation()
   const shortDate = useShortDate()
   const weekday = new Intl.DateTimeFormat(i18n.language, {
     weekday: 'long',
   }).format(new Date(`${date}T12:00:00`))
-  const day = mealsDay<ReviewMeal, ReviewMealLog>({
-    plans,
-    logs,
-    dayType: training ? 'training' : 'rest',
-    targets,
-    date,
-  })
+  const day = reviewMealsDay(plans, logs, training, targets, date)
   const optionNumber = (meal: ReviewMeal, optionId: string | null) => {
     const index = meal.meal_options.findIndex(
       (option) => option.id === optionId,
@@ -160,19 +163,15 @@ function DayCard({
         <div className="space-y-1 text-sm">
           <p className="font-medium">{t('review.meals.olderTitle')}</p>
           <ul className="space-y-1">
-            {day.olderTicks.map(({ meal, log }) => {
-              const number = meal
-                ? optionNumber(meal, log.meal_option_id)
-                : null
+            {day.olderTicks.map(({ meal, tick: log }) => {
+              const number = optionNumber(meal, log.meal_option_id)
               return (
                 <li key={log.meal_id} className="flex items-center gap-2">
                   <CheckIcon
                     className="size-4 shrink-0 text-primary"
                     aria-label={t('review.meals.ticked')}
                   />
-                  <span>
-                    {meal ? meal.name : t('review.meals.unknownMeal')}
-                  </span>
+                  <span>{meal.name}</span>
                   {number !== null ? (
                     <span className="text-muted-foreground">
                       · {t('review.meals.option', { number })}
@@ -218,4 +217,50 @@ function DayCard({
       </dl>
     </section>
   )
+}
+
+/**
+ * One day with the athlete screen's functions (step 9, meal-day.ts): the
+ * active plan's meals for the day type (plus any ticked), the ticks of
+ * other plans, the eaten macros (chosen option, else option 1) and the
+ * target (the saved one on that date, else the plan's totals; none
+ * without either).
+ */
+function reviewMealsDay(
+  plans: ReviewMealPlan[],
+  logs: ReviewMealLog[],
+  training: boolean,
+  targets: readonly TargetRow[],
+  date: string,
+) {
+  const dayType = training ? 'training' : 'rest'
+  const active = plans.find((plan) => plan.status === 'active') ?? null
+  const logOf = new Map(logs.map((log) => [log.meal_id, log]))
+  const meals = active
+    ? shownMeals(active, dayType, logs).map((meal: ReviewMeal) => ({
+        meal,
+        log: logOf.get(meal.id) ?? null,
+      }))
+    : []
+  const olderTicks = otherPlanTicks(plans, active?.id ?? null, logs)
+  const eaten = eatenMacros([
+    ...meals.flatMap(({ meal, log }) =>
+      log ? [{ meal, optionId: log.meal_option_id }] : [],
+    ),
+    ...olderTicks.map(({ meal, tick }) => ({
+      meal,
+      optionId: tick.meal_option_id,
+    })),
+  ])
+  const target =
+    active || targetOn(targets, dayType, date)
+      ? dayTarget([...targets], active?.meals ?? [], dayType, date)
+      : null
+  return {
+    meals,
+    olderTicks,
+    eaten,
+    target: target?.macros ?? null,
+    targetSource: target?.source ?? 'plan',
+  }
 }
