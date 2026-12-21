@@ -54,7 +54,7 @@ describe('countUnsent and clearUnsent', () => {
     expect(await countUnsent('a2', h)).toBe(2)
   })
 
-  it('count 0 for a storage that cannot be read', async () => {
+  it('report an unknown count (null) when a storage cannot be read', async () => {
     const h = harness()
     await h.outbox.enqueue(steps('a1'))
     const broken = {
@@ -64,6 +64,6 @@ describe('countUnsent and clearUnsent', () => {
         countDraftsFor: () => Promise.reject(new Error('no IndexedDB')),
       },
     }
-    expect(await countUnsent('a1', broken)).toBe(1)
+    expect(await countUnsent('a1', broken)).toBeNull()
   })
 })

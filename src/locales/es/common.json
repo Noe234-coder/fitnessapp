@@ -473,6 +473,7 @@
     "logout": {
       "title": "¿Cerrar sesión?",
       "description": "Tienes cambios sin enviar o borradores en este móvil: {{count}}. Si cierras sesión ahora, se perderán.",
+      "descriptionUnknown": "No hemos podido comprobar si tienes cambios sin enviar o borradores en este móvil. Si cierras sesión ahora, se perderán los que haya.",
       "confirm": "Cerrar sesión y perderlos",
       "cancel": "Cancelar"
     },

@@ -473,6 +473,7 @@
     "logout": {
       "title": "Log out?",
       "description": "You have unsent changes or drafts on this phone: {{count}}. If you log out now, they will be lost.",
+      "descriptionUnknown": "We couldn't check whether you have unsent changes or drafts on this phone. If you log out now, any there are will be lost.",
       "confirm": "Log out and lose them",
       "cancel": "Cancel"
     },

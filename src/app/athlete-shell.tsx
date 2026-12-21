@@ -12,14 +12,15 @@ import { athleteNavItems } from './athlete-nav'
  * The layout of every athlete screen (wave 2 shared design): the sync line
  * and the changes that could not be sent, so a failed write shows on every
  * tab; the page; and the bottom bar. The page gets bottom padding the
- * height of the bar, so nothing is hidden behind it (RootLayout adds the
+ * height of the bar (4rem of links plus its 1px top border), so nothing is
+ * hidden behind it (RootLayout adds the
  * safe area).
  */
 export function AthleteShell() {
   const dayName = useDayName()
   return (
     <>
-      <div className="flex flex-1 flex-col pb-16">
+      <div className="flex flex-1 flex-col pb-[calc(4rem+1px)]">
         <div className="space-y-3 pt-4">
           <SyncIndicator />
           <SyncErrors dayName={dayName} />

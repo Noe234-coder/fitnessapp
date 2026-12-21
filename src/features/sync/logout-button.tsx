@@ -26,7 +26,8 @@ import { clearOfflineDataForLogout, drafts, outbox } from './sync'
 export function LogoutButton() {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
-  const [unsent, setUnsent] = useState(0)
+  // null: the phone's storage could not be read, so the count is unknown.
+  const [unsent, setUnsent] = useState<number | null>(0)
   const [confirming, setConfirming] = useState(false)
 
   async function finish(userId: string) {
@@ -40,7 +41,7 @@ export function LogoutButton() {
       return
     }
     const count = await countUnsent(user.id, { outbox, drafts })
-    if (count > 0) {
+    if (count === null || count > 0) {
       setUnsent(count)
       setConfirming(true)
       return
@@ -63,7 +64,9 @@ export function LogoutButton() {
           <AlertDialogHeader>
             <AlertDialogTitle>{t('sync.logout.title')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t('sync.logout.description', { count: unsent })}
+              {unsent === null
+                ? t('sync.logout.descriptionUnknown')
+                : t('sync.logout.description', { count: unsent })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

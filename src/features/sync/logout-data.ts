@@ -9,24 +9,31 @@ type UnsentStores = {
   drafts: Pick<Drafts, 'countDraftsFor' | 'clearDraftsFor'>
 }
 
-/** A store that can't be read counts 0: there is nothing to warn about. */
-async function countOrZero(count: () => Promise<number>): Promise<number> {
+/** A count, or null when the store can't be read. */
+async function countOrNull(
+  count: () => Promise<number>,
+): Promise<number | null> {
   try {
     return await count()
   } catch {
-    return 0
+    return null
   }
 }
 
-/** This user's unsent entries plus his drafts. */
+/**
+ * This user's unsent entries plus his drafts, or null when a store can't be
+ * read: then nobody knows what logout would delete, so the button still
+ * asks first (it never reports "nothing to lose" on a failed read).
+ */
 export async function countUnsent(
   userId: string,
   stores: UnsentStores,
-): Promise<number> {
+): Promise<number | null> {
   const [entries, drafts] = await Promise.all([
-    countOrZero(() => stores.outbox.countFor(userId)),
-    countOrZero(() => stores.drafts.countDraftsFor(userId)),
+    countOrNull(() => stores.outbox.countFor(userId)),
+    countOrNull(() => stores.drafts.countDraftsFor(userId)),
   ])
+  if (entries === null || drafts === null) return null
   return entries + drafts
 }
 
