@@ -414,6 +414,7 @@ All logged in decisions.md on 2026-11-10 ("Schema v1 approved").
   - The copy function (template ↔ athlete plans) with its own test.
 - **Step 7 (meal builder):** show the sum of the meal targets (first options) against the latest saved daily target, with the difference. Show "g / ml" for amounts.
 - **Step 8 (athlete week view):** day status done / incomplete / skipped (D6); warm-up shown before every session; a swap that lands on a unit food shows both ("≈ 1,5 huevos L (95 g)"); a "my training" switch so a trainer who is his own athlete can use the athlete screens.
+- **Step 9 (meals and daily metrics, done):** the day type is training when a session was performed that date, switchable on the device only; the day's target is the latest `macro_targets` row with `effective_on ≤` that date (never a later one), else the plan's totals; an all-null `daily_metrics` row is kept, never deleted; the weekly summary is computed on the phone with `daily_metrics_weekly`'s math. No migration (test `12_meal_log_upsert`).
 - **Step 10 (check-in):** the form picks the week by day — Fri–Sun → this week, Mon–Thu → last week — and the athlete can change it.
 - **Step 11 (trainer review):** the trainer can correct set logs, daily metrics and measurements inline (online only).
 - **Step 12 (offline):**
