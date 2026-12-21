@@ -7,8 +7,11 @@ import { addDays } from '@/features/training/weeks'
 
 export type ReviewState = 'new' | 'reviewed' | 'updated'
 
-/** Only check-ins of the last 4 weeks count for the list's badges. */
-export const BADGE_WINDOW_DAYS = 28
+/**
+ * Only check-ins of the last 4 weeks count for the list's badges: this
+ * week's and the 3 before.
+ */
+export const BADGE_WINDOW_WEEKS = 4
 
 /**
  * A Postgres timestamp as microseconds since the epoch. Date.parse keeps
@@ -38,7 +41,7 @@ export function reviewState(
 
 /** The first Monday whose check-ins count for the badges. */
 export function badgeWindowStart(todayMonday: string): string {
-  return addDays(todayMonday, -BADGE_WINDOW_DAYS)
+  return addDays(todayMonday, -7 * (BADGE_WINDOW_WEEKS - 1))
 }
 
 export type Badges = { newCount: number; updatedCount: number }

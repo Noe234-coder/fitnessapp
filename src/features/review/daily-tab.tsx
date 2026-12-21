@@ -172,8 +172,9 @@ export function DailyTab({ athleteId }: { athleteId: string }) {
 function useWeeklyFormat() {
   const { i18n } = useTranslation()
   return {
+    // The unit goes with a value only: a week without weight shows "—".
     weight: (value: number | null) =>
-      value === null ? '—' : formatDecimal(value, i18n.language),
+      value === null ? '—' : `${formatDecimal(value, i18n.language)} kg`,
     change: (value: number | null) =>
       value === null ? '—' : `${formatSigned(value, i18n.language, 2)} kg`,
   }
@@ -190,7 +191,7 @@ function WeekSummary({ summary }: { summary: WeeklyRow | null }) {
     )
   }
   const items = [
-    [t('review.daily.avgWeight'), `${format.weight(summary.avg_weight_kg)} kg`],
+    [t('review.daily.avgWeight'), format.weight(summary.avg_weight_kg)],
     [t('review.daily.weightChange'), format.change(summary.weight_change_kg)],
     [
       t('review.daily.avgSteps'),
