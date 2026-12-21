@@ -1,4 +1,4 @@
-import { cleanFloat } from '@/features/nutrition/decimal'
+import { cleanFloat, roundTo } from '@/features/nutrition/decimal'
 
 // What a swap means for one item (D10, spec "Swaps"): the target food's
 // grams are the item's grams × factor (× factor_max for a range), and for a
@@ -36,4 +36,15 @@ export function swapAmount(
     unitsMin: units(gramsMin),
     unitsMax: units(gramsMax),
   }
+}
+
+/**
+ * A unit count as shown: "1,5". Rounded once to one decimal (the grams
+ * formatter rounds to two decimals first, which would show 1.5476 as 1,6).
+ */
+export function formatUnitCount(units: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 1,
+    useGrouping: false,
+  }).format(roundTo(cleanFloat(units), 1))
 }

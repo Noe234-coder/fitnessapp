@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { swapAmount } from './swap-amount'
+import { formatUnitCount, swapAmount } from './swap-amount'
 
 describe('swapAmount', () => {
   it('applies the factor to the grams', () => {
@@ -51,5 +51,15 @@ describe('swapAmount', () => {
       swapAmount(0.3, { factor: 1.5, factor_max: null, unit_grams: null })
         .gramsMin,
     ).toBe(0.45)
+  })
+})
+
+describe('formatUnitCount', () => {
+  it('rounds once, to one decimal', () => {
+    // 97.5 / 63 = 1.5476…: not 1.55 first, then 1.6.
+    expect(formatUnitCount(97.5 / 63, 'es')).toBe('1,5')
+    expect(formatUnitCount(90 / 63, 'es')).toBe('1,4')
+    expect(formatUnitCount(1.55, 'en')).toBe('1.6')
+    expect(formatUnitCount(2, 'es')).toBe('2')
   })
 })

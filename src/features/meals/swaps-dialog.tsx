@@ -16,7 +16,7 @@ import { itemGrams } from '@/features/nutrition/macros'
 
 import { useItemAmount } from './meal-text'
 import type { AthleteItem, AthleteSwap } from './meals-api'
-import { swapAmount } from './swap-amount'
+import { formatUnitCount, swapAmount } from './swap-amount'
 
 const GROUPS = ['carbs', 'protein', 'fat'] as const
 
@@ -39,8 +39,12 @@ export function SwapsDialog({
   const { t, i18n } = useTranslation()
   const amount = useItemAmount()
   const g = (value: number) => formatGrams(value, i18n.language)
-  const range = (min: number, max: number | null) =>
-    max === null ? g(min) : `${g(min)}–${g(max)}`
+  const u = (value: number) => formatUnitCount(value, i18n.language)
+  const range = (
+    min: number,
+    max: number | null,
+    format: (value: number) => string,
+  ) => (max === null ? format(min) : `${format(min)}–${format(max)}`)
 
   const fromFood = item
     ? (swaps ?? [])
@@ -78,7 +82,7 @@ export function SwapsDialog({
                     factor_max: swap.factor_max,
                     unit_grams: swap.to_food.unit_grams,
                   })
-                  const grams = range(result.gramsMin, result.gramsMax)
+                  const grams = range(result.gramsMin, result.gramsMax, g)
                   const group = GROUPS.find(
                     (code) => code === swap.nutrient_group,
                   )
@@ -100,7 +104,7 @@ export function SwapsDialog({
                       <p className="text-base">
                         {result.unitsMin !== null
                           ? t('meals.swaps.units', {
-                              units: range(result.unitsMin, result.unitsMax),
+                              units: range(result.unitsMin, result.unitsMax, u),
                               unit: swap.to_food.unit_name ?? '',
                               grams,
                             })
