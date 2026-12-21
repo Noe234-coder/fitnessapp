@@ -1,0 +1,244 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  CHECKIN_GROUPS,
+  EMPTY_ANSWERS,
+  answersOf,
+  displayAnswers,
+  draftPatch,
+  hasAnswers,
+  normalizeText,
+  showMissedReason,
+  summaryFields,
+  withAnswer,
+  type CheckinAnswers,
+  type CheckinDraft,
+} from './checkin-answers'
+
+const row = (fields: Partial<CheckinAnswers>): CheckinAnswers => ({
+  ...EMPTY_ANSWERS,
+  ...fields,
+})
+
+describe('the questions', () => {
+  it('follow the FORMULARIO order, grouped, with every answer column once', () => {
+    expect(CHECKIN_GROUPS.map((group) => group.id)).toEqual([
+      'training',
+      'nutrition',
+      'rest',
+      'message',
+    ])
+    const fields = CHECKIN_GROUPS.flatMap((group) =>
+      group.questions.map((question) => question.field),
+    )
+    expect(fields).toEqual([
+      'training_adherence',
+      'recovery',
+      'can_progress',
+      'energy',
+      'motivation',
+      'training_notes',
+      'diet_adherence',
+      'satiety',
+      'diet_satisfaction',
+      'diet_notes',
+      'diet_missed_reason',
+      'sleep_quality',
+      'message_to_trainer',
+    ])
+    expect(Object.keys(EMPTY_ANSWERS).sort()).toEqual([...fields].sort())
+  })
+
+  it('use the codes of schema-v1 §4, best first', () => {
+    const codes = Object.fromEntries(
+      CHECKIN_GROUPS.flatMap((group) => group.questions).map((question) => [
+        question.field,
+        question.kind === 'choice' ? question.codes : null,
+      ]),
+    )
+    expect(codes.training_adherence).toEqual(['100', 'gt_80', 'gt_50', 'lt_50'])
+    expect(codes.diet_adherence).toEqual(['100', 'gt_80', 'gt_50', 'lt_50'])
+    expect(codes.recovery).toEqual([
+      'very_good',
+      'good',
+      'slight_soreness',
+      'heavy_soreness',
+    ])
+    expect(codes.can_progress).toEqual(['yes_most', 'yes_some', 'few', 'none'])
+    for (const field of ['energy', 'motivation', 'diet_satisfaction']) {
+      expect(codes[field]).toEqual(['very_high', 'high', 'medium', 'low'])
+    }
+    expect(codes.sleep_quality).toEqual(['excellent', 'good', 'fair', 'poor'])
+  })
+})
+
+describe('normalizeText', () => {
+  it('trims, and an empty text is null', () => {
+    expect(normalizeText('  hola  ')).toBe('hola')
+    expect(normalizeText('   \n ')).toBeNull()
+    expect(normalizeText('')).toBeNull()
+    expect(normalizeText(null)).toBeNull()
+  })
+
+  it('keeps at most 2000 characters', () => {
+    expect(normalizeText('a'.repeat(2001))).toHaveLength(2000)
+  })
+})
+
+describe('showMissedReason', () => {
+  it('shows "why not" only below 100% diet adherence', () => {
+    expect(showMissedReason(null)).toBe(false)
+    expect(showMissedReason('100')).toBe(false)
+    expect(showMissedReason('gt_80')).toBe(true)
+    expect(showMissedReason('lt_50')).toBe(true)
+  })
+})
+
+describe('draftPatch, first send', () => {
+  const draft = (answers: Partial<CheckinAnswers>): CheckinDraft => ({
+    startedFrom: 'new',
+    answers,
+  })
+
+  it('sends the answered fields only, texts trimmed', () => {
+    expect(
+      draftPatch(
+        draft({
+          energy: 'high',
+          satiety: 3,
+          training_notes: '  bien ',
+          diet_notes: '   ',
+          motivation: null,
+        }),
+        null,
+      ),
+    ).toEqual({ energy: 'high', satiety: 3, training_notes: 'bien' })
+  })
+
+  it('never sends nulls, even when another device sent the week meanwhile', () => {
+    const other = row({ energy: 'low', recovery: 'good', motivation: 'high' })
+    expect(
+      draftPatch(draft({ energy: 'high', motivation: null }), other),
+    ).toEqual({ energy: 'high' })
+  })
+
+  it('drops the missed reason when the diet adherence is 100% or unanswered', () => {
+    expect(
+      draftPatch(
+        draft({ diet_adherence: '100', diet_missed_reason: 'viaje' }),
+        null,
+      ),
+    ).toEqual({ diet_adherence: '100' })
+    expect(draftPatch(draft({ diet_missed_reason: 'viaje' }), null)).toEqual({})
+    expect(
+      draftPatch(
+        draft({ diet_adherence: 'gt_80', diet_missed_reason: 'viaje' }),
+        null,
+      ),
+    ).toEqual({ diet_adherence: 'gt_80', diet_missed_reason: 'viaje' })
+  })
+})
+
+describe('draftPatch, edits of a sent check-in', () => {
+  const sent = row({
+    energy: 'high',
+    recovery: 'good',
+    diet_adherence: 'gt_80',
+    diet_missed_reason: 'cena fuera',
+    training_notes: 'bien',
+  })
+  const draft = (answers: Partial<CheckinAnswers>): CheckinDraft => ({
+    startedFrom: 'sent',
+    answers,
+  })
+
+  it('sends the changed fields only, a cleared answer as null', () => {
+    expect(
+      draftPatch(
+        draft({ energy: 'low', recovery: null, training_notes: ' bien ' }),
+        sent,
+      ),
+    ).toEqual({ energy: 'low', recovery: null })
+  })
+
+  it('is empty when nothing differs from the row', () => {
+    expect(draftPatch(draft({ energy: 'high' }), sent)).toEqual({})
+  })
+
+  it('clears a missed reason hidden by a 100% adherence', () => {
+    expect(draftPatch(draft({ diet_adherence: '100' }), sent)).toEqual({
+      diet_adherence: '100',
+      diet_missed_reason: null,
+    })
+  })
+})
+
+describe('displayAnswers and withAnswer', () => {
+  it('shows the row with the draft on top', () => {
+    const shown = displayAnswers(row({ energy: 'high', recovery: 'good' }), {
+      startedFrom: 'sent',
+      answers: { energy: 'low', training_notes: 'texto ' },
+    })
+    expect(shown).toEqual(
+      row({ energy: 'low', recovery: 'good', training_notes: 'texto ' }),
+    )
+  })
+
+  it('a new draft hides nothing a row from another device answered', () => {
+    expect(
+      displayAnswers(row({ recovery: 'good' }), {
+        startedFrom: 'new',
+        answers: { energy: 'low' },
+      }),
+    ).toEqual(row({ recovery: 'good', energy: 'low' }))
+  })
+
+  it('starts a draft from the row it edits', () => {
+    expect(withAnswer(null, null, 'energy', 'high')).toEqual({
+      startedFrom: 'new',
+      answers: { energy: 'high' },
+    })
+    expect(withAnswer(null, row({}), 'energy', 'high')).toEqual({
+      startedFrom: 'sent',
+      answers: { energy: 'high' },
+    })
+    expect(
+      withAnswer(
+        { startedFrom: 'new', answers: { energy: 'high' } },
+        row({}),
+        'satiety',
+        2,
+      ),
+    ).toEqual({ startedFrom: 'new', answers: { energy: 'high', satiety: 2 } })
+  })
+})
+
+describe('answersOf, hasAnswers, summaryFields', () => {
+  it('reads the answer columns of a row', () => {
+    expect(
+      answersOf({
+        ...row({ energy: 'high' }),
+        id: 'x',
+        athlete_id: 'a',
+        week_starts_on: '2026-12-07',
+      } as CheckinAnswers),
+    ).toEqual(row({ energy: 'high' }))
+  })
+
+  it('hasAnswers is false for nothing but blanks', () => {
+    expect(hasAnswers({})).toBe(false)
+    expect(hasAnswers({ training_notes: '  ', energy: null })).toBe(false)
+    expect(hasAnswers({ satiety: 1 })).toBe(true)
+  })
+
+  it('summarises adherence, energy and sleep when answered', () => {
+    expect(
+      summaryFields(
+        row({ training_adherence: '100', energy: 'high', sleep_quality: null }),
+      ),
+    ).toEqual([
+      { field: 'training_adherence', value: '100' },
+      { field: 'energy', value: 'high' },
+    ])
+  })
+})
