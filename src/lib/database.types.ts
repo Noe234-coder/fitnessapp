@@ -859,6 +859,9 @@ isOneToOne: false
 "duplicate_meal_option":
 { Args: { "p_meal_option_id": string }; Returns: string
                            },
+"mark_checkin_reviewed":
+{ Args: { "p_seen_updated_at": string,"p_weekly_checkin_id": string }; Returns: string
+                           },
 "save_prescription":
 { Args: { "p_day_exercise_id": string,"p_only_this_week": boolean,"p_sets": Json,"p_week": number }; Returns: string
                            }

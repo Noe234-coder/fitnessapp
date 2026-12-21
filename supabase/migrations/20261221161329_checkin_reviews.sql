@@ -7,8 +7,11 @@
 --     of his check-in, so a reviewed_at there could be reset or forged by
 --     him, and the trainer has no update right on it (schema-v1 §5).
 --     reviewed_at is set by a trigger to the server's now() on every insert
---     and update: the client marks by upserting on (weekly_checkin_id,
---     trainer_id) and never chooses the time.
+--     and update: the client never chooses the time.
+--   * mark_checkin_reviewed(): how the app marks. It takes the check-in's
+--     updated_at the trainer was shown and refuses (checkin_changed) when the
+--     athlete has edited it since, so a mark never covers an edit the
+--     trainer has not read.
 --   * athlete_last_activity: a security_invoker view with the latest date per
 --     athlete of each log table, so the list needs one request.
 
@@ -138,6 +141,65 @@ create policy "trainers update own reviews of their active athletes"
     trainer_id = (select auth.uid())
     and athlete_id in (select private.trainer_athlete_ids())
   );
+
+-- ===========================================================================
+-- mark_checkin_reviewed
+--
+-- Security invoker: RLS decides which check-ins the caller can read and
+-- whether he may write the review (his active athlete's, in his own name).
+-- Refusals raise a stable code as the message, like the builder functions:
+-- invalid_request, not_found (not visible to him), checkin_changed (the
+-- check-in's updated_at is no longer the one he was shown).
+-- ===========================================================================
+
+create function public.mark_checkin_reviewed(
+  p_weekly_checkin_id uuid,
+  p_seen_updated_at timestamptz
+)
+returns timestamptz
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  checkin_athlete_id uuid;
+  checkin_updated_at timestamptz;
+  marked_at timestamptz;
+begin
+  if p_weekly_checkin_id is null or p_seen_updated_at is null then
+    raise exception 'invalid_request';
+  end if;
+
+  select c.athlete_id, c.updated_at
+  into checkin_athlete_id, checkin_updated_at
+  from public.weekly_checkins c
+  where c.id = p_weekly_checkin_id;
+
+  if not found then
+    raise exception 'not_found';
+  end if;
+
+  if checkin_updated_at <> p_seen_updated_at then
+    raise exception 'checkin_changed';
+  end if;
+
+  -- The set_reviewed_at trigger sets reviewed_at on the insert and on the
+  -- update of an existing review.
+  insert into public.checkin_reviews (weekly_checkin_id, athlete_id, trainer_id)
+  values (p_weekly_checkin_id, checkin_athlete_id, (select auth.uid()))
+  on conflict (weekly_checkin_id, trainer_id)
+  do update set athlete_id = excluded.athlete_id
+  returning reviewed_at into marked_at;
+
+  return marked_at;
+end;
+$$;
+
+comment on function public.mark_checkin_reviewed(uuid, timestamptz) is
+  'Marks a check-in as reviewed by the caller (upsert on weekly_checkin_id, trainer_id) and returns reviewed_at, set by the server. p_seen_updated_at is the check-in''s updated_at the trainer was shown: when it differs, raises checkin_changed and writes nothing. Also raises invalid_request and not_found. Security invoker: RLS applies.';
+
+revoke all on function public.mark_checkin_reviewed(uuid, timestamptz) from public, anon;
+grant execute on function public.mark_checkin_reviewed(uuid, timestamptz) to authenticated;
 
 -- ===========================================================================
 -- athlete_last_activity

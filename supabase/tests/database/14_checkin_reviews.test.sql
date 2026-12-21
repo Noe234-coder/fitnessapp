@@ -12,7 +12,7 @@
 
 begin;
 
-select plan(37);
+select plan(44);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres; rolled back at the end)
@@ -213,6 +213,64 @@ select lives_ok(
   $$ update public.weekly_checkins set energy = 'low'
      where id = '00000000-0000-0000-0000-00000000c171' $$,
   'A1 can still edit his reviewed check-in'
+);
+
+-- ---------------------------------------------------------------------------
+-- mark_checkin_reviewed(): marks only the version the trainer was shown
+-- ---------------------------------------------------------------------------
+
+select tests.authenticate_as(tests.user_id('t1'));
+
+select throws_ok(
+  $$ select public.mark_checkin_reviewed('00000000-0000-0000-0000-00000000c175', '2001-01-01') $$,
+  'P0001',
+  'checkin_changed',
+  'marking a check-in that changed since it was shown raises checkin_changed'
+);
+
+select is_empty(
+  $$ select id from public.checkin_reviews
+     where weekly_checkin_id = '00000000-0000-0000-0000-00000000c175' $$,
+  'the refused mark wrote nothing'
+);
+
+select is(
+  public.mark_checkin_reviewed(
+    '00000000-0000-0000-0000-00000000c175',
+    (select updated_at from public.weekly_checkins
+     where id = '00000000-0000-0000-0000-00000000c175')
+  ),
+  now(),
+  'marking the version shown upserts the review and returns the server''s reviewed_at'
+);
+
+select throws_ok(
+  $$ select public.mark_checkin_reviewed('00000000-0000-0000-0000-00000000c173', now()) $$,
+  'P0001',
+  'not_found',
+  'T1 cannot mark B1''s check-in through the function (not_found)'
+);
+
+select throws_ok(
+  $$ select public.mark_checkin_reviewed('00000000-0000-0000-0000-00000000c175', null) $$,
+  'P0001',
+  'invalid_request',
+  'a missing updated_at is an invalid request'
+);
+
+select tests.authenticate_as(tests.user_id('a1'));
+
+select throws_ok(
+  $$ select public.mark_checkin_reviewed('00000000-0000-0000-0000-00000000c175', now()) $$,
+  '42501',
+  'new row violates row-level security policy for table "checkin_reviews"',
+  'A1 cannot mark his own check-in through the function'
+);
+
+select ok(
+  not has_function_privilege('anon', 'public.mark_checkin_reviewed(uuid, timestamptz)', 'execute')
+  and has_function_privilege('authenticated', 'public.mark_checkin_reviewed(uuid, timestamptz)', 'execute'),
+  'mark_checkin_reviewed is executable by authenticated, not by anon'
 );
 
 -- ---------------------------------------------------------------------------

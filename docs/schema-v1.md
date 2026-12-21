@@ -3,8 +3,8 @@
 > **APPROVED 2026-11-10.** Not applied anywhere yet. Written 2026-11-09 (roadmap step 2a), reviewed with Noé on 2026-11-10 (D1–D12 and §5–6, one choice at a time).
 > **Revised 2026-11-16** with the trainer's answers: technique codes (partials became a technique), full check-in options, trainer corrections of logs, women's hip measurement.
 > **Revised 2026-11-17:** log integrity rules (`set_logs.training_day_id`, `on delete no action` from logs to plans, immutable ownership columns and session keys, no kind change on a logged day) and two view rules ("today" is `current_date`; when the body-fat estimate is null).
-> **Revised 2026-12-18 (step 11, trainer review):** `checkin_reviews` (the trainer's "reviewed" mark, one per check-in per trainer) and the view `athlete_last_activity`.
 > **Revised 2026-12-17 (step 7, meal builder):** a meal's target is its first option's macros, no typed meal targets (D9); swap factors can be a range (`food_swaps.factor_max`, D10).
+> **Revised 2026-12-18 (step 11, trainer review):** `checkin_reviews` (the trainer's "reviewed" mark, one per check-in per trainer) the RPC `mark_checkin_reviewed()` and the view `athlete_last_activity`.
 > This document is the reference for the migrations of step 2b. Inputs: decisions.md, trainer-workflow.md, reference-oct28-schema.md.
 > Open items that don't block the migrations are in §9; notes for later steps are in §11.
 
@@ -284,7 +284,7 @@ Satiety is not a "higher is better" scale: 1 and 5 are both warnings.
 **checkin_reviews** (step 11) — the trainer's "reviewed" mark on a check-in.
 `weekly_checkin_id` ↑ · `athlete_id` · `trainer_id` → trainers (on delete restrict) · `reviewed_at` (timestamptz, set to the server's `now()` on every insert and update by a trigger; the client never sets it). Unique (weekly_checkin_id, trainer_id): one review per check-in **per trainer**, so after a trainer change the new trainer has his own marks. Composite FK `(weekly_checkin_id, athlete_id)` → weekly_checkins `(id, athlete_id)` (unique constraint added in the same migration), on delete cascade: a deleted check-in takes its reviews. `weekly_checkin_id`, `athlete_id` and `trainer_id` can't change (trigger). The check-in is "updated after the review" when `weekly_checkins.updated_at > reviewed_at`.
 - **Why a separate table:** the athlete may update every column of his check-in, so a `reviewed_at` there could be reset or forged by him, and the trainer has no update right on `weekly_checkins` (§5).
-- The app marks with an upsert on `(weekly_checkin_id, trainer_id)`; marking again moves `reviewed_at`.
+- The app marks through **`public.mark_checkin_reviewed(p_weekly_checkin_id, p_seen_updated_at)`** (security invoker, so RLS applies; executable by `authenticated` only). It takes the check-in's `updated_at` the trainer was shown and raises `checkin_changed` when it differs, so a mark never covers an edit he hasn't seen; otherwise it upserts on `(weekly_checkin_id, trainer_id)` and returns `reviewed_at`. Marking again moves `reviewed_at`. Other codes: `invalid_request` (a null argument), `not_found` (no check-in he can read).
 
 Log integrity rules (decided 2026-11-17):
 - **FKs from logs to plan rows are `on delete no action`**, not cascade and not restrict. A trainer can't delete a training day, day exercise or meal that has logs. Deleting an athlete still works: no action is checked at the end of the statement, and the cascade from his profile removes his plans and logs together (restrict is checked at once and would break it). Exception: `meal_logs.meal_option_id` is `on delete set null (meal_option_id)`.
@@ -355,7 +355,7 @@ Fixtures: trainer **T1** with athletes A1 and A2, one template and a self-link; 
 | Former athlete X | Reads his logs and old plans with exercise and food names; can't insert, update or delete logs; T1 reads nothing of X |
 | Self-link | T1 logs his own session; his own mesocycle is not a template |
 | Upsert | The same `daily_metrics` natural key written twice → one row (select + insert + update policies) |
-| Check-in reviews (`12_checkin_reviews`) | T1 marks A1's check-in; can't mark B1's or X's, or in another trainer's name; A1 can't insert or update a review and reads his own; after a trainer change T2 marks the same check-in in his own row; the composite FK rejects A2's check-in under A1; marking twice keeps one row and moves `reviewed_at`; a client-sent `reviewed_at` is ignored; deleting the check-in removes its reviews; no deletes; anon has nothing; `athlete_last_activity` shows only the caller's visible athletes |
+| Check-in reviews (`14_checkin_reviews`) | T1 marks A1's check-in; can't mark B1's or X's, or in another trainer's name; A1 can't insert or update a review and reads his own; after a trainer change T2 marks the same check-in in his own row; the composite FK rejects A2's check-in under A1; marking twice keeps one row and moves `reviewed_at`; a client-sent `reviewed_at` is ignored; deleting the check-in removes its reviews; no deletes; anon has nothing; `mark_checkin_reviewed()` refuses a stale `updated_at` with `checkin_changed` and writes nothing, marks with the shown one, refuses B1's check-in and an athlete, and anon can't execute it; `athlete_last_activity` shows only the caller's visible athletes |
 | Meta | Every `public` table has RLS on, a comment on the table and on every column, `created_at`/`updated_at`, and the `updated_at` trigger |
 
 Each migration step adds the tests for the tables it creates; the meta tests cover every table automatically.
@@ -381,7 +381,7 @@ Step 6 added it, with the prescription save and activation functions, in `…_cr
 Step 7 added `…_meal_builder`: the meal target columns dropped, `food_swaps.factor_max`, and `copy_meal_plan`, `activate_meal_plan`, `duplicate_meal_option` (tests in `10_meal_builder`).
 When a link ends (`trainer_athletes.ended_at` set, a trainer change), the trigger `archive_plans_on_link_end` (`…_archive_plans_on_link_end`) archives the athlete's active mesocycle and meal plan from that trainer, so the new trainer can activate his own (tests in `09_link_end`).
 Step 8 changed `set_logs` in `20261218090000_set_log_halves_and_notes` (after step 7's `…_meal_builder`): `reps` became `numeric(4,1)` in half steps (`set_logs_reps_half_check`) and `note` was added (tests in `11_set_log_halves`).
-Step 11 added `…_checkin_reviews`: `checkin_reviews` (with `weekly_checkins (id, athlete_id)` unique and the `set_reviewed_at` trigger) and the view `athlete_last_activity` (tests in `12_checkin_reviews`).
+Step 11 added `…_checkin_reviews`: `checkin_reviews` (with `weekly_checkins (id, athlete_id)` unique and the `set_reviewed_at` trigger), the RPC `mark_checkin_reviewed()` and the view `athlete_last_activity` (tests in `14_checkin_reviews`).
 Everything runs on the local stack only. Pushing to the hosted project is a separate step, done after confirmation.
 
 ## 8. Not in v1, and where each fits later

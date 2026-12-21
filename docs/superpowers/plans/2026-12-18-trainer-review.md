@@ -55,7 +55,7 @@ installed `radix-ui` package), Vitest.
 
 **Files:**
 - Create: `supabase/migrations/<ts>_checkin_reviews.sql`,
-  `supabase/tests/database/12_checkin_reviews.test.sql`
+  `supabase/tests/database/14_checkin_reviews.test.sql`
 - Modify: `src/lib/database.types.ts` (generated), `docs/schema-v1.md`
   (§1 count, §4, §5, §6, §7)
 
