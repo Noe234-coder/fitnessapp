@@ -161,7 +161,7 @@ export const planQuery = (userId: string) =>
   })
 
 /** Reads every page of a query ordered by id. */
-async function readAll<T>(
+export async function readAll<T>(
   page: (
     from: number,
     to: number,

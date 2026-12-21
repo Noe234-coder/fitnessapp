@@ -762,7 +762,8 @@
     "errors": {
       "notSaved": "el registro ya no existe o ya no puedes editarlo.",
       "forbidden": "ya no puedes editar los datos de este atleta.",
-      "invalid": "ese valor no es válido."
+      "invalid": "ese valor no es válido.",
+      "checkinChanged": "el atleta ha cambiado el check-in mientras lo leías. Revisa la versión nueva."
     },
     "list": {
       "newCheckin": "Check-in nuevo",
@@ -825,7 +826,7 @@
       "weightChange": "Cambio de peso",
       "noSummary": "Sin datos esta semana.",
       "historyTitle": "Últimas semanas",
-      "historyRow": "{{weight}} kg · {{change}}"
+      "historyRow": "{{weight}} · {{change}}"
     },
     "meals": {
       "noPlan": "No tiene un plan de comidas activo tuyo.",

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/features/auth/form-fields'
-import { useTrainerId } from '@/features/library/library-api'
 
 import { answerKey, CHECKIN_SECTIONS, isCodedColumn } from './checkin-labels'
 import { reviewState } from './checkin-status'
@@ -67,7 +66,6 @@ function CheckinCard({
   openByDefault: boolean
 }) {
   const { t, i18n } = useTranslation()
-  const trainerId = useTrainerId()
   const shortDate = useShortDate()
   const mark = useReviewMutation(markReviewed)
   const state = reviewState(checkin, review)
@@ -161,9 +159,8 @@ function CheckinCard({
                 disabled={mark.isPending}
                 onClick={() =>
                   mark.mutate({
-                    trainerId,
                     checkinId: checkin.id,
-                    athleteId: checkin.athlete_id,
+                    seenUpdatedAt: checkin.updated_at,
                   })
                 }
               >

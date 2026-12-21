@@ -7,6 +7,7 @@ import {
 
 import { useTrainerId } from '@/features/library/library-api'
 import { sortByDisplayOrder } from '@/features/nutrition/macros'
+import { readAll } from '@/features/training/training-api'
 import { addDays } from '@/features/training/weeks'
 import type { Tables, TablesUpdate } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
@@ -86,11 +87,16 @@ export async function fetchListSummary(
 ): Promise<ListSummary> {
   const ids = [...athleteIds]
   const [checkins, activity] = await Promise.all([
+    // His reviews come embedded (filtered on his trainer_id: a self-linked
+    // trainer also reads other trainers' reviews of his own check-ins).
     supabase
       .from('weekly_checkins')
-      .select('id, athlete_id, week_starts_on, updated_at')
+      .select(
+        'id, athlete_id, week_starts_on, updated_at, checkin_reviews(weekly_checkin_id, reviewed_at)',
+      )
       .in('athlete_id', ids)
-      .gte('week_starts_on', badgeWindowStart(todayMonday)),
+      .gte('week_starts_on', badgeWindowStart(todayMonday))
+      .eq('checkin_reviews.trainer_id', trainerId),
     supabase
       .from('athlete_last_activity')
       .select(
@@ -100,20 +106,9 @@ export async function fetchListSummary(
   ])
   if (checkins.error) fail(checkins.error)
   if (activity.error) fail(activity.error)
-  const checkinIds = checkins.data.map((row) => row.id)
-  let reviews: ReviewMark[] = []
-  if (checkinIds.length > 0) {
-    const result = await supabase
-      .from('checkin_reviews')
-      .select('weekly_checkin_id, reviewed_at')
-      .eq('trainer_id', trainerId)
-      .in('weekly_checkin_id', checkinIds)
-    if (result.error) fail(result.error)
-    reviews = result.data
-  }
   return {
     checkins: checkins.data,
-    reviews,
+    reviews: checkins.data.flatMap((row) => row.checkin_reviews),
     activity: new Map(
       activity.data.flatMap((row) =>
         row.athlete_id === null ? [] : [[row.athlete_id, row] as const],
@@ -223,33 +218,42 @@ export type ReviewSetLogRow = Pick<
   | 'note'
 >
 
-/** The athlete's sessions and set logs of a block's days, every week. */
+/**
+ * The athlete's sessions and set logs of a block's days, every week. Paged:
+ * PostgREST returns at most 1000 rows per request, and a block's set logs
+ * pass that in a few weeks.
+ */
 export async function fetchBlockLogs(
   athleteId: string,
   dayIds: readonly string[],
 ): Promise<{ sessions: ReviewSession[]; setLogs: ReviewSetLogRow[] }> {
   if (dayIds.length === 0) return { sessions: [], setLogs: [] }
+  const days = [...dayIds]
   const [sessions, setLogs] = await Promise.all([
-    supabase
-      .from('training_sessions')
-      .select(
-        'id, training_day_id, program_week, performed_on, completed_at, notes',
-      )
-      .eq('athlete_id', athleteId)
-      .in('training_day_id', [...dayIds]),
-    supabase
-      .from('set_logs')
-      .select(
-        'id, training_session_id, training_day_id, day_exercise_id, set_number, reps, weight_kg, note',
-      )
-      .eq('athlete_id', athleteId)
-      .in('training_day_id', [...dayIds])
-      .order('id')
-      .limit(5000),
+    readAll<ReviewSession>((from, to) =>
+      supabase
+        .from('training_sessions')
+        .select(
+          'id, training_day_id, program_week, performed_on, completed_at, notes',
+        )
+        .eq('athlete_id', athleteId)
+        .in('training_day_id', days)
+        .order('id')
+        .range(from, to),
+    ),
+    readAll<ReviewSetLogRow>((from, to) =>
+      supabase
+        .from('set_logs')
+        .select(
+          'id, training_session_id, training_day_id, day_exercise_id, set_number, reps, weight_kg, note',
+        )
+        .eq('athlete_id', athleteId)
+        .in('training_day_id', days)
+        .order('id')
+        .range(from, to),
+    ),
   ])
-  if (sessions.error) fail(sessions.error)
-  if (setLogs.error) fail(setLogs.error)
-  return { sessions: sessions.data, setLogs: setLogs.data }
+  return { sessions, setLogs }
 }
 
 export function useBlockLogs(
@@ -421,21 +425,19 @@ export async function fetchCheckins(
   trainerId: string,
   athleteId: string,
 ): Promise<{ checkins: Checkin[]; reviews: ReviewMark[] }> {
-  const [checkins, reviews] = await Promise.all([
+  const rows = await readAll((from, to) =>
     supabase
       .from('weekly_checkins')
-      .select('*')
+      .select('*, checkin_reviews(weekly_checkin_id, reviewed_at)')
       .eq('athlete_id', athleteId)
-      .order('week_starts_on', { ascending: false }),
-    supabase
-      .from('checkin_reviews')
-      .select('weekly_checkin_id, reviewed_at')
-      .eq('trainer_id', trainerId)
-      .eq('athlete_id', athleteId),
-  ])
-  if (checkins.error) fail(checkins.error)
-  if (reviews.error) fail(reviews.error)
-  return { checkins: checkins.data, reviews: reviews.data }
+      .eq('checkin_reviews.trainer_id', trainerId)
+      .order('week_starts_on', { ascending: false })
+      .range(from, to),
+  )
+  return {
+    checkins: rows,
+    reviews: rows.flatMap((row) => row.checkin_reviews),
+  }
 }
 
 export function useCheckins(athleteId: string) {
@@ -448,28 +450,21 @@ export function useCheckins(athleteId: string) {
 }
 
 /**
- * Marks a check-in as reviewed by him: an upsert on (weekly_checkin_id,
- * trainer_id). The server sets reviewed_at (trigger); none is sent.
+ * Marks a check-in as reviewed by him, as he was shown it: `seenUpdatedAt`
+ * is the check-in's updated_at on screen. The server refuses with
+ * `checkin_changed` when the athlete edited it since, and sets reviewed_at
+ * itself.
  */
 export async function markReviewed(input: {
-  trainerId: string
   checkinId: string
-  athleteId: string
+  seenUpdatedAt: string
 }): Promise<void> {
   ensureOnline()
-  checkOneRow(
-    await supabase
-      .from('checkin_reviews')
-      .upsert(
-        {
-          weekly_checkin_id: input.checkinId,
-          athlete_id: input.athleteId,
-          trainer_id: input.trainerId,
-        },
-        { onConflict: 'weekly_checkin_id,trainer_id' },
-      )
-      .select('id'),
-  )
+  const { error } = await supabase.rpc('mark_checkin_reviewed', {
+    p_weekly_checkin_id: input.checkinId,
+    p_seen_updated_at: input.seenUpdatedAt,
+  })
+  if (error) fail(error)
 }
 
 // --- Medidas -------------------------------------------------------------------

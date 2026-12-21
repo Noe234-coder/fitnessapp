@@ -762,7 +762,8 @@
     "errors": {
       "notSaved": "the entry no longer exists or you can no longer edit it.",
       "forbidden": "you can no longer edit this athlete's data.",
-      "invalid": "that value is not valid."
+      "invalid": "that value is not valid.",
+      "checkinChanged": "the athlete changed the check-in while you were reading it. Check the new version."
     },
     "list": {
       "newCheckin": "New check-in",
@@ -825,7 +826,7 @@
       "weightChange": "Weight change",
       "noSummary": "No data this week.",
       "historyTitle": "Last weeks",
-      "historyRow": "{{weight}} kg · {{change}}"
+      "historyRow": "{{weight}} · {{change}}"
     },
     "meals": {
       "noPlan": "No active meal plan of yours.",

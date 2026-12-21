@@ -9,6 +9,15 @@ describe('reviewErrorKey', () => {
     )
   })
 
+  it('maps the codes mark_checkin_reviewed() raises', () => {
+    expect(reviewErrorKey({ code: 'P0001', message: 'checkin_changed' })).toBe(
+      'review.errors.checkinChanged',
+    )
+    expect(reviewErrorKey({ code: 'P0001', message: 'not_found' })).toBe(
+      'review.errors.notSaved',
+    )
+  })
+
   it('maps an RLS refusal to forbidden', () => {
     expect(
       reviewErrorKey({ code: '42501', message: 'row-level security' }),
