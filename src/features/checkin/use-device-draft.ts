@@ -16,6 +16,17 @@ import type { DraftKind } from '@/lib/offline/drafts'
  */
 let chain: Promise<unknown> = Promise.resolve()
 
+/**
+ * The hook instances showing each draft id. A read-modify-write (a late
+ * update, possibly from a form instance that has since unmounted) tells
+ * them to read the draft again: their load may have run before it.
+ */
+const openDrafts = new Map<string, Set<() => void>>()
+
+function notifyRewritten(id: string): void {
+  for (const reload of openDrafts.get(id) ?? []) reload()
+}
+
 type State<T> = {
   key: string
   value: T | null
@@ -35,12 +46,16 @@ type State<T> = {
  *   this phone, and the value stays in memory.
  * - A read that fails also sets `failed`, and the screen then works in
  *   memory only: a draft that couldn't be read is never overwritten.
- * - `update` before the draft has loaded does nothing (the screens show
- *   their form only once `loaded`).
+ * - `update` before the open key's draft has loaded (a save that finished
+ *   after a quick A → B → A switch; the screens show their form only once
+ *   `loaded`, so it is never typing) read-modify-writes the stored draft,
+ *   then reads it again, so the load in flight never brings back what the
+ *   update removed.
  * - `update` from a key that is no longer open (a save that finished after
  *   a switch of week or date, or after the form unmounted) changes that
  *   key's stored draft from its stored value, and leaves the open key's
- *   state alone.
+ *   state alone; an instance that shows that key again (a form remounted
+ *   for it) reads it again.
  */
 export function useDeviceDraft<T>(
   userId: string,
@@ -61,6 +76,19 @@ export function useDeviceDraft<T>(
   const [failedId, setFailedId] = useState<string | null>(null)
   const latest = useRef<State<T> | null>(null)
   const openId = useRef(id)
+  // Bumped to read the open key's draft again (see update).
+  const [reloads, setReloads] = useState(0)
+
+  useEffect(() => {
+    const reload = () => setReloads((count) => count + 1)
+    const set = openDrafts.get(id) ?? new Set()
+    set.add(reload)
+    openDrafts.set(id, set)
+    return () => {
+      set.delete(reload)
+      if (set.size === 0) openDrafts.delete(id)
+    }
+  }, [id])
 
   // Layout effect: the open key changes in the commit, before any event
   // handler of the new render can run; '' once unmounted.
@@ -94,7 +122,7 @@ export function useDeviceDraft<T>(
     return () => {
       cancelled = true
     }
-  }, [id, userId, kind, key])
+  }, [id, userId, kind, key, reloads])
 
   const persist = useCallback(
     (forId: string, write: () => Promise<unknown>): Promise<boolean> => {
@@ -125,16 +153,20 @@ export function useDeviceDraft<T>(
           ? drafts.deleteDraft(userId, kind, key)
           : drafts.saveDraft(userId, kind, key, value)
 
-      if (openId.current !== id) {
-        // A late update for a key the screen has left: read-modify-write
-        // its stored draft, in order with the other saves.
+      // A late update (the key was left, maybe by a form that has since
+      // unmounted) or one before the open key has loaded: read-modify-write
+      // the stored draft, in order with the other saves, then make every
+      // instance showing that key read it again.
+      const current = latest.current
+      if (openId.current !== id || current?.key !== id) {
         return persist(id, async () => {
           const stored = (await drafts.getDraft<T>(userId, kind, key)) ?? null
           await store(next(stored))
+        }).then((ok) => {
+          notifyRewritten(id)
+          return ok
         })
       }
-      const current = latest.current
-      if (current?.key !== id) return Promise.resolve(false)
       const value = next(current.value)
       latest.current = { ...current, value }
       setState(latest.current)
