@@ -738,10 +738,127 @@
     "comingSoon": "This section is coming soon."
   },
   "meals": {
-    "title": "Meals"
+    "title": "Meals",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "goToToday": "Go to today",
+    "today": "Today",
+    "dayType": {
+      "label": "Day type",
+      "training": "Training",
+      "rest": "Rest",
+      "auto": "Based on your workouts that day.",
+      "manual": "Changed by hand on this phone."
+    },
+    "future": "Future day: you can see the plan, but not tick meals yet.",
+    "logsNotLoaded": "This day's ticked meals aren't on this phone yet. Connect to see and tick them.",
+    "noPlan": "Your trainer hasn't assigned you a meal plan yet.",
+    "noMeals": "Your meal plan has no meals yet.",
+    "noMealsForDay": "Your plan has no meals for this day type.",
+    "loadError": "Your meal plan couldn't be loaded.",
+    "guidelines": {
+      "button": "Guidelines",
+      "title": "Guidelines",
+      "close": "Close"
+    },
+    "meal": {
+      "tick": "Mark {{name}} as eaten",
+      "eaten": "Eaten",
+      "notEaten": "Not ticked",
+      "onlyTraining": "Training days only",
+      "onlyRest": "Rest days only",
+      "option": "Option {{number}}",
+      "optionWithLabel": "Option {{number}} · {{label}}",
+      "choose": "I ate this one",
+      "chosen": "The one you ate",
+      "noItems": "No foods.",
+      "gramAmount": "{{amount}} g / ml",
+      "unitAmount": "{{amount}} {{unit}} ({{grams}} g)",
+      "unitFallback": "unit",
+      "foodSwaps": "See swaps"
+    },
+    "totals": {
+      "title": "Day total",
+      "eaten": "Eaten",
+      "target": "Target",
+      "difference": "Difference",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat",
+      "kcal": "kcal",
+      "fromTarget": "Target for {{dayType}} days since {{date}}.",
+      "fromPlan": "No saved target: the plan's totals for {{dayType}} days.",
+      "noTarget": "No target for this day.",
+      "dayTypeTraining": "training",
+      "dayTypeRest": "rest"
+    },
+    "other": {
+      "title": "Other logged meals",
+      "description": "Ticked with an earlier plan. You can only untick them.",
+      "untick": "Untick {{name}}"
+    },
+    "swaps": {
+      "title": "Swaps for {{food}}",
+      "description": "For {{amount}}. For reference only: nothing is logged.",
+      "none": "Your trainer has no swaps for this food.",
+      "unavailable": "The swaps aren't on this phone yet. Open them once with a connection.",
+      "grams": "{{grams}} g / ml",
+      "units": "≈ {{units}} × {{unit}} ({{grams}} g)",
+      "group": {
+        "carbs": "Carbs",
+        "protein": "Protein",
+        "fat": "Fat"
+      },
+      "close": "Close",
+      "range": "{{min}}–{{max}}"
+    }
   },
   "daily": {
-    "title": "Daily log"
+    "title": "Daily",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "Go to this week",
+    "weekOf": "Week of {{date}}",
+    "today": "Today",
+    "todayTitle": "Today · {{date}}",
+    "loadError": "Your daily data couldn't be loaded.",
+    "offlineNoData": "No connection: your earlier days aren't on this phone yet. What you type is saved and will be sent.",
+    "card": {
+      "weight": "Fasted weight (kg)",
+      "steps": "Steps",
+      "sleep": "Sleep (h:mm)",
+      "stress": "Stress (0–10)",
+      "stressHint": "Tap the selected value again to clear it.",
+      "stressValue": "Stress {{value}}",
+      "sleepPlaceholder": "h:mm",
+      "invalidWeight": "Type the weight in kg, with up to 2 decimals: 80.5.",
+      "invalidSteps": "Type a whole number of steps.",
+      "invalidSleep": "Type hours and minutes like this: 7:30 (24:00 at most).",
+      "future": "Future day: it can't be filled in yet."
+    },
+    "week": {
+      "title": "The week",
+      "day": "Day",
+      "weight": "Weight",
+      "steps": "Steps",
+      "sleep": "Sleep",
+      "stress": "Stress",
+      "empty": "—",
+      "open": "{{date}}: weight {{weight}}, steps {{steps}}, sleep {{sleep}}, stress {{stress}}",
+      "noValue": "no data"
+    },
+    "summary": {
+      "title": "Week summary",
+      "avgWeight": "Average weight",
+      "weightDays": "Days with weight",
+      "weightDaysValue": "{{count}} of 7",
+      "change": "Weight change",
+      "changeHint": "Against the latest earlier week with a weight.",
+      "avgSteps": "Average steps",
+      "avgSleep": "Average sleep",
+      "avgStress": "Average stress",
+      "kg": "{{value}} kg"
+    }
   },
   "checkin": {
     "title": "Check-in",
