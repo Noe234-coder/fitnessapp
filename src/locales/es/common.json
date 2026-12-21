@@ -738,7 +738,78 @@
     "comingSoon": "Esta sección llega pronto."
   },
   "meals": {
-    "title": "Comidas"
+    "title": "Comidas",
+    "previousDay": "Día anterior",
+    "nextDay": "Día siguiente",
+    "goToToday": "Ir a hoy",
+    "today": "Hoy",
+    "dayType": {
+      "label": "Tipo de día",
+      "training": "Entreno",
+      "rest": "Descanso",
+      "auto": "Según tus entrenos de este día.",
+      "manual": "Cambiado a mano en este móvil."
+    },
+    "future": "Día futuro: puedes ver el plan, pero aún no marcar comidas.",
+    "noPlan": "Tu entrenador aún no te ha asignado un plan de comidas.",
+    "noMeals": "Tu plan de comidas aún no tiene comidas.",
+    "noMealsForDay": "Tu plan no tiene comidas para este tipo de día.",
+    "loadError": "No se ha podido cargar tu plan de comidas.",
+    "guidelines": {
+      "button": "Pautas",
+      "title": "Pautas",
+      "close": "Cerrar"
+    },
+    "meal": {
+      "tick": "Marcar {{name}} como comida",
+      "eaten": "Comida",
+      "notEaten": "Sin marcar",
+      "onlyTraining": "Solo días de entreno",
+      "onlyRest": "Solo días de descanso",
+      "option": "Opción {{number}}",
+      "optionWithLabel": "Opción {{number}} · {{label}}",
+      "choose": "He comido esta",
+      "chosen": "La que has comido",
+      "noItems": "Sin alimentos.",
+      "gramAmount": "{{amount}} g / ml",
+      "unitAmount": "{{amount}} {{unit}} ({{grams}} g)",
+      "unitFallback": "unidad",
+      "foodSwaps": "Ver cambios"
+    },
+    "totals": {
+      "title": "Total del día",
+      "eaten": "Comido",
+      "target": "Objetivo",
+      "difference": "Diferencia",
+      "protein": "Proteína",
+      "carbs": "Hidratos",
+      "fat": "Grasa",
+      "kcal": "kcal",
+      "fromTarget": "Objetivo de los días de {{dayType}} desde el {{date}}.",
+      "fromPlan": "Sin objetivo guardado: totales del plan para los días de {{dayType}}.",
+      "noTarget": "Sin objetivo para este día.",
+      "dayTypeTraining": "entreno",
+      "dayTypeRest": "descanso"
+    },
+    "other": {
+      "title": "Otras comidas registradas",
+      "description": "Marcadas con un plan anterior. Solo puedes desmarcarlas.",
+      "untick": "Desmarcar {{name}}"
+    },
+    "swaps": {
+      "title": "Cambios de {{food}}",
+      "description": "Para {{amount}}. Solo para consultar: no se registra.",
+      "none": "Tu entrenador no tiene cambios para este alimento.",
+      "unavailable": "Los cambios aún no están en este móvil. Ábrelos una vez con conexión.",
+      "grams": "{{grams}} g / ml",
+      "units": "≈ {{units}} × {{unit}} ({{grams}} g)",
+      "group": {
+        "carbs": "Hidratos",
+        "protein": "Proteína",
+        "fat": "Grasa"
+      },
+      "close": "Cerrar"
+    }
   },
   "daily": {
     "title": "Diario"

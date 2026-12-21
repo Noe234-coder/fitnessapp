@@ -738,7 +738,78 @@
     "comingSoon": "This section is coming soon."
   },
   "meals": {
-    "title": "Meals"
+    "title": "Meals",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "goToToday": "Go to today",
+    "today": "Today",
+    "dayType": {
+      "label": "Day type",
+      "training": "Training",
+      "rest": "Rest",
+      "auto": "Based on your workouts that day.",
+      "manual": "Changed by hand on this phone."
+    },
+    "future": "Future day: you can see the plan, but not tick meals yet.",
+    "noPlan": "Your trainer hasn't assigned you a meal plan yet.",
+    "noMeals": "Your meal plan has no meals yet.",
+    "noMealsForDay": "Your plan has no meals for this day type.",
+    "loadError": "Your meal plan couldn't be loaded.",
+    "guidelines": {
+      "button": "Guidelines",
+      "title": "Guidelines",
+      "close": "Close"
+    },
+    "meal": {
+      "tick": "Mark {{name}} as eaten",
+      "eaten": "Eaten",
+      "notEaten": "Not ticked",
+      "onlyTraining": "Training days only",
+      "onlyRest": "Rest days only",
+      "option": "Option {{number}}",
+      "optionWithLabel": "Option {{number}} · {{label}}",
+      "choose": "I ate this one",
+      "chosen": "The one you ate",
+      "noItems": "No foods.",
+      "gramAmount": "{{amount}} g / ml",
+      "unitAmount": "{{amount}} {{unit}} ({{grams}} g)",
+      "unitFallback": "unit",
+      "foodSwaps": "See swaps"
+    },
+    "totals": {
+      "title": "Day total",
+      "eaten": "Eaten",
+      "target": "Target",
+      "difference": "Difference",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat",
+      "kcal": "kcal",
+      "fromTarget": "Target for {{dayType}} days since {{date}}.",
+      "fromPlan": "No saved target: the plan's totals for {{dayType}} days.",
+      "noTarget": "No target for this day.",
+      "dayTypeTraining": "training",
+      "dayTypeRest": "rest"
+    },
+    "other": {
+      "title": "Other logged meals",
+      "description": "Ticked with an earlier plan. You can only untick them.",
+      "untick": "Untick {{name}}"
+    },
+    "swaps": {
+      "title": "Swaps for {{food}}",
+      "description": "For {{amount}}. For reference only: nothing is logged.",
+      "none": "Your trainer has no swaps for this food.",
+      "unavailable": "The swaps aren't on this phone yet. Open them once with a connection.",
+      "grams": "{{grams}} g / ml",
+      "units": "≈ {{units}} × {{unit}} ({{grams}} g)",
+      "group": {
+        "carbs": "Carbs",
+        "protein": "Protein",
+        "fat": "Fat"
+      },
+      "close": "Close"
+    }
   },
   "daily": {
     "title": "Daily log"
