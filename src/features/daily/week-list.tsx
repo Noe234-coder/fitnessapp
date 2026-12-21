@@ -71,7 +71,13 @@ export function WeekList({
               <button
                 type="button"
                 aria-current={date === selected ? 'date' : undefined}
-                aria-label={t('daily.week.open', { date: fullDate(date) })}
+                aria-label={t('daily.week.open', {
+                  date: fullDate(date),
+                  weight: values[0] ?? t('daily.week.noValue'),
+                  steps: values[1] ?? t('daily.week.noValue'),
+                  sleep: values[2] ?? t('daily.week.noValue'),
+                  stress: values[3] ?? t('daily.week.noValue'),
+                })}
                 disabled={date > today}
                 className={cn(
                   columns,

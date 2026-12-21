@@ -844,7 +844,8 @@
       "sleep": "Sueño",
       "stress": "Estrés",
       "empty": "—",
-      "open": "Abrir el {{date}}"
+      "open": "{{date}}: peso {{weight}}, pasos {{steps}}, sueño {{sleep}}, estrés {{stress}}",
+      "noValue": "sin dato"
     },
     "summary": {
       "title": "Resumen de la semana",

@@ -844,7 +844,8 @@
       "sleep": "Sleep",
       "stress": "Stress",
       "empty": "—",
-      "open": "Open {{date}}"
+      "open": "{{date}}: weight {{weight}}, steps {{steps}}, sleep {{sleep}}, stress {{stress}}",
+      "noValue": "no data"
     },
     "summary": {
       "title": "Week summary",
