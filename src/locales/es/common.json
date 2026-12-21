@@ -840,6 +840,69 @@
     }
   },
   "measurements": {
-    "title": "Medidas"
+    "title": "Medidas",
+    "date": "Fecha",
+    "unit": "cm",
+    "sites": {
+      "chest_cm": "Pecho",
+      "biceps_left_cm": "Bíceps izquierdo",
+      "biceps_right_cm": "Bíceps derecho",
+      "upper_abdomen_cm": "Abdomen alto",
+      "navel_cm": "Ombligo",
+      "hip_cm": "Cadera",
+      "glute_cm": "Glúteo",
+      "quad_left_cm": "Cuádriceps izquierdo",
+      "quad_right_cm": "Cuádriceps derecho",
+      "calf_left_cm": "Gemelo izquierdo",
+      "calf_right_cm": "Gemelo derecho",
+      "neck_cm": "Cuello"
+    },
+    "short": {
+      "chest_cm": "Pecho",
+      "biceps_left_cm": "Bíc. izq.",
+      "biceps_right_cm": "Bíc. der.",
+      "upper_abdomen_cm": "Abd. alto",
+      "navel_cm": "Ombligo",
+      "hip_cm": "Cadera",
+      "glute_cm": "Glúteo",
+      "quad_left_cm": "Cuád. izq.",
+      "quad_right_cm": "Cuád. der.",
+      "calf_left_cm": "Gem. izq.",
+      "calf_right_cm": "Gem. der.",
+      "neck_cm": "Cuello"
+    },
+    "hints": {
+      "contracted": "Mide en contracción todo excepto el glúteo. En centímetros, con un decimal como máximo.",
+      "upperAbdomen": "2 cm por encima del ombligo.",
+      "hip": "2 cm por debajo del ombligo.",
+      "glute": "Relajado, sin contraer."
+    },
+    "save": "Guardar",
+    "saved": "Guardado",
+    "pending": "Pendiente de enviar",
+    "invalid": "Revisa los campos marcados: cada medida es un número mayor que 0, con un decimal como máximo (p. ej. 85,5).",
+    "empty": "Introduce al menos una medida.",
+    "emptySaved": "Introduce al menos una medida. Para quitar las medidas de este día, usa «Borrar».",
+    "notLoaded": "No se han podido cargar tus medidas guardadas. Lo que guardes se envía igualmente.",
+    "delete": {
+      "button": "Borrar",
+      "title": "¿Borrar las medidas del {{date}}?",
+      "description": "Se borrarán todas las medidas de ese día.",
+      "confirm": "Borrar",
+      "cancel": "Cancelar"
+    },
+    "history": {
+      "title": "Historial",
+      "empty": "Aún no has guardado medidas.",
+      "date": "Fecha",
+      "bodyFat": "% grasa"
+    },
+    "bodyFat": {
+      "missingHeight": "Tu entrenador aún no ha registrado tu altura: sin ella no se puede calcular el % de grasa.",
+      "missingSex": "Tu entrenador aún no ha registrado tu sexo: sin él no se puede calcular el % de grasa.",
+      "missingBoth": "Tu entrenador aún no ha registrado tu sexo ni tu altura: sin ellos no se puede calcular el % de grasa.",
+      "needsMale": "El % de grasa se calcula con el cuello y el ombligo.",
+      "needsFemale": "El % de grasa se calcula con el cuello, el ombligo y la cadera."
+    }
   }
 }

@@ -840,6 +840,69 @@
     }
   },
   "measurements": {
-    "title": "Measurements"
+    "title": "Measurements",
+    "date": "Date",
+    "unit": "cm",
+    "sites": {
+      "chest_cm": "Chest",
+      "biceps_left_cm": "Left biceps",
+      "biceps_right_cm": "Right biceps",
+      "upper_abdomen_cm": "Upper abdomen",
+      "navel_cm": "Navel",
+      "hip_cm": "Hip",
+      "glute_cm": "Glutes",
+      "quad_left_cm": "Left quad",
+      "quad_right_cm": "Right quad",
+      "calf_left_cm": "Left calf",
+      "calf_right_cm": "Right calf",
+      "neck_cm": "Neck"
+    },
+    "short": {
+      "chest_cm": "Chest",
+      "biceps_left_cm": "L biceps",
+      "biceps_right_cm": "R biceps",
+      "upper_abdomen_cm": "Up. abd.",
+      "navel_cm": "Navel",
+      "hip_cm": "Hip",
+      "glute_cm": "Glutes",
+      "quad_left_cm": "L quad",
+      "quad_right_cm": "R quad",
+      "calf_left_cm": "L calf",
+      "calf_right_cm": "R calf",
+      "neck_cm": "Neck"
+    },
+    "hints": {
+      "contracted": "Measure everything contracted except the glutes. In centimetres, one decimal at most.",
+      "upperAbdomen": "2 cm above the navel.",
+      "hip": "2 cm below the navel.",
+      "glute": "Relaxed, not contracted."
+    },
+    "save": "Save",
+    "saved": "Saved",
+    "pending": "Waiting to be sent",
+    "invalid": "Check the marked fields: each measurement is a number above 0, with one decimal at most (e.g. 85.5).",
+    "empty": "Enter at least one measurement.",
+    "emptySaved": "Enter at least one measurement. To remove this day's measurements, use \"Delete\".",
+    "notLoaded": "Your saved measurements could not be loaded. What you save is sent anyway.",
+    "delete": {
+      "button": "Delete",
+      "title": "Delete the measurements of {{date}}?",
+      "description": "Every measurement of that day will be deleted.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "history": {
+      "title": "History",
+      "empty": "You haven't saved any measurements yet.",
+      "date": "Date",
+      "bodyFat": "Body fat"
+    },
+    "bodyFat": {
+      "missingHeight": "Your trainer hasn't recorded your height yet: without it, body fat can't be estimated.",
+      "missingSex": "Your trainer hasn't recorded your sex yet: without it, body fat can't be estimated.",
+      "missingBoth": "Your trainer hasn't recorded your sex and height yet: without them, body fat can't be estimated.",
+      "needsMale": "Body fat is estimated from the neck and the navel.",
+      "needsFemale": "Body fat is estimated from the neck, the navel and the hip."
+    }
   }
 }
