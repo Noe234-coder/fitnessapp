@@ -137,8 +137,9 @@ export const MAX_TEXT_LENGTH = 2000
 /** The device draft (Dexie `drafts`, kind `checkin`, key = week Monday). */
 export type CheckinDraft = {
   /**
-   * 'new': started with no row for the week, so only answered fields are
-   * sent; 'sent': edits of a row, so the fields that differ from it are.
+   * 'new': started with no row for the week; 'sent': edits of a row.
+   * Informational: what is sent depends on whether a row exists now
+   * (draftPatch).
    */
   startedFrom: 'new' | 'sent'
   /** The answers touched on this device, texts as typed. */
@@ -175,17 +176,39 @@ export function displayAnswers(
   }
 }
 
-/** The draft after one answer changes; a new draft starts from the row. */
+/**
+ * The draft after one answer changes; a new draft starts from the row.
+ * While no row exists for the week, a cleared answer (null or empty text)
+ * is removed from the draft instead of kept as null: then a row arriving
+ * later from another device shows its value, and only an answer cleared
+ * after that is sent as null (draftPatch).
+ */
 export function withAnswer<F extends AnswerField>(
   draft: CheckinDraft | null,
   row: CheckinAnswers | null,
   field: F,
   value: CheckinAnswers[F],
 ): CheckinDraft {
-  return {
-    startedFrom: draft?.startedFrom ?? (row ? 'sent' : 'new'),
-    answers: { ...(draft?.answers ?? {}), [field]: value },
-  }
+  const answers: Partial<CheckinAnswers> = { ...(draft?.answers ?? {}) }
+  if (row === null && (value === null || value === '')) delete answers[field]
+  else answers[field] = value
+  return { startedFrom: draft?.startedFrom ?? (row ? 'sent' : 'new'), answers }
+}
+
+/**
+ * Whether the draft is worth keeping: a touched field whose raw value (as
+ * typed, not trimmed) differs from the row. So "Bien " typed after a sent
+ * "Bien" stays in the draft while the athlete goes on writing, although it
+ * would send nothing yet.
+ */
+export function draftDiffers(
+  draft: CheckinDraft,
+  row: CheckinAnswers | null,
+): boolean {
+  return Object.entries(draft.answers).some(
+    ([field, value]) =>
+      (value ?? null) !== (row?.[field as AnswerField] ?? null),
+  )
 }
 
 function normalized(answers: Partial<CheckinAnswers>): Partial<CheckinAnswers> {
@@ -199,11 +222,15 @@ function normalized(answers: Partial<CheckinAnswers>): Partial<CheckinAnswers> {
 }
 
 /**
- * What "Enviar" / "Guardar cambios" writes:
- * - a new draft: its answered fields only (never a null), so a first send
- *   from a phone that hasn't seen another device's row erases nothing;
- * - edits of a sent row: the fields that differ from the row.
- * The missed reason counts only while it is asked (showMissedReason).
+ * What "Enviar" / "Guardar cambios" writes, texts normalised:
+ * - no row for the week yet: the answered fields only (never a null), so a
+ *   first send from a phone that hasn't seen another device's row erases
+ *   nothing;
+ * - a row exists (sent from here or from another device): the touched
+ *   fields that differ from it, nulls included (withAnswer keeps a null
+ *   only for an answer cleared while the row was shown).
+ * The missed reason counts only while it is asked (showMissedReason): with
+ * a row, a hidden one is sent as null if the row has one.
  */
 export function draftPatch(
   draft: CheckinDraft,
@@ -215,14 +242,14 @@ export function draftPatch(
       ? (answers.diet_adherence ?? null)
       : (row?.diet_adherence ?? null)
   if (!showMissedReason(adherence)) {
-    if (draft.startedFrom === 'new') delete answers.diet_missed_reason
+    if (row === null) delete answers.diet_missed_reason
     else answers.diet_missed_reason = null
   }
   const patch: Record<string, unknown> = {}
   for (const [field, value] of Object.entries(answers)) {
-    if (draft.startedFrom === 'new') {
+    if (row === null) {
       if (value !== null && value !== undefined) patch[field] = value
-    } else if (value !== (row?.[field as AnswerField] ?? null)) {
+    } else if (value !== (row[field as AnswerField] ?? null)) {
       patch[field] = value
     }
   }

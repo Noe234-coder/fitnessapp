@@ -17,6 +17,7 @@ import {
   MAX_TEXT_LENGTH,
   answersOf,
   displayAnswers,
+  draftDiffers,
   draftPatch,
   showMissedReason,
   withAnswer,
@@ -72,9 +73,9 @@ export function CheckinPage() {
 
   function change<F extends AnswerField>(field: F, value: CheckinAnswers[F]) {
     const next = withAnswer(draft, row, field, value)
-    // A draft that would send nothing is not kept (nor counted at logout).
-    const keep = Object.keys(draftPatch(next, row)).length > 0
-    void setDraft(keep ? next : null)
+    // A draft equal to the row is not kept (nor counted at logout). Raw
+    // values: "Bien " stays while he goes on typing after "Bien".
+    void setDraft(draftDiffers(next, row) ? next : null)
   }
 
   async function send() {

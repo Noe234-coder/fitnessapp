@@ -8,6 +8,7 @@ import {
   EMPTY_ANSWERS,
   answersOf,
   displayAnswers,
+  draftDiffers,
   draftPatch,
   hasAnswers,
   normalizeText,
@@ -145,11 +146,15 @@ describe('draftPatch, first send', () => {
     ).toEqual({ energy: 'high', satiety: 3, training_notes: 'bien' })
   })
 
-  it('never sends nulls, even when another device sent the week meanwhile', () => {
+  it('an answer cleared before any row exists is not kept, so a row arriving later is not erased', () => {
+    let d = withAnswer(null, null, 'energy', 'high')
+    d = withAnswer(d, null, 'motivation', 'high')
+    d = withAnswer(d, null, 'motivation', null)
+    d = withAnswer(d, null, 'training_notes', 'x')
+    d = withAnswer(d, null, 'training_notes', '')
+    expect(d.answers).toEqual({ energy: 'high' })
     const other = row({ energy: 'low', recovery: 'good', motivation: 'high' })
-    expect(
-      draftPatch(draft({ energy: 'high', motivation: null }), other),
-    ).toEqual({ energy: 'high' })
+    expect(draftPatch(d, other)).toEqual({ energy: 'high' })
   })
 
   it('drops the missed reason when the diet adherence is 100% or unanswered', () => {
@@ -200,6 +205,56 @@ describe('draftPatch, edits of a sent check-in', () => {
       diet_adherence: '100',
       diet_missed_reason: null,
     })
+  })
+})
+
+describe("draftPatch, a new draft once another device's row arrived", () => {
+  const other = row({
+    energy: 'low',
+    diet_adherence: 'gt_80',
+    diet_missed_reason: 'viaje',
+  })
+
+  it('follows the sent rule: an answer cleared after seeing the row is sent as null', () => {
+    let d = withAnswer(null, null, 'satiety', 3)
+    d = withAnswer(d, other, 'energy', null)
+    expect(draftPatch(d, other)).toEqual({ satiety: 3, energy: null })
+  })
+
+  it("a 100% diet adherence clears the row's missed reason", () => {
+    const d = withAnswer(null, null, 'diet_adherence', '100')
+    expect(draftPatch(d, other)).toEqual({
+      diet_adherence: '100',
+      diet_missed_reason: null,
+    })
+  })
+})
+
+describe('draftDiffers', () => {
+  it('keeps a trailing space typed into a sent note (the raw text differs)', () => {
+    const sent = row({ training_notes: 'Bien' })
+    const d = withAnswer(null, sent, 'training_notes', 'Bien ')
+    expect(draftDiffers(d, sent)).toBe(true)
+    expect(draftPatch(d, sent)).toEqual({})
+    const more = withAnswer(d, sent, 'training_notes', 'Bien y')
+    expect(draftPatch(more, sent)).toEqual({ training_notes: 'Bien y' })
+  })
+
+  it('is false when every touched value equals the row, or nothing is touched', () => {
+    const sent = row({ energy: 'high', training_notes: 'Bien' })
+    expect(
+      draftDiffers(
+        {
+          startedFrom: 'sent',
+          answers: { energy: 'high', training_notes: 'Bien' },
+        },
+        sent,
+      ),
+    ).toBe(false)
+    expect(draftDiffers({ startedFrom: 'new', answers: {} }, null)).toBe(false)
+    expect(
+      draftDiffers({ startedFrom: 'new', answers: { diet_notes: ' ' } }, null),
+    ).toBe(true)
   })
 })
 
