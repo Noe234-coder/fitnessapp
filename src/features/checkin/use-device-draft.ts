@@ -1,7 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import { drafts } from '@/features/sync/sync'
 import type { DraftKind } from '@/lib/offline/drafts'
+
+/**
+ * Every draft read and write of the app, one after another: a screen that
+ * remounts for another key (the measurements form, per date) reads a key
+ * only after the writes a former instance queued for it.
+ */
+let chain: Promise<unknown> = Promise.resolve()
 
 type State<T> = {
   key: string
@@ -25,8 +38,9 @@ type State<T> = {
  * - `update` before the draft has loaded does nothing (the screens show
  *   their form only once `loaded`).
  * - `update` from a key that is no longer open (a save that finished after
- *   a switch of week or date) changes that key's stored draft from its
- *   stored value, and leaves the open key's state alone.
+ *   a switch of week or date, or after the form unmounted) changes that
+ *   key's stored draft from its stored value, and leaves the open key's
+ *   state alone.
  */
 export function useDeviceDraft<T>(
   userId: string,
@@ -38,14 +52,21 @@ export function useDeviceDraft<T>(
   const [failed, setFailed] = useState(false)
   const latest = useRef<State<T> | null>(null)
   const openId = useRef(id)
-  const chain = useRef<Promise<unknown>>(Promise.resolve())
+
+  // Layout effect: the open key changes in the commit, before any event
+  // handler of the new render can run; '' once unmounted.
+  useLayoutEffect(() => {
+    openId.current = id
+    return () => {
+      openId.current = ''
+    }
+  }, [id])
 
   useEffect(() => {
-    openId.current = id
     if (userId === '') return
     let cancelled = false
     // After any save still running, so a quick switch reads its result.
-    void chain.current
+    void chain
       .then(() => drafts.getDraft<T>(userId, kind, key))
       .then(
         (value) => ({ value: value ?? null, readFailed: false }),
@@ -65,7 +86,7 @@ export function useDeviceDraft<T>(
 
   const persist = useCallback(
     (write: () => Promise<unknown>): Promise<boolean> => {
-      const result = chain.current.then(write).then(
+      const result = chain.then(write).then(
         () => {
           setFailed(false)
           return true
@@ -75,7 +96,7 @@ export function useDeviceDraft<T>(
           return false
         },
       )
-      chain.current = result
+      chain = result
       return result
     },
     [],
