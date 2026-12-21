@@ -63,7 +63,7 @@ export function DailyTab({ athleteId }: { athleteId: string }) {
           {t('review.daily.hint')}
         </p>
         <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[22rem] text-sm">
+          <table className="w-full min-w-[26rem] text-sm">
             <thead className="bg-muted/50 text-left text-muted-foreground">
               <tr>
                 <th className="px-2 py-2 font-medium">
@@ -97,7 +97,7 @@ export function DailyTab({ athleteId }: { athleteId: string }) {
                   </th>
                   {row ? (
                     <>
-                      <td className="px-1 py-1">
+                      <td className="min-w-20 px-1 py-1">
                         <CorrectionField
                           key={`${row.id}-w`}
                           value={row.fasted_weight_kg}
@@ -110,7 +110,7 @@ export function DailyTab({ athleteId }: { athleteId: string }) {
                           }
                         />
                       </td>
-                      <td className="px-1 py-1">
+                      <td className="min-w-20 px-1 py-1">
                         <CorrectionField
                           key={`${row.id}-s`}
                           value={row.steps}
@@ -121,7 +121,7 @@ export function DailyTab({ athleteId }: { athleteId: string }) {
                           onSave={(steps) => onSave(row)({ steps })}
                         />
                       </td>
-                      <td className="px-1 py-1">
+                      <td className="min-w-20 px-1 py-1">
                         <CorrectionField
                           key={`${row.id}-sl`}
                           value={row.sleep_minutes}
@@ -133,7 +133,7 @@ export function DailyTab({ athleteId }: { athleteId: string }) {
                           }
                         />
                       </td>
-                      <td className="px-1 py-1">
+                      <td className="min-w-20 px-1 py-1">
                         <CorrectionField
                           key={`${row.id}-st`}
                           value={row.stress}
@@ -219,7 +219,7 @@ function WeekSummary({ summary }: { summary: WeeklyRow | null }) {
         {items.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-2">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="font-medium">{value}</dd>
+            <dd className="font-medium whitespace-nowrap">{value}</dd>
           </div>
         ))}
       </dl>
