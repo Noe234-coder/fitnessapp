@@ -71,7 +71,8 @@ export function readOverride(
 /**
  * Stores (or, with null, removes) the switched day type of `date`, and
  * drops the entries older than 60 days before `today`. Storage errors
- * (private mode, quota) are ignored: the switch then lasts for the screen.
+ * (private mode, quota) are ignored: the in-memory copy (currentOverride)
+ * keeps the switch while the app is open.
  */
 export function writeOverride(
   storage: OverrideStorage,
@@ -95,4 +96,27 @@ export function writeOverride(
   } catch {
     // Not kept: nothing else depends on it.
   }
+}
+
+/** The in-memory switches: `memoryKey` → the day type, or null for auto. */
+export type OverrideMemory = ReadonlyMap<string, DayType | null>
+
+export function memoryKey(userId: string, date: string): string {
+  return `${userId}|${date}`
+}
+
+/**
+ * The switched day type of `date`: the in-memory value when the switch was
+ * used while the app is open (null meaning back to auto), else the stored
+ * one. Works without storage (null) or with a storage that throws.
+ */
+export function currentOverride(
+  memory: OverrideMemory,
+  storage: OverrideStorage | null,
+  userId: string,
+  date: string,
+): DayType | null {
+  const key = memoryKey(userId, date)
+  if (memory.has(key)) return memory.get(key) ?? null
+  return storage ? readOverride(storage, userId, date) : null
 }

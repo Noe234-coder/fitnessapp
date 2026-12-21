@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   autoDayType,
+  currentOverride,
+  memoryKey,
   effectiveDayType,
   overrideKey,
   readOverride,
@@ -97,5 +99,41 @@ describe('day type overrides', () => {
     expect(() =>
       writeOverride(broken, 'u1', '2026-12-20', 'rest', today),
     ).not.toThrow()
+  })
+})
+
+describe('currentOverride (memory first, then the device)', () => {
+  it('uses the in-memory switch when storage is unavailable', () => {
+    const memory = new Map([
+      [memoryKey('u1', '2026-12-20'), 'training' as const],
+    ])
+    expect(currentOverride(memory, null, 'u1', '2026-12-20')).toBe('training')
+  })
+
+  it('prefers memory over storage, null in memory meaning auto', () => {
+    const storage = memoryStorage()
+    writeOverride(storage, 'u1', '2026-12-20', 'rest', '2026-12-21')
+    const memory = new Map<string, 'training' | 'rest' | null>()
+    expect(currentOverride(memory, storage, 'u1', '2026-12-20')).toBe('rest')
+    memory.set(memoryKey('u1', '2026-12-20'), null)
+    expect(currentOverride(memory, storage, 'u1', '2026-12-20')).toBeNull()
+  })
+
+  it('works when the storage throws', () => {
+    const broken: OverrideStorage = {
+      getItem: () => {
+        throw new Error('denied')
+      },
+      setItem: () => {
+        throw new Error('denied')
+      },
+      removeItem: () => {
+        throw new Error('denied')
+      },
+    }
+    const memory = new Map<string, 'training' | 'rest' | null>()
+    expect(currentOverride(memory, broken, 'u1', '2026-12-20')).toBeNull()
+    memory.set(memoryKey('u1', '2026-12-20'), 'rest')
+    expect(currentOverride(memory, broken, 'u1', '2026-12-20')).toBe('rest')
   })
 })

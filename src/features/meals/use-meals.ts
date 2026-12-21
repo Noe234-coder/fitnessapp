@@ -11,11 +11,13 @@ import { localDateString } from '@/features/training/weeks'
 
 import {
   autoDayType,
+  currentOverride,
   effectiveDayType,
-  readOverride,
+  memoryKey,
   writeOverride,
   type DayType,
 } from './day-type'
+import { logsForDate } from './day-logs'
 import { overlayMealLogs, type MealLogRow } from './meal-logs-cache'
 import {
   mealLogsOnQuery,
@@ -33,6 +35,9 @@ function deviceStorage(): Storage | null {
   }
 }
 
+/** The switches made while the app is open (memory, then localStorage). */
+const overrideMemory = new Map<string, DayType | null>()
+
 /**
  * The day type of `date`: from his sessions that day (step 8's cached
  * sessions, pending ones included; a date outside the cached blocks has
@@ -44,23 +49,20 @@ export function useDayType(date: string) {
   const logs = useBlockLogs(blocks)
   const sessions = [...logs.byBlock.values()].flatMap((data) => data.sessions)
   const auto = autoDayType(sessions, date)
-  // Bumped after a write, so the stored override is read again.
+  // Bumped after a switch, so the override is read again.
   const [, setVersion] = useState(0)
   const storage = deviceStorage()
-  const override = storage ? readOverride(storage, userId, date) : null
+  const override = currentOverride(overrideMemory, storage, userId, date)
   return {
     auto,
     dayType: effectiveDayType(auto, override),
     overridden: override !== null && override !== auto,
     setDayType(next: DayType) {
+      const value = next === auto ? null : next
+      // Kept in memory first: the switch works even without storage.
+      overrideMemory.set(memoryKey(userId, date), value)
       if (storage) {
-        writeOverride(
-          storage,
-          userId,
-          date,
-          next === auto ? null : next,
-          localDateString(new Date()),
-        )
+        writeOverride(storage, userId, date, value, localDateString(new Date()))
       }
       setVersion((version) => version + 1)
     },
@@ -75,13 +77,14 @@ export function useMealsData(date: string) {
   const swaps = useQuery(swapsQuery(userId))
   const targets = useQuery(targetsQuery(userId))
   const logs = useQuery(mealLogsQuery(userId))
-  const since = logs.data?.since ?? null
   // A date older than the kept window has its own query (online only).
-  const older = since !== null && date < since
+  const older = logsForDate(logs.data, undefined, date).needsDayQuery
   const logsOn = useQuery(mealLogsOnQuery(userId, date, older))
-  const rows = (older ? logsOn.data?.rows : logs.data?.rows) ?? []
-  const ticks: MealLogRow[] = overlayMealLogs(rows, entries).filter(
+  const { rows } = logsForDate(logs.data, logsOn.data, date)
+  const ticks: MealLogRow[] = overlayMealLogs(rows ?? [], entries).filter(
     (row) => row.logged_on === date && row.athlete_id === userId,
   )
-  return { userId, plans, swaps, targets, ticks }
+  /** False while the ticks of `date` are unknown (not loaded, offline). */
+  const logsLoaded = rows !== null
+  return { userId, plans, swaps, targets, ticks, logsLoaded }
 }
