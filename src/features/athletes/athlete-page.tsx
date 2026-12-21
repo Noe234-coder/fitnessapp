@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 
 import { TrainerPage } from '@/components/trainer-page'
 import {
@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/features/auth/form-fields'
 import { MealPlansSection } from '@/features/nutrition/meal-plans-section'
+import { ReviewTabs } from '@/features/review/review-tabs'
 
 import { useAthleteLabel } from './athlete-label'
 import {
@@ -39,9 +40,10 @@ import { parseIsoDate } from './next-monday'
 import { PlanDialog, type PlanDialogMode } from './plan-dialog'
 
 /**
- * One athlete (`/trainer/athletes/:athleteId`): his mesocycles of this
- * trainer, and the actions on them: assign a template, copy a block to a
- * new one, save a block as a template, activate a block.
+ * One athlete (`/trainer/athletes/:athleteId`), in tabs (step 11, `?tab=`).
+ * Planes: his mesocycles of this trainer, and the actions on them (assign a
+ * template, copy a block to a new one, save a block as a template, activate
+ * a block), and his meal plans. The other tabs review his logs.
  */
 export function AthletePage() {
   const { t } = useTranslation()
@@ -49,6 +51,8 @@ export function AthletePage() {
   const athletes = useAthletes()
   const label = useAthleteLabel()
   const athlete = athletes.data?.find((row) => row.id === athleteId) ?? null
+  const [params] = useSearchParams()
+  const onPlansTab = (params.get('tab') ?? 'plans') === 'plans'
 
   // Which copy the dialog makes. Kept while the dialog closes, so its title
   // does not change during the closing animation.
@@ -65,7 +69,7 @@ export function AthletePage() {
       title={athlete ? label(athlete) : t('athletes.athleteTitle')}
       backTo="/trainer/athletes"
       action={
-        athlete ? (
+        athlete && onPlansTab ? (
           <Button
             size="lg"
             className="h-11 text-base"
@@ -109,12 +113,19 @@ export function AthletePage() {
         </div>
       ) : (
         <>
-          <Blocks
+          <ReviewTabs
             key={athlete.id}
-            athlete={athlete}
-            onCopy={(source) => openPlanDialog({ kind: 'copy', source })}
+            athleteId={athlete.id}
+            plans={
+              <>
+                <Blocks
+                  athlete={athlete}
+                  onCopy={(source) => openPlanDialog({ kind: 'copy', source })}
+                />
+                <MealPlansSection athlete={athlete} />
+              </>
+            }
           />
-          <MealPlansSection key={`nutrition-${athlete.id}`} athlete={athlete} />
           <PlanDialog
             open={planOpen}
             onOpenChange={setPlanOpen}

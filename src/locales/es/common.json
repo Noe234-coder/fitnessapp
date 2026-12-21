@@ -840,8 +840,7 @@
       "eaten": "Comido",
       "target": "Objetivo",
       "planTarget": "Objetivo (totales del plan)",
-      "noTarget": "Sin objetivo",
-      "macros": "P {{protein}} · C {{carbs}} · G {{fat}} · {{kcal}} kcal"
+      "noTarget": "Sin objetivo"
     },
     "checkins": {
       "empty": "Aún no ha enviado ningún check-in.",
@@ -910,7 +909,8 @@
           "4": "4 · Me encuentro saciado, perfecto",
           "5": "5 · Me cuesta acabar la comida, es demasiada"
         }
-      }
+      },
+      "markError": "No se ha podido marcar: {{reason}}"
     },
     "measurements": {
       "profileTitle": "Datos del atleta",
@@ -944,7 +944,8 @@
         "calf_left_cm": "Gemelo izq.",
         "calf_right_cm": "Gemelo der.",
         "neck_cm": "Cuello"
-      }
+      },
+      "saveError": "No se ha guardado: {{reason}}"
     }
   }
 }

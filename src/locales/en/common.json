@@ -840,8 +840,7 @@
       "eaten": "Eaten",
       "target": "Target",
       "planTarget": "Target (plan totals)",
-      "noTarget": "No target",
-      "macros": "P {{protein}} · C {{carbs}} · F {{fat}} · {{kcal}} kcal"
+      "noTarget": "No target"
     },
     "checkins": {
       "empty": "No check-in sent yet.",
@@ -910,7 +909,8 @@
           "4": "4 · Full, just right",
           "5": "5 · It's hard to finish, too much"
         }
-      }
+      },
+      "markError": "Could not mark it: {{reason}}"
     },
     "measurements": {
       "profileTitle": "Athlete data",
@@ -944,7 +944,8 @@
         "calf_left_cm": "Calf L",
         "calf_right_cm": "Calf R",
         "neck_cm": "Neck"
-      }
+      },
+      "saveError": "Not saved: {{reason}}"
     }
   }
 }
