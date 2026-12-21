@@ -812,7 +812,51 @@
     }
   },
   "daily": {
-    "title": "Daily log"
+    "title": "Daily",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "Go to this week",
+    "weekOf": "Week of {{date}}",
+    "today": "Today",
+    "loadError": "Your daily data couldn't be loaded.",
+    "offlineNoData": "No connection: your earlier days aren't on this phone yet. What you type is saved and will be sent.",
+    "card": {
+      "weight": "Fasted weight (kg)",
+      "steps": "Steps",
+      "sleep": "Sleep (h:mm)",
+      "stress": "Stress (0–10)",
+      "stressHint": "Tap the selected value again to clear it.",
+      "stressValue": "Stress {{value}}",
+      "weightPlaceholder": "80.5",
+      "stepsPlaceholder": "9500",
+      "sleepPlaceholder": "7:30",
+      "invalidWeight": "Type the weight in kg, with up to 2 decimals: 80.5.",
+      "invalidSteps": "Type a whole number of steps.",
+      "invalidSleep": "Type hours and minutes like this: 7:30 (24:00 at most).",
+      "future": "Future day: it can't be filled in yet."
+    },
+    "week": {
+      "title": "The week",
+      "day": "Day",
+      "weight": "Weight",
+      "steps": "Steps",
+      "sleep": "Sleep",
+      "stress": "Stress",
+      "empty": "—",
+      "open": "Open {{date}}"
+    },
+    "summary": {
+      "title": "Week summary",
+      "avgWeight": "Average weight",
+      "weightDays": "Days with weight",
+      "weightDaysValue": "{{count}} of 7",
+      "change": "Weight change",
+      "changeHint": "Against the latest earlier week with a weight.",
+      "avgSteps": "Average steps",
+      "avgSleep": "Average sleep",
+      "avgStress": "Average stress",
+      "kg": "{{value}} kg"
+    }
   },
   "checkin": {
     "title": "Check-in",

@@ -812,7 +812,51 @@
     }
   },
   "daily": {
-    "title": "Diario"
+    "title": "Diario",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "thisWeek": "Ir a esta semana",
+    "weekOf": "Semana del {{date}}",
+    "today": "Hoy",
+    "loadError": "No se han podido cargar tus datos diarios.",
+    "offlineNoData": "Sin conexión: tus días anteriores aún no están en este móvil. Lo que escribas se guarda y se enviará.",
+    "card": {
+      "weight": "Peso en ayunas (kg)",
+      "steps": "Pasos",
+      "sleep": "Sueño (h:mm)",
+      "stress": "Estrés (0–10)",
+      "stressHint": "Toca otra vez el valor marcado para borrarlo.",
+      "stressValue": "Estrés {{value}}",
+      "weightPlaceholder": "80,5",
+      "stepsPlaceholder": "9500",
+      "sleepPlaceholder": "7:30",
+      "invalidWeight": "Escribe el peso en kg, con hasta 2 decimales: 80,5.",
+      "invalidSteps": "Escribe un número entero de pasos.",
+      "invalidSleep": "Escribe horas y minutos así: 7:30 (como mucho 24:00).",
+      "future": "Día futuro: aún no se puede rellenar."
+    },
+    "week": {
+      "title": "La semana",
+      "day": "Día",
+      "weight": "Peso",
+      "steps": "Pasos",
+      "sleep": "Sueño",
+      "stress": "Estrés",
+      "empty": "—",
+      "open": "Abrir el {{date}}"
+    },
+    "summary": {
+      "title": "Resumen de la semana",
+      "avgWeight": "Peso medio",
+      "weightDays": "Días con peso",
+      "weightDaysValue": "{{count}} de 7",
+      "change": "Cambio de peso",
+      "changeHint": "Frente a la última semana anterior con peso.",
+      "avgSteps": "Pasos medios",
+      "avgSleep": "Sueño medio",
+      "avgStress": "Estrés medio",
+      "kg": "{{value}} kg"
+    }
   },
   "checkin": {
     "title": "Check-in",
