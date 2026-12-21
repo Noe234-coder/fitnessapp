@@ -753,5 +753,198 @@
   },
   "measurements": {
     "title": "Measurements"
+  },
+  "review": {
+    "loadError": "The data could not be loaded.",
+    "retry": "Try again",
+    "saveError": "Not saved: {{reason}} The previous value is back.",
+    "invalidValue": "Not a valid value.",
+    "errors": {
+      "notSaved": "the entry no longer exists or you can no longer edit it.",
+      "forbidden": "you can no longer edit this athlete's data.",
+      "invalid": "that value is not valid."
+    },
+    "list": {
+      "newCheckin": "New check-in",
+      "updatedCheckin": "Updated check-in",
+      "withCount": "{{label}} · {{count}}",
+      "activityToday": "Active today",
+      "activityYesterday": "Active yesterday",
+      "activityDaysAgo": "Active {{count}} days ago",
+      "noActivity": "No activity",
+      "summaryError": "Check-ins and activity could not be loaded."
+    },
+    "tabs": {
+      "label": "Athlete sections",
+      "plans": "Plans",
+      "training": "Training",
+      "daily": "Daily",
+      "meals": "Meals",
+      "checkins": "Check-ins",
+      "measurements": "Measurements"
+    },
+    "week": {
+      "previous": "Previous week",
+      "next": "Next week",
+      "current": "Go to this week",
+      "of": "Week of {{date}}"
+    },
+    "training": {
+      "noBlock": "This week has no block of yours.",
+      "blockWeek": "{{name}} · Week {{week}}",
+      "noDays": "This block has no training days.",
+      "performedOn": "Done on {{date}}",
+      "noSession": "No session this week.",
+      "sessionNote": "Session note",
+      "set": "S{{number}}",
+      "setLabel": "Set {{number}}",
+      "target": "Target",
+      "extraSet": "Extra set",
+      "reps": "Reps",
+      "kg": "kg",
+      "note": "Note",
+      "lastWeek": "Before: {{value}}",
+      "noLog": "Not logged",
+      "noSets": "No sets.",
+      "correctionHint": "Tap reps, kg or the note to correct them. Sets cannot be added or removed."
+    },
+    "daily": {
+      "day": "Day",
+      "weight": "Weight (kg)",
+      "steps": "Steps",
+      "sleep": "Sleep (h:mm)",
+      "stress": "Stress",
+      "noRow": "—",
+      "hint": "Tap a value to correct it. Days without an entry cannot be edited.",
+      "summaryTitle": "Week average",
+      "avgWeight": "Average weight",
+      "avgSteps": "Steps",
+      "avgSleep": "Sleep",
+      "avgStress": "Stress",
+      "weightDays": "Days with weight",
+      "weightChange": "Weight change",
+      "noSummary": "No data this week.",
+      "historyTitle": "Last weeks",
+      "historyRow": "{{weight}} kg · {{change}}"
+    },
+    "meals": {
+      "noPlan": "No active meal plan of yours.",
+      "training": "Training",
+      "rest": "Rest",
+      "autoNote": "The day type is the automatic one (training if there was a session that day), and the target assumes it. The athlete can switch it on his phone.",
+      "ticked": "Eaten",
+      "notTicked": "Not ticked",
+      "option": "Option {{number}}",
+      "olderTitle": "Other logged meals",
+      "unknownMeal": "Meal of an earlier plan",
+      "eaten": "Eaten",
+      "target": "Target",
+      "planTarget": "Target (plan totals)",
+      "noTarget": "No target",
+      "macros": "P {{protein}} · C {{carbs}} · F {{fat}} · {{kcal}} kcal"
+    },
+    "checkins": {
+      "empty": "No check-in sent yet.",
+      "weekOf": "Week of {{date}}",
+      "new": "New",
+      "reviewedOn": "Reviewed on {{date}}",
+      "updatedAfter": "Updated after your review",
+      "markReviewed": "Mark as reviewed",
+      "marking": "Marking…",
+      "noAnswer": "—",
+      "sections": {
+        "training": "Training",
+        "nutrition": "Nutrition",
+        "rest": "Rest",
+        "message": "Message for you"
+      },
+      "questions": {
+        "training_adherence": "Training adherence",
+        "recovery": "Recovery",
+        "can_progress": "Could you progress?",
+        "energy": "Energy",
+        "motivation": "Motivation",
+        "training_notes": "Training notes",
+        "diet_adherence": "Diet adherence",
+        "satiety": "Satiety",
+        "diet_satisfaction": "Diet satisfaction",
+        "diet_notes": "Diet notes",
+        "diet_missed_reason": "Why not?",
+        "sleep_quality": "Sleep quality"
+      },
+      "codes": {
+        "adherence": {
+          "100": "100%",
+          "gt_80": ">80%",
+          "gt_50": ">50%",
+          "lt_50": "<50%"
+        },
+        "recovery": {
+          "very_good": "Very good",
+          "good": "Good",
+          "slight_soreness": "Slight soreness",
+          "heavy_soreness": "Heavy soreness"
+        },
+        "canProgress": {
+          "yes_most": "Yes, in most",
+          "yes_some": "In some",
+          "few": "In few exercises",
+          "none": "In none"
+        },
+        "level": {
+          "very_high": "Very high",
+          "high": "High",
+          "medium": "Medium",
+          "low": "Low"
+        },
+        "sleep": {
+          "excellent": "Excellent",
+          "good": "Good",
+          "fair": "Fair",
+          "poor": "Poor"
+        },
+        "satiety": {
+          "1": "1 · I'm starving",
+          "2": "2 · I'm hungry",
+          "3": "3 · I'm fine",
+          "4": "4 · Full, just right",
+          "5": "5 · It's hard to finish, too much"
+        }
+      }
+    },
+    "measurements": {
+      "profileTitle": "Athlete data",
+      "sex": "Sex",
+      "sexUnset": "Not set",
+      "male": "Male",
+      "female": "Female",
+      "height": "Height (cm)",
+      "longGoal": "Long-term goal",
+      "shortGoal": "Short-term goal",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "invalidHeight": "Height must be a number above 0, with at most one decimal.",
+      "bodyFatHint": "Body fat needs sex, height, neck and navel (and hip for women).",
+      "tableTitle": "Measurements",
+      "empty": "No measurements yet.",
+      "date": "Date",
+      "bodyFat": "Body fat %",
+      "hint": "Tap a value to correct it.",
+      "sites": {
+        "chest_cm": "Chest",
+        "biceps_left_cm": "Biceps L",
+        "biceps_right_cm": "Biceps R",
+        "upper_abdomen_cm": "Upper abdomen",
+        "navel_cm": "Navel",
+        "hip_cm": "Hip",
+        "glute_cm": "Glutes",
+        "quad_left_cm": "Quad L",
+        "quad_right_cm": "Quad R",
+        "calf_left_cm": "Calf L",
+        "calf_right_cm": "Calf R",
+        "neck_cm": "Neck"
+      }
+    }
   }
 }
