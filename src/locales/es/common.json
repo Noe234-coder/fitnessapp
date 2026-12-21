@@ -738,10 +738,127 @@
     "comingSoon": "Esta sección llega pronto."
   },
   "meals": {
-    "title": "Comidas"
+    "title": "Comidas",
+    "previousDay": "Día anterior",
+    "nextDay": "Día siguiente",
+    "goToToday": "Ir a hoy",
+    "today": "Hoy",
+    "dayType": {
+      "label": "Tipo de día",
+      "training": "Entreno",
+      "rest": "Descanso",
+      "auto": "Según tus entrenos de este día.",
+      "manual": "Cambiado a mano en este móvil."
+    },
+    "future": "Día futuro: puedes ver el plan, pero aún no marcar comidas.",
+    "logsNotLoaded": "Las comidas marcadas de este día aún no están en este móvil. Conéctate para verlas y marcarlas.",
+    "noPlan": "Tu entrenador aún no te ha asignado un plan de comidas.",
+    "noMeals": "Tu plan de comidas aún no tiene comidas.",
+    "noMealsForDay": "Tu plan no tiene comidas para este tipo de día.",
+    "loadError": "No se ha podido cargar tu plan de comidas.",
+    "guidelines": {
+      "button": "Pautas",
+      "title": "Pautas",
+      "close": "Cerrar"
+    },
+    "meal": {
+      "tick": "Marcar {{name}} como comida",
+      "eaten": "Comida",
+      "notEaten": "Sin marcar",
+      "onlyTraining": "Solo días de entreno",
+      "onlyRest": "Solo días de descanso",
+      "option": "Opción {{number}}",
+      "optionWithLabel": "Opción {{number}} · {{label}}",
+      "choose": "He comido esta",
+      "chosen": "La que has comido",
+      "noItems": "Sin alimentos.",
+      "gramAmount": "{{amount}} g / ml",
+      "unitAmount": "{{amount}} {{unit}} ({{grams}} g)",
+      "unitFallback": "unidad",
+      "foodSwaps": "Ver cambios"
+    },
+    "totals": {
+      "title": "Total del día",
+      "eaten": "Comido",
+      "target": "Objetivo",
+      "difference": "Diferencia",
+      "protein": "Proteína",
+      "carbs": "Hidratos",
+      "fat": "Grasa",
+      "kcal": "kcal",
+      "fromTarget": "Objetivo de los días de {{dayType}} desde el {{date}}.",
+      "fromPlan": "Sin objetivo guardado: totales del plan para los días de {{dayType}}.",
+      "noTarget": "Sin objetivo para este día.",
+      "dayTypeTraining": "entreno",
+      "dayTypeRest": "descanso"
+    },
+    "other": {
+      "title": "Otras comidas registradas",
+      "description": "Marcadas con un plan anterior. Solo puedes desmarcarlas.",
+      "untick": "Desmarcar {{name}}"
+    },
+    "swaps": {
+      "title": "Cambios de {{food}}",
+      "description": "Para {{amount}}. Solo para consultar: no se registra.",
+      "none": "Tu entrenador no tiene cambios para este alimento.",
+      "unavailable": "Los cambios aún no están en este móvil. Ábrelos una vez con conexión.",
+      "grams": "{{grams}} g / ml",
+      "units": "≈ {{units}} × {{unit}} ({{grams}} g)",
+      "group": {
+        "carbs": "Hidratos",
+        "protein": "Proteína",
+        "fat": "Grasa"
+      },
+      "close": "Cerrar",
+      "range": "{{min}}–{{max}}"
+    }
   },
   "daily": {
-    "title": "Diario"
+    "title": "Diario",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "thisWeek": "Ir a esta semana",
+    "weekOf": "Semana del {{date}}",
+    "today": "Hoy",
+    "todayTitle": "Hoy · {{date}}",
+    "loadError": "No se han podido cargar tus datos diarios.",
+    "offlineNoData": "Sin conexión: tus días anteriores aún no están en este móvil. Lo que escribas se guarda y se enviará.",
+    "card": {
+      "weight": "Peso en ayunas (kg)",
+      "steps": "Pasos",
+      "sleep": "Sueño (h:mm)",
+      "stress": "Estrés (0–10)",
+      "stressHint": "Toca otra vez el valor marcado para borrarlo.",
+      "stressValue": "Estrés {{value}}",
+      "sleepPlaceholder": "h:mm",
+      "invalidWeight": "Escribe el peso en kg, con hasta 2 decimales: 80,5.",
+      "invalidSteps": "Escribe un número entero de pasos.",
+      "invalidSleep": "Escribe horas y minutos así: 7:30 (como mucho 24:00).",
+      "future": "Día futuro: aún no se puede rellenar."
+    },
+    "week": {
+      "title": "La semana",
+      "day": "Día",
+      "weight": "Peso",
+      "steps": "Pasos",
+      "sleep": "Sueño",
+      "stress": "Estrés",
+      "empty": "—",
+      "open": "{{date}}: peso {{weight}}, pasos {{steps}}, sueño {{sleep}}, estrés {{stress}}",
+      "noValue": "sin dato"
+    },
+    "summary": {
+      "title": "Resumen de la semana",
+      "avgWeight": "Peso medio",
+      "weightDays": "Días con peso",
+      "weightDaysValue": "{{count}} de 7",
+      "change": "Cambio de peso",
+      "changeHint": "Frente a la última semana anterior con peso.",
+      "avgSteps": "Pasos medios",
+      "avgSleep": "Sueño medio",
+      "avgStress": "Estrés medio",
+      "kg": "{{value}} kg"
+    }
   },
   "checkin": {
     "title": "Check-in",
