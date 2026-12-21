@@ -312,6 +312,7 @@ function MeasurementForm({
             variant="destructive"
             size="lg"
             className="h-11 w-full text-base"
+            disabled={saving}
             onClick={() => setConfirming(true)}
           >
             {t('measurements.delete.button')}
