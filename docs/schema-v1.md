@@ -156,7 +156,7 @@ Each athlete table has a natural unique key. The outbox upserts on that key, so 
 | weekly_checkins | athlete_id, week_starts_on |
 
 - An upsert needs select, insert and update policies: Postgres checks all three for `insert … on conflict do update`.
-- **Session ids are deterministic: UUID v5 of `(training_day_id, program_week)`** with a fixed namespace constant in the repo (decided 2026-11-10). Sessions have children (set logs); with random ids, two devices creating the same session offline would leave one device's set logs pointing at an id that doesn't exist. Other log tables have no children and use random v4 ids (`crypto.randomUUID()`).
+- **Session ids are deterministic: UUID v5 of `(training_day_id, program_week)`** with a fixed namespace constant in the repo (decided 2026-11-10). Sessions have children (set logs); with random ids, two devices creating the same session offline would leave one device's set logs pointing at an id that doesn't exist. Other log tables have no children: **since wave 2 (2026-12-18) their upserts send no `id`**; the server default creates it and the client knows those rows by natural key only. (Step 8 sent a random v4 id, which an upsert landing on another device's row would have rewritten.)
 - The hosted database runs Postgres 17.11, which has no built-in UUID v7; v4 is fine.
 
 ## 4. Tables

@@ -157,7 +157,8 @@ export function standaloneChange(
  * gets `kind: 'session'`; any other entry is returned as is.
  */
 export function withContextKind(entry: OutboxEntry): OutboxEntry {
-  if ('kind' in entry.context) return entry
+  // No context at all (never written by step 8): nothing to tag.
+  if (!entry.context || 'kind' in entry.context) return entry
   const legacy = entry.context as { trainingDayId: string; programWeek: number }
   return { ...entry, context: { kind: 'session', ...legacy } }
 }

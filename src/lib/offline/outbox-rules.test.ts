@@ -359,6 +359,14 @@ describe('withContextKind', () => {
     expect(withContextKind(legacy).context).toEqual(CONTEXT)
   })
 
+  it('leaves an entry without a context as it is', () => {
+    const bare = {
+      ...stored(setChange(1, 'upsert', { reps: 8 })),
+      context: undefined,
+    } as unknown as OutboxEntry
+    expect(withContextKind(bare)).toBe(bare)
+  })
+
   it('leaves a tagged context as it is', () => {
     const entry = stored(setChange(1, 'upsert', { reps: 8 }))
     expect(withContextKind(entry)).toBe(entry)

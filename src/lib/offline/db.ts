@@ -40,10 +40,24 @@ db.version(2)
   )
 
 export const dexieOutboxStorage: OutboxStorage = {
-  list: (userId) => db.outbox.where('userId').equals(userId).sortBy('seq'),
-  findByRowKey: (userId, rowKey) =>
-    db.outbox.where('[userId+rowKey]').equals([userId, rowKey]).first(),
-  get: (seq) => db.outbox.get(seq),
+  // Read through withContextKind: a tab still running the step 8 build (an
+  // update waits for "Recargar") can keep writing untagged contexts after
+  // this version upgraded the database.
+  list: async (userId) =>
+    (await db.outbox.where('userId').equals(userId).sortBy('seq')).map(
+      withContextKind,
+    ),
+  findByRowKey: async (userId, rowKey) => {
+    const entry = await db.outbox
+      .where('[userId+rowKey]')
+      .equals([userId, rowKey])
+      .first()
+    return entry && withContextKind(entry)
+  },
+  get: async (seq) => {
+    const entry = await db.outbox.get(seq)
+    return entry && withContextKind(entry)
+  },
   // Dexie fills in `seq`.
   add: (entry) => db.outbox.add(entry as OutboxEntry),
   put: async (entry) => {
