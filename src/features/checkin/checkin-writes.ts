@@ -1,7 +1,4 @@
-import {
-  standaloneChange,
-  type OutboxChange,
-} from '@/lib/offline/outbox-rules'
+import { standaloneChange, type OutboxChange } from '@/lib/offline/outbox-rules'
 
 import type { CheckinAnswers } from './checkin-answers'
 import type { MeasurementValues } from './measurements'

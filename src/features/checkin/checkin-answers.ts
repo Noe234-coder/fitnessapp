@@ -14,10 +14,7 @@ export type ChoiceField =
   | 'sleep_quality'
 
 export type TextField =
-  | 'training_notes'
-  | 'diet_notes'
-  | 'diet_missed_reason'
-  | 'message_to_trainer'
+  'training_notes' | 'diet_notes' | 'diet_missed_reason' | 'message_to_trainer'
 
 export type AnswerField = ChoiceField | TextField | 'satiety'
 
@@ -26,7 +23,8 @@ export type CheckinAnswers = Record<ChoiceField | TextField, string | null> & {
 }
 
 /** The i18n list a choice's labels come from. */
-export type AnswerList = 'adherence' | 'recovery' | 'progress' | 'level' | 'sleep'
+export type AnswerList =
+  'adherence' | 'recovery' | 'progress' | 'level' | 'sleep'
 
 export type Question =
   | {
@@ -238,17 +236,19 @@ export function hasAnswers(answers: Partial<CheckinAnswers>): boolean {
   )
 }
 
-const SUMMARY: readonly ChoiceField[] = [
+const SUMMARY = [
   'training_adherence',
   'diet_adherence',
   'energy',
   'sleep_quality',
-]
+] as const satisfies readonly ChoiceField[]
+
+export type SummaryField = (typeof SUMMARY)[number]
 
 /** The answers the history's one-line summary shows, when answered. */
 export function summaryFields(
   answers: CheckinAnswers,
-): { field: ChoiceField; value: string }[] {
+): { field: SummaryField; value: string }[] {
   return SUMMARY.flatMap((field) => {
     const value = answers[field]
     return value === null ? [] : [{ field, value }]

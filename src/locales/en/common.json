@@ -749,6 +749,94 @@
       "label": "Check-in or measurements",
       "checkin": "Check-in",
       "measurements": "Measurements"
+    },
+    "week": {
+      "title": "Week of {{range}}",
+      "rangeSeparator": " – ",
+      "previous": "Previous week",
+      "next": "Next week"
+    },
+    "groups": {
+      "training": "Training",
+      "nutrition": "Nutrition",
+      "rest": "Rest",
+      "message": "Message"
+    },
+    "questions": {
+      "training_adherence": "How much of the training did you do?",
+      "recovery": "How was your recovery?",
+      "can_progress": "Could you progress in your exercises?",
+      "energy": "Energy",
+      "motivation": "Motivation",
+      "training_notes": "Notes on your training",
+      "diet_adherence": "How much of the diet did you follow?",
+      "satiety": "Satiety",
+      "diet_satisfaction": "Satisfaction with the diet",
+      "diet_notes": "Notes on your diet",
+      "diet_missed_reason": "Why not?",
+      "sleep_quality": "Sleep quality",
+      "message_to_trainer": "Message to your trainer"
+    },
+    "answers": {
+      "adherence": {
+        "100": "100%",
+        "gt_80": ">80%",
+        "gt_50": ">50%",
+        "lt_50": "<50%"
+      },
+      "recovery": {
+        "very_good": "Very good",
+        "good": "Good",
+        "slight_soreness": "Slightly sore",
+        "heavy_soreness": "Very sore"
+      },
+      "progress": {
+        "yes_most": "Yes, in most",
+        "yes_some": "In some",
+        "few": "In few exercises",
+        "none": "In none"
+      },
+      "level": {
+        "very_high": "Very high",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "sleep": {
+        "excellent": "Excellent",
+        "good": "Good",
+        "fair": "Fair",
+        "poor": "Poor"
+      },
+      "satiety": {
+        "1": "I'm starving",
+        "2": "I'm hungry",
+        "3": "I'm fine",
+        "4": "I feel full, perfect",
+        "5": "I struggle to finish my meals, it's too much"
+      }
+    },
+    "status": {
+      "new": "Every question is optional. Tap an answer again to clear it.",
+      "draft": "Draft saved on this phone. Your trainer won't see it until you send it.",
+      "sent": "Sent",
+      "pending": "Waiting to be sent",
+      "unsaved": "unsaved changes"
+    },
+    "send": "Send",
+    "saveChanges": "Save changes",
+    "discardChanges": "Discard changes",
+    "notLoaded": "Your sent check-ins could not be loaded. What you answer is saved anyway.",
+    "summary": {
+      "training_adherence": "Training {{value}}",
+      "diet_adherence": "Diet {{value}}",
+      "energy": "Energy: {{value}}",
+      "sleep_quality": "Sleep: {{value}}",
+      "empty": "No answers"
+    },
+    "history": {
+      "title": "Earlier check-ins",
+      "empty": "You haven't sent a check-in yet."
     }
   },
   "measurements": {

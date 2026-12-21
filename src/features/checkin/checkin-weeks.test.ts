@@ -67,6 +67,13 @@ describe('formatWeekRange', () => {
     )
   })
 
+  it('puts the given words between the dates', () => {
+    expect(formatWeekRange('2026-12-07', 'es', ' al ')).toBe('7 al 13 dic')
+    expect(formatWeekRange('2026-12-28', 'es', ' al ')).toBe(
+      '28 dic 2026 al 3 ene 2027',
+    )
+  })
+
   it('shows both months across a month or year change', () => {
     const label = formatWeekRange('2026-12-28', 'es')
     expect(label).toContain('dic')

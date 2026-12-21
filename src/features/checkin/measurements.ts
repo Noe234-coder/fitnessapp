@@ -117,7 +117,8 @@ export function withChanges<T extends MeasurementRow>(
       const value = row[site]
       if (value === null) continue
       const previous = last[site]
-      changes[site] = previous === undefined ? null : cleanFloat(value - previous)
+      changes[site] =
+        previous === undefined ? null : cleanFloat(value - previous)
       last[site] = value
     }
     return { ...row, changes }

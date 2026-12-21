@@ -35,10 +35,28 @@ export function canGoToNextWeek(week: string, now: Date): boolean {
   return addDays(week, 7) <= mondayOf(now)
 }
 
-/** Monday to Sunday of `week`, as "7–13 dic" or "Dec 7 – 13". */
-export function formatWeekRange(week: string, language: string): string {
-  return new Intl.DateTimeFormat(language, {
+/**
+ * Monday to Sunday of `week`, as "7–13 dic" or "Dec 7 – 13". `separator`
+ * replaces the dash between the two dates ("7 al 13 dic").
+ */
+export function formatWeekRange(
+  week: string,
+  language: string,
+  separator?: string,
+): string {
+  const parts = new Intl.DateTimeFormat(language, {
     day: 'numeric',
     month: 'short',
-  }).formatRange(toLocalDate(week), toLocalDate(addDays(week, 6)))
+  }).formatRangeToParts(toLocalDate(week), toLocalDate(addDays(week, 6)))
+  const firstEnd = parts.findIndex((part) => part.source === 'endRange')
+  return parts
+    .map((part, index) =>
+      separator !== undefined &&
+      index === firstEnd - 1 &&
+      part.type === 'literal' &&
+      part.source === 'shared'
+        ? separator
+        : part.value,
+    )
+    .join('')
 }

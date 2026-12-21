@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import en from '@/locales/en/common.json'
+import es from '@/locales/es/common.json'
+
 import {
   CHECKIN_GROUPS,
   EMPTY_ANSWERS,
@@ -69,6 +72,33 @@ describe('the questions', () => {
       expect(codes[field]).toEqual(['very_high', 'high', 'medium', 'low'])
     }
     expect(codes.sleep_quality).toEqual(['excellent', 'good', 'fair', 'poor'])
+  })
+})
+
+describe('the labels', () => {
+  it('exist for every code, the questions and the groups, in es and en', () => {
+    for (const locale of [es, en]) {
+      const answers: Record<string, Record<string, string>> = locale.checkin
+        .answers
+      const questions: Record<string, string> = locale.checkin.questions
+      const groups: Record<string, string> = locale.checkin.groups
+      for (const group of CHECKIN_GROUPS) {
+        expect(groups[group.id]).toBeTruthy()
+        for (const question of group.questions) {
+          expect(questions[question.field]).toBeTruthy()
+          if (question.kind === 'choice') {
+            for (const code of question.codes) {
+              expect(answers[question.list]?.[code]).toBeTruthy()
+            }
+          }
+          if (question.kind === 'satiety') {
+            for (const value of question.values) {
+              expect(answers.satiety?.[String(value)]).toBeTruthy()
+            }
+          }
+        }
+      }
+    }
   })
 })
 

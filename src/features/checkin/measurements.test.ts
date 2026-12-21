@@ -69,7 +69,11 @@ describe('formatCm', () => {
 describe('measurementPatch', () => {
   it('a new date: the filled fields', () => {
     expect(
-      measurementPatch(null, { chest_cm: '100', neck_cm: '38,5', hip_cm: '' }, 'es'),
+      measurementPatch(
+        null,
+        { chest_cm: '100', neck_cm: '38,5', hip_cm: '' },
+        'es',
+      ),
     ).toEqual({ ok: true, patch: { chest_cm: 100, neck_cm: 38.5 } })
   })
 
@@ -86,7 +90,11 @@ describe('measurementPatch', () => {
 
   it('names the invalid fields', () => {
     expect(
-      measurementPatch(null, { chest_cm: '0', neck_cm: 'x', hip_cm: '90' }, 'es'),
+      measurementPatch(
+        null,
+        { chest_cm: '0', neck_cm: 'x', hip_cm: '90' },
+        'es',
+      ),
     ).toEqual({ ok: false, invalid: ['chest_cm', 'neck_cm'] })
   })
 
