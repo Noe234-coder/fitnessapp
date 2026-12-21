@@ -44,7 +44,10 @@ export function SwapsDialog({
     min: number,
     max: number | null,
     format: (value: number) => string,
-  ) => (max === null ? format(min) : `${format(min)}–${format(max)}`)
+  ) =>
+    max === null
+      ? format(min)
+      : t('meals.swaps.range', { min: format(min), max: format(max) })
 
   const fromFood = item
     ? (swaps ?? [])

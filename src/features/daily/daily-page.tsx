@@ -1,17 +1,15 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import { useIsRestoring } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/features/auth/form-fields'
 import { parseDateParam } from '@/features/meals/date-param'
+import { useToday } from '@/features/meals/use-today'
 import { outbox } from '@/features/sync/sync'
 import { queryView } from '@/features/training/query-view'
-import {
-  addDays,
-  localDateString,
-  toLocalDate,
-} from '@/features/training/weeks'
+import { addDays, toLocalDate } from '@/features/training/weeks'
 
 import { DayCard } from './day-card'
 import { metricsChange } from './daily-writes'
@@ -30,7 +28,9 @@ import { mondayOfDate, weeklySummary } from './weekly-summary'
 export function DailyPage() {
   const { t, i18n } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const today = localDateString(new Date())
+  const today = useToday()
+  // Only while the saved cache is read back from the phone (a moment).
+  const restoring = useIsRestoring()
   const date = parseDateParam(params.get('on')) ?? today
   const monday = mondayOfDate(date)
   const todayMonday = mondayOfDate(today)
@@ -79,12 +79,14 @@ export function DailyPage() {
         key={date}
         title={
           date === today
-            ? `${t('daily.today')} · ${format(date, { day: 'numeric', month: 'long' })}`
+            ? t('daily.todayTitle', {
+                date: format(date, { day: 'numeric', month: 'long' }),
+              })
             : format(date, { weekday: 'long', day: 'numeric', month: 'long' })
         }
         row={row}
         readOnly={date > today}
-        disabled={view === 'loading'}
+        disabled={restoring}
         onSave={(fields) =>
           void outbox.enqueue(metricsChange({ userId, date, fields }))
         }

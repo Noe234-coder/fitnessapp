@@ -751,6 +751,7 @@
       "manual": "Cambiado a mano en este móvil."
     },
     "future": "Día futuro: puedes ver el plan, pero aún no marcar comidas.",
+    "logsNotLoaded": "Las comidas marcadas de este día aún no están en este móvil. Conéctate para verlas y marcarlas.",
     "noPlan": "Tu entrenador aún no te ha asignado un plan de comidas.",
     "noMeals": "Tu plan de comidas aún no tiene comidas.",
     "noMealsForDay": "Tu plan no tiene comidas para este tipo de día.",
@@ -808,7 +809,8 @@
         "protein": "Proteína",
         "fat": "Grasa"
       },
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "range": "{{min}}–{{max}}"
     }
   },
   "daily": {
@@ -818,6 +820,7 @@
     "thisWeek": "Ir a esta semana",
     "weekOf": "Semana del {{date}}",
     "today": "Hoy",
+    "todayTitle": "Hoy · {{date}}",
     "loadError": "No se han podido cargar tus datos diarios.",
     "offlineNoData": "Sin conexión: tus días anteriores aún no están en este móvil. Lo que escribas se guarda y se enviará.",
     "card": {
@@ -827,7 +830,7 @@
       "stress": "Estrés (0–10)",
       "stressHint": "Toca otra vez el valor marcado para borrarlo.",
       "stressValue": "Estrés {{value}}",
-      "sleepPlaceholder": "7:30",
+      "sleepPlaceholder": "h:mm",
       "invalidWeight": "Escribe el peso en kg, con hasta 2 decimales: 80,5.",
       "invalidSteps": "Escribe un número entero de pasos.",
       "invalidSleep": "Escribe horas y minutos así: 7:30 (como mucho 24:00).",

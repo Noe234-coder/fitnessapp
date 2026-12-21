@@ -29,7 +29,7 @@ export function DayCard({
   title: string
   row: DailyRow | null
   readOnly: boolean
-  /** Shown but not editable yet (the first load is running). */
+  /** Shown but not editable yet (the saved cache is being restored). */
   disabled: boolean
   onSave: (fields: DailyFields) => void
 }) {

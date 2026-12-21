@@ -751,6 +751,7 @@
       "manual": "Changed by hand on this phone."
     },
     "future": "Future day: you can see the plan, but not tick meals yet.",
+    "logsNotLoaded": "This day's ticked meals aren't on this phone yet. Connect to see and tick them.",
     "noPlan": "Your trainer hasn't assigned you a meal plan yet.",
     "noMeals": "Your meal plan has no meals yet.",
     "noMealsForDay": "Your plan has no meals for this day type.",
@@ -808,7 +809,8 @@
         "protein": "Protein",
         "fat": "Fat"
       },
-      "close": "Close"
+      "close": "Close",
+      "range": "{{min}}–{{max}}"
     }
   },
   "daily": {
@@ -818,6 +820,7 @@
     "thisWeek": "Go to this week",
     "weekOf": "Week of {{date}}",
     "today": "Today",
+    "todayTitle": "Today · {{date}}",
     "loadError": "Your daily data couldn't be loaded.",
     "offlineNoData": "No connection: your earlier days aren't on this phone yet. What you type is saved and will be sent.",
     "card": {
@@ -827,7 +830,7 @@
       "stress": "Stress (0–10)",
       "stressHint": "Tap the selected value again to clear it.",
       "stressValue": "Stress {{value}}",
-      "sleepPlaceholder": "7:30",
+      "sleepPlaceholder": "h:mm",
       "invalidWeight": "Type the weight in kg, with up to 2 decimals: 80.5.",
       "invalidSteps": "Type a whole number of steps.",
       "invalidSleep": "Type hours and minutes like this: 7:30 (24:00 at most).",

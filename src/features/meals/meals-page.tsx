@@ -19,11 +19,7 @@ import { MacroLine } from '@/features/nutrition/macro-text'
 import { optionMacros } from '@/features/nutrition/macros'
 import { outbox } from '@/features/sync/sync'
 import { queryView } from '@/features/training/query-view'
-import {
-  addDays,
-  localDateString,
-  toLocalDate,
-} from '@/features/training/weeks'
+import { addDays, toLocalDate } from '@/features/training/weeks'
 
 import { parseDateParam } from './date-param'
 import type { DayType } from './day-type'
@@ -41,6 +37,7 @@ import { tickChange, untickChange } from './meal-writes'
 import type { AthleteItem, AthleteMealPlan } from './meals-api'
 import { SwapsDialog } from './swaps-dialog'
 import { useDayType, useMealsData } from './use-meals'
+import { useToday } from './use-today'
 
 const DAY_TYPES: readonly DayType[] = ['training', 'rest']
 
@@ -54,10 +51,14 @@ const DAY_TYPES: readonly DayType[] = ['training', 'rest']
 export function MealsPage() {
   const { t, i18n } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const today = localDateString(new Date())
+  const today = useToday()
   const date = parseDateParam(params.get('on')) ?? today
-  const readOnly = date > today
-  const { userId, plans, swaps, targets, ticks } = useMealsData(date)
+  const future = date > today
+  const { userId, plans, swaps, targets, ticks, logsLoaded } =
+    useMealsData(date)
+  // No ticks on a future day, nor while that day's ticks are unknown (an
+  // older date offline): a tick could overwrite the option on the server.
+  const readOnly = future || !logsLoaded
   const dayType = useDayType(date)
   const optionTitle = useOptionTitle()
   const [swapItem, setSwapItem] = useState<AthleteItem | null>(null)
@@ -113,12 +114,9 @@ export function MealsPage() {
         </Button>
       </div>
     )
-  } else if (!active) {
-    content = <p className="text-muted-foreground">{t('meals.noPlan')}</p>
   } else {
-    const meals = shownMeals(active, dayType.dayType, ticks)
     const eaten = eatenMacros([
-      ...active.meals
+      ...(active?.meals ?? [])
         .filter((meal) => tickOf(meal.id) !== null)
         .map((meal) => ({
           meal,
@@ -129,52 +127,80 @@ export function MealsPage() {
         optionId: row.meal_option_id,
       })),
     ])
-    const target = dayTarget(
-      targets.data ?? [],
-      active.meals,
-      dayType.dayType,
-      date,
-    )
-    content = (
+    const notes = (
       <>
-        <DayTotalsCard
-          eaten={eaten}
-          target={target}
-          dayType={dayType.dayType}
-        />
-        {active.guidelines ? (
-          <GuidelinesButton guidelines={active.guidelines} />
-        ) : null}
-        {readOnly ? (
+        {future ? (
           <p className="text-sm text-muted-foreground">{t('meals.future')}</p>
         ) : null}
-        {active.meals.length === 0 ? (
-          <p className="text-muted-foreground">{t('meals.noMeals')}</p>
-        ) : meals.length === 0 ? (
-          <p className="text-muted-foreground">{t('meals.noMealsForDay')}</p>
-        ) : (
-          <ul className="space-y-3">
-            {meals.map((meal) => (
-              <MealCard
-                // A new key per date: each day opens on its own chosen option.
-                key={`${date}:${meal.id}`}
-                meal={meal}
-                tick={tickOf(meal.id)}
-                readOnly={readOnly}
-                hasSwaps={(foodId) =>
-                  planSwaps?.some((swap) => swap.from_food_id === foodId) ??
-                  false
-                }
-                onTick={() => tick(meal.id, meal.meal_options[0]?.id ?? null)}
-                onUntick={() => untick(meal.id)}
-                onChoose={(optionId) => tick(meal.id, optionId)}
-                onFood={setSwapItem}
-              />
-            ))}
-          </ul>
-        )}
+        {!future && !logsLoaded ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('meals.logsNotLoaded')}
+          </p>
+        ) : null}
       </>
     )
+    if (!active) {
+      // Older-plan ticks still count: eaten only, there is no plan target.
+      content = (
+        <>
+          <p className="text-muted-foreground">{t('meals.noPlan')}</p>
+          {others.length > 0 ? (
+            <DayTotalsCard
+              eaten={eaten}
+              target={null}
+              dayType={dayType.dayType}
+            />
+          ) : null}
+          {notes}
+        </>
+      )
+    } else {
+      const meals = shownMeals(active, dayType.dayType, ticks)
+      const target = dayTarget(
+        targets.data ?? [],
+        active.meals,
+        dayType.dayType,
+        date,
+      )
+      content = (
+        <>
+          <DayTotalsCard
+            eaten={eaten}
+            target={target}
+            dayType={dayType.dayType}
+          />
+          {active.guidelines ? (
+            <GuidelinesButton guidelines={active.guidelines} />
+          ) : null}
+          {notes}
+          {active.meals.length === 0 ? (
+            <p className="text-muted-foreground">{t('meals.noMeals')}</p>
+          ) : meals.length === 0 ? (
+            <p className="text-muted-foreground">{t('meals.noMealsForDay')}</p>
+          ) : (
+            <ul className="space-y-3">
+              {meals.map((meal) => (
+                <MealCard
+                  // A new key per date: each day opens on its own chosen option.
+                  key={`${date}:${meal.id}`}
+                  meal={meal}
+                  tick={tickOf(meal.id)}
+                  readOnly={readOnly}
+                  hasSwaps={(foodId) =>
+                    planSwaps?.some((swap) => swap.from_food_id === foodId) ??
+                    false
+                  }
+                  onTick={() => tick(meal.id, meal.meal_options[0]?.id ?? null)}
+                  onUntick={() => untick(meal.id)}
+                  onChoose={(optionId) => tick(meal.id, optionId)}
+                  onFood={setSwapItem}
+                />
+              ))}
+            </ul>
+          )}
+        </>
+      )
+    }
   }
 
   return (
