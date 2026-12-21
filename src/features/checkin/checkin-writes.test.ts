@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { upsertPayload, type OutboxEntry } from '@/lib/offline/outbox-rules'
+import {
+  applyOverlay,
+  mergeChange,
+  upsertPayload,
+  type OutboxEntry,
+} from '@/lib/offline/outbox-rules'
 
 import {
   checkinChange,
@@ -55,6 +60,31 @@ describe('measurement changes', () => {
       op: 'delete',
       patch: {},
       group: 'body_measurements:u1|2026-12-18',
+    })
+  })
+})
+
+describe('a first check-in sent offline', () => {
+  it('appears as a row through the overlay before any server data', () => {
+    const entry = {
+      ...mergeChange(
+        undefined,
+        checkinChange('u1', '2026-12-07', { energy: 'high' }),
+        {
+          id: 'e1',
+          now: 0,
+        },
+      ),
+      seq: 1,
+    } as OutboxEntry
+    const rows = applyOverlay<{
+      week_starts_on: string
+      energy: string | null
+    }>([], [entry], 'weekly_checkins')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({
+      week_starts_on: '2026-12-07',
+      energy: 'high',
     })
   })
 })

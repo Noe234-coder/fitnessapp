@@ -74,6 +74,13 @@ describe('formatWeekRange', () => {
     )
   })
 
+  it('always puts spaces around a word separator', () => {
+    expect(formatWeekRange('2026-12-07', 'es', 'al')).toBe('7 al 13 dic')
+    expect(formatWeekRange('2026-12-07', 'en', '–').replace(/\s/g, ' ')).toBe(
+      'Dec 7 – 13',
+    )
+  })
+
   it('shows both months across a month or year change', () => {
     const label = formatWeekRange('2026-12-28', 'es')
     expect(label).toContain('dic')

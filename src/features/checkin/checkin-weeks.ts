@@ -37,7 +37,8 @@ export function canGoToNextWeek(week: string, now: Date): boolean {
 
 /**
  * Monday to Sunday of `week`, as "7–13 dic" or "Dec 7 – 13". `separator`
- * replaces the dash between the two dates ("7 al 13 dic").
+ * replaces the dash between the two dates, with a space on each side
+ * whatever Intl put there (es gives a bare "–"): "7 al 13 dic".
  */
 export function formatWeekRange(
   week: string,
@@ -55,7 +56,7 @@ export function formatWeekRange(
       index === firstEnd - 1 &&
       part.type === 'literal' &&
       part.source === 'shared'
-        ? separator
+        ? ` ${separator.trim()} `
         : part.value,
     )
     .join('')
