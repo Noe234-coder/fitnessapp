@@ -49,7 +49,16 @@ export function useDeviceDraft<T>(
 ) {
   const id = `${userId}|${kind}|${key}`
   const [state, setState] = useState<State<T> | null>(null)
-  const [failed, setFailed] = useState(false)
+  // Reset while rendering a new key (React's "adjust state on a prop
+  // change"): a key opened again is not "loaded" from its old value.
+  const [stateId, setStateId] = useState(id)
+  if (stateId !== id) {
+    setStateId(id)
+    setState(null)
+  }
+  // The draft that could not be read or stored, by id: a late save for a
+  // key the screen has left never sets or clears the open key's warning.
+  const [failedId, setFailedId] = useState<string | null>(null)
   const latest = useRef<State<T> | null>(null)
   const openId = useRef(id)
 
@@ -57,6 +66,9 @@ export function useDeviceDraft<T>(
   // handler of the new render can run; '' once unmounted.
   useLayoutEffect(() => {
     openId.current = id
+    // A key opened again must reload: its in-memory value may be older than
+    // a late write made after the screen left it.
+    latest.current = null
     return () => {
       openId.current = ''
     }
@@ -77,7 +89,7 @@ export function useDeviceDraft<T>(
         const loaded = { key: id, value, readFailed }
         latest.current = loaded
         setState(loaded)
-        if (readFailed) setFailed(true)
+        if (readFailed) setFailedId(id)
       })
     return () => {
       cancelled = true
@@ -85,14 +97,14 @@ export function useDeviceDraft<T>(
   }, [id, userId, kind, key])
 
   const persist = useCallback(
-    (write: () => Promise<unknown>): Promise<boolean> => {
+    (forId: string, write: () => Promise<unknown>): Promise<boolean> => {
       const result = chain.then(write).then(
         () => {
-          setFailed(false)
+          setFailedId((current) => (current === forId ? null : current))
           return true
         },
         () => {
-          setFailed(true)
+          setFailedId(forId)
           return false
         },
       )
@@ -116,7 +128,7 @@ export function useDeviceDraft<T>(
       if (openId.current !== id) {
         // A late update for a key the screen has left: read-modify-write
         // its stored draft, in order with the other saves.
-        return persist(async () => {
+        return persist(id, async () => {
           const stored = (await drafts.getDraft<T>(userId, kind, key)) ?? null
           await store(next(stored))
         })
@@ -127,14 +139,19 @@ export function useDeviceDraft<T>(
       latest.current = { ...current, value }
       setState(latest.current)
       if (current.readFailed) {
-        setFailed(true)
+        setFailedId(id)
         return Promise.resolve(false)
       }
-      return persist(() => store(value))
+      return persist(id, () => store(value))
     },
     [id, userId, kind, key, persist],
   )
 
   const loaded = state !== null && state.key === id
-  return { loaded, draft: loaded ? state.value : null, failed, update }
+  return {
+    loaded,
+    draft: loaded ? state.value : null,
+    failed: failedId === id,
+    update,
+  }
 }
