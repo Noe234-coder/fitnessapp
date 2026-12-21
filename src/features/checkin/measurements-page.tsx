@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
@@ -31,10 +31,13 @@ import {
   formatCm,
   measurementPatch,
   parseDateParam,
+  remainingEdits,
+  type MeasurementEdits,
   type Site,
 } from './measurements'
 import { MeasurementsHistory } from './measurements-history'
 import { useAthleteProfile, useMeasurements } from './use-checkin'
+import { useDeviceDraft } from './use-device-draft'
 
 /** Sites with an instruction of their own under the field. */
 const SITE_HINTS: Partial<Record<Site, 'upperAbdomen' | 'hip' | 'glute'>> = {
@@ -147,10 +150,20 @@ function MeasurementForm({
 }) {
   const { t, i18n } = useTranslation()
   const entries = useOutboxEntries()
-  // The text of the fields he touched; the others show the saved value.
-  const [edits, setEdits] = useState<Partial<Record<Site, string>>>({})
+  // The text of the fields he touched (the others show the saved value),
+  // kept as a device draft until saved: it survives a date switch and a
+  // reload, and the logout confirmation counts it.
+  const {
+    loaded,
+    draft,
+    failed,
+    update: updateEdits,
+  } = useDeviceDraft<MeasurementEdits>(userId, 'measurements', date)
+  const edits: MeasurementEdits = draft ?? {}
   const [problem, setProblem] = useState<Problem>(null)
   const [confirming, setConfirming] = useState(false)
+  const busy = useRef(false)
+  const [saving, setSaving] = useState(false)
   const key = rowKey('body_measurements', {
     athlete_id: userId,
     measured_on: date,
@@ -158,29 +171,54 @@ function MeasurementForm({
   const waiting = entries.some((entry) => entry.rowKey === key)
   const language = i18n.language
 
-  async function save() {
-    const result = measurementPatch(row, edits, language)
-    if (!result.ok) {
-      setProblem(
-        'empty' in result
-          ? { kind: 'empty' }
-          : { kind: 'invalid', sites: result.invalid },
-      )
-      return
+  /** Runs one write at a time: a double tap enqueues once. */
+  async function exclusive(run: () => Promise<void>) {
+    if (busy.current) return
+    busy.current = true
+    setSaving(true)
+    try {
+      await run()
+    } finally {
+      busy.current = false
+      setSaving(false)
     }
-    setProblem(null)
-    // Enqueued first: the overlay already shows the new values when the
-    // edits go.
-    if (Object.keys(result.patch).length > 0) {
-      await outbox.enqueue(measurementChange(userId, date, result.patch))
-    }
-    setEdits({})
   }
 
-  async function remove() {
-    setProblem(null)
-    await outbox.enqueue(measurementDelete(userId, date))
-    setEdits({})
+  const save = () =>
+    exclusive(async () => {
+      const saved = edits
+      const result = measurementPatch(row, saved, language)
+      if (!result.ok) {
+        setProblem(
+          'empty' in result
+            ? { kind: 'empty' }
+            : { kind: 'invalid', sites: result.invalid },
+        )
+        return
+      }
+      setProblem(null)
+      // Enqueued first: the overlay already shows the new values when the
+      // saved edits go. Fields typed meanwhile stay.
+      if (Object.keys(result.patch).length > 0) {
+        await outbox.enqueue(measurementChange(userId, date, result.patch))
+      }
+      await updateEdits((current) => remainingEdits(current, saved))
+    })
+
+  const remove = () =>
+    exclusive(async () => {
+      setProblem(null)
+      const discarded = edits
+      await outbox.enqueue(measurementDelete(userId, date))
+      await updateEdits((current) => remainingEdits(current, discarded))
+    })
+
+  if (!loaded) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {t('auth.loading')}
+      </p>
+    )
   }
 
   const invalid = problem?.kind === 'invalid' ? problem.sites : []
@@ -210,19 +248,43 @@ function MeasurementForm({
               value={edits[site] ?? formatCm(row?.[site] ?? null, language)}
               invalid={invalid.includes(site)}
               onChange={(text) => {
-                setEdits((current) => ({ ...current, [site]: text }))
+                void updateEdits((current) => {
+                  // Back to the saved text: no longer an edit.
+                  const next = { ...current }
+                  if (text === formatCm(row?.[site] ?? null, language)) {
+                    delete next[site]
+                  } else next[site] = text
+                  return Object.keys(next).length > 0 ? next : null
+                })
+                // A corrected field is no longer marked.
+                setProblem((current) =>
+                  current?.kind === 'invalid'
+                    ? {
+                        ...current,
+                        sites: current.sites.filter((other) => other !== site),
+                      }
+                    : current,
+                )
               }}
             />
           )
         })}
       </div>
 
-      {problem ? (
+      {problem && (problem.kind === 'empty' || problem.sites.length > 0) ? (
         <FormError>
           {problem.kind === 'empty'
             ? t(row ? 'measurements.emptySaved' : 'measurements.empty')
             : t('measurements.invalid')}
         </FormError>
+      ) : null}
+
+      {failed ? <FormError>{t('measurements.draftNotKept')}</FormError> : null}
+
+      {dirty ? (
+        <p className="text-sm text-muted-foreground">
+          {t('measurements.unsaved')}
+        </p>
       ) : null}
 
       {row ? (
@@ -240,7 +302,7 @@ function MeasurementForm({
           type="submit"
           size="lg"
           className="h-11 w-full text-base"
-          disabled={!dirty}
+          disabled={!dirty || saving}
         >
           {t('measurements.save')}
         </Button>

@@ -954,7 +954,8 @@
     "history": {
       "title": "Earlier check-ins",
       "empty": "You haven't sent a check-in yet."
-    }
+    },
+    "draftNotKept": "The draft couldn't be kept on this phone (storage full?). If you close the app, these answers will be lost."
   },
   "measurements": {
     "title": "Measurements",
@@ -1020,6 +1021,8 @@
       "missingBoth": "Your trainer hasn't recorded your sex and height yet: without them, body fat can't be estimated.",
       "needsMale": "Body fat is estimated from the neck and the navel.",
       "needsFemale": "Body fat is estimated from the neck, the navel and the hip."
-    }
+    },
+    "draftNotKept": "These changes couldn't be kept on this phone (storage full?). If you close the app, they will be lost.",
+    "unsaved": "Unsaved changes, kept on this phone until you tap \"Save\"."
   }
 }

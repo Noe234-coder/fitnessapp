@@ -7,6 +7,7 @@ import {
   measurementPatch,
   parseCm,
   parseDateParam,
+  remainingEdits,
   withChanges,
   type MeasurementValues,
 } from './measurements'
@@ -137,5 +138,21 @@ describe('parseDateParam', () => {
     expect(parseDateParam('2026-12-19', '2026-12-18')).toBe('2026-12-18')
     expect(parseDateParam('2026-02-30', '2026-12-18')).toBe('2026-12-18')
     expect(parseDateParam(null, '2026-12-18')).toBe('2026-12-18')
+  })
+})
+
+describe('remainingEdits', () => {
+  it('drops the fields saved with the values saved; keeps newer typing', () => {
+    expect(
+      remainingEdits(
+        { chest_cm: '100', neck_cm: '38,5', navel_cm: '8' },
+        { chest_cm: '100', neck_cm: '38' },
+      ),
+    ).toEqual({ neck_cm: '38,5', navel_cm: '8' })
+  })
+
+  it('null when nothing is left', () => {
+    expect(remainingEdits({ chest_cm: '100' }, { chest_cm: '100' })).toBeNull()
+    expect(remainingEdits(null, { chest_cm: '100' })).toBeNull()
   })
 })

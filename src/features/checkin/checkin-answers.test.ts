@@ -8,6 +8,7 @@ import {
   EMPTY_ANSWERS,
   answersOf,
   displayAnswers,
+  draftAfterSend,
   draftDiffers,
   draftPatch,
   hasAnswers,
@@ -325,5 +326,28 @@ describe('answersOf, hasAnswers, summaryFields', () => {
       { field: 'training_adherence', value: '100' },
       { field: 'energy', value: 'high' },
     ])
+  })
+})
+
+describe('draftAfterSend', () => {
+  const sent: CheckinDraft = {
+    startedFrom: 'new',
+    answers: { energy: 'high', training_notes: 'Bien' },
+  }
+
+  it('nothing changed while sending: the draft goes', () => {
+    expect(draftAfterSend(sent, sent)).toBeNull()
+    expect(draftAfterSend(null, sent)).toBeNull()
+  })
+
+  it('keeps only the edits made while the send was being stored', () => {
+    const current: CheckinDraft = {
+      startedFrom: 'new',
+      answers: { energy: 'high', training_notes: 'Bien y', satiety: 2 },
+    }
+    expect(draftAfterSend(current, sent)).toEqual({
+      startedFrom: 'new',
+      answers: { training_notes: 'Bien y', satiety: 2 },
+    })
   })
 })

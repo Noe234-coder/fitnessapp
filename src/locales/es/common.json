@@ -954,7 +954,8 @@
     "history": {
       "title": "Check-ins anteriores",
       "empty": "Aún no has enviado ningún check-in."
-    }
+    },
+    "draftNotKept": "No se ha podido guardar el borrador en este móvil (¿almacenamiento lleno?). Si cierras la app, se perderán estas respuestas."
   },
   "measurements": {
     "title": "Medidas",
@@ -1020,6 +1021,8 @@
       "missingBoth": "Tu entrenador aún no ha registrado tu sexo ni tu altura: sin ellos no se puede calcular el % de grasa.",
       "needsMale": "El % de grasa se calcula con el cuello y el ombligo.",
       "needsFemale": "El % de grasa se calcula con el cuello, el ombligo y la cadera."
-    }
+    },
+    "draftNotKept": "No se han podido guardar estos cambios en este móvil (¿almacenamiento lleno?). Si cierras la app, se perderán.",
+    "unsaved": "Cambios sin guardar, guardados en este móvil hasta que pulses «Guardar»."
   }
 }

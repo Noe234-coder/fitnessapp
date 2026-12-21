@@ -72,7 +72,7 @@ export type MeasurementPatch =
  */
 export function measurementPatch(
   row: MeasurementValues | null,
-  edits: Partial<Record<Site, string>>,
+  edits: MeasurementEdits,
   language: string,
 ): MeasurementPatch {
   const invalid: Site[] = []
@@ -94,6 +94,27 @@ export function measurementPatch(
     return { ok: false, empty: true }
   }
   return { ok: true, patch }
+}
+
+/** The typed text of the fields he touched (the device draft). */
+export type MeasurementEdits = Partial<Record<Site, string>>
+
+/**
+ * The edits once `saved` is in the outbox: each field saved with the text
+ * saved goes; a field typed (again) while the save was being stored stays.
+ * Null when nothing is left.
+ */
+export function remainingEdits(
+  current: MeasurementEdits | null,
+  saved: MeasurementEdits,
+): MeasurementEdits | null {
+  if (!current) return null
+  const left = Object.fromEntries(
+    Object.entries(current).filter(
+      ([site, text]) => saved[site as Site] !== text,
+    ),
+  ) as MeasurementEdits
+  return Object.keys(left).length > 0 ? left : null
 }
 
 export type MeasurementRow = MeasurementValues & { measured_on: string }

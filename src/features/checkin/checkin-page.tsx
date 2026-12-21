@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { FormError } from '@/features/auth/form-fields'
 import { outbox } from '@/features/sync/sync'
 import { useOutboxEntries } from '@/features/sync/use-outbox'
 import { queryView } from '@/features/training/query-view'
@@ -17,12 +18,14 @@ import {
   MAX_TEXT_LENGTH,
   answersOf,
   displayAnswers,
+  draftAfterSend,
   draftDiffers,
   draftPatch,
   showMissedReason,
   withAnswer,
   type AnswerField,
   type CheckinAnswers,
+  type CheckinDraft,
   type Question,
   type TextField,
 } from './checkin-answers'
@@ -36,8 +39,8 @@ import {
   parseWeekParam,
 } from './checkin-weeks'
 import { ChoiceChips } from './choice-chips'
-import { useCheckinDraft } from './use-checkin-draft'
 import { useCheckins } from './use-checkin'
+import { useDeviceDraft } from './use-device-draft'
 
 /**
  * The weekly check-in (spec "Check-in"): the week it is about, the
@@ -54,7 +57,11 @@ export function CheckinPage() {
   const week = parseWeekParam(params.get('week'), now)
   const { query, rows } = useCheckins()
   const entries = useOutboxEntries()
-  const { loaded, draft, setDraft } = useCheckinDraft(userId, week)
+  const { loaded, draft, failed, update } = useDeviceDraft<CheckinDraft>(
+    userId,
+    'checkin',
+    week,
+  )
   const [sending, setSending] = useState(false)
 
   const found = rows.find((row) => row.week_starts_on === week)
@@ -72,18 +79,22 @@ export function CheckinPage() {
   const goTo = (next: string) => setParams({ week: next }, { replace: true })
 
   function change<F extends AnswerField>(field: F, value: CheckinAnswers[F]) {
-    const next = withAnswer(draft, row, field, value)
-    // A draft equal to the row is not kept (nor counted at logout). Raw
-    // values: "Bien " stays while he goes on typing after "Bien".
-    void setDraft(draftDiffers(next, row) ? next : null)
+    void update((current) => {
+      const next = withAnswer(current, row, field, value)
+      // A draft equal to the row is not kept (nor counted at logout). Raw
+      // values: "Bien " stays while he goes on typing after "Bien".
+      return draftDiffers(next, row) ? next : null
+    })
   }
 
   async function send() {
     if (!draft || !dirty || sending) return
+    const sent = draft
     setSending(true)
     try {
       await outbox.enqueue(checkinChange(userId, week, patch))
-      await setDraft(null)
+      // Answers changed while it was being stored stay as a draft.
+      await update((current) => draftAfterSend(current, sent))
     } finally {
       setSending(false)
     }
@@ -143,6 +154,8 @@ export function CheckinPage() {
             </p>
           ) : null}
 
+          {failed ? <FormError>{t('checkin.draftNotKept')}</FormError> : null}
+
           <p
             role="status"
             data-testid="checkin-status"
@@ -196,7 +209,7 @@ export function CheckinPage() {
                   variant="ghost"
                   size="lg"
                   className="h-11 w-full text-base"
-                  onClick={() => void setDraft(null)}
+                  onClick={() => void update(() => null)}
                 >
                   {t('checkin.discardChanges')}
                 </Button>

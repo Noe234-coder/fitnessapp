@@ -256,6 +256,26 @@ export function draftPatch(
   return patch as Partial<CheckinAnswers>
 }
 
+/**
+ * The draft once `sent` is in the outbox: the answers sent go (the overlay
+ * row now shows them); an answer changed while the send was being stored
+ * stays, as a draft. Null when nothing is left.
+ */
+export function draftAfterSend(
+  current: CheckinDraft | null,
+  sent: CheckinDraft,
+): CheckinDraft | null {
+  if (!current) return null
+  const answers = Object.fromEntries(
+    Object.entries(current.answers).filter(
+      ([field, value]) =>
+        !(field in sent.answers) ||
+        sent.answers[field as AnswerField] !== value,
+    ),
+  ) as Partial<CheckinAnswers>
+  return Object.keys(answers).length > 0 ? { ...current, answers } : null
+}
+
 /** Whether any answer is set (blank texts don't count). */
 export function hasAnswers(answers: Partial<CheckinAnswers>): boolean {
   return Object.values(normalized(answers)).some(
