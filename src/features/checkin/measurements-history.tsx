@@ -34,9 +34,9 @@ export function MeasurementsHistory({
   const { t, i18n } = useTranslation()
   const language = i18n.language
   const history = withChanges(rows)
-  const number = (value: number, signed = false) =>
+  const number = (value: number, signed = false, digits = 1) =>
     new Intl.NumberFormat(language, {
-      maximumFractionDigits: 1,
+      maximumFractionDigits: digits,
       signDisplay: signed ? 'exceptZero' : 'auto',
       useGrouping: false,
     }).format(value)
@@ -110,7 +110,7 @@ export function MeasurementsHistory({
                         </button>
                       </th>
                       <td className="px-3 py-2 tabular-nums">
-                        {pct === null ? '—' : `${number(pct)} %`}
+                        {pct === null ? '—' : `${number(pct, false, 2)} %`}
                       </td>
                       {MEASUREMENT_SITES.map((site) => {
                         const value = row[site]

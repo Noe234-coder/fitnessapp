@@ -45,3 +45,14 @@ export function useMeasurements() {
 export function useAthleteProfile() {
   return useQuery(profileQuery(useUserId()))
 }
+
+/**
+ * Loads the Check-in tab's three queries from either of its screens, so
+ * both are on the phone (persisted) before he needs the other one offline.
+ */
+export function useCheckinTabQueries(): void {
+  const userId = useUserId()
+  useQuery(checkinsQuery(userId))
+  useQuery(measurementsQuery(userId))
+  useQuery(profileQuery(userId))
+}
