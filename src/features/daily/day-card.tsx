@@ -59,7 +59,6 @@ export function DayCard({
             format={(value) => formatDecimal(value, i18n.language)}
             onCommit={(fasted_weight_kg) => onSave({ fasted_weight_kg })}
             label={t('daily.card.weight')}
-            placeholder={t('daily.card.weightPlaceholder')}
             invalidMessage={t('daily.card.invalidWeight')}
             inputMode="decimal"
             enterKeyHint="next"
@@ -73,7 +72,6 @@ export function DayCard({
             format={(value) => (value === null ? '' : String(value))}
             onCommit={(steps) => onSave({ steps })}
             label={t('daily.card.steps')}
-            placeholder={t('daily.card.stepsPlaceholder')}
             invalidMessage={t('daily.card.invalidSteps')}
             inputMode="numeric"
             enterKeyHint="next"

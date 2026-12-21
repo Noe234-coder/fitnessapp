@@ -18,6 +18,7 @@ export function SummaryCard({ summary }: { summary: WeeklySummary }) {
       : new Intl.NumberFormat(i18n.language, {
           minimumFractionDigits: digits,
           maximumFractionDigits: digits,
+          useGrouping: false,
         }).format(value)
   const items: { key: string; label: string; value: string; hint?: string }[] =
     [

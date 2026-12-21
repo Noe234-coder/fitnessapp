@@ -827,8 +827,6 @@
       "stress": "Estrés (0–10)",
       "stressHint": "Toca otra vez el valor marcado para borrarlo.",
       "stressValue": "Estrés {{value}}",
-      "weightPlaceholder": "80,5",
-      "stepsPlaceholder": "9500",
       "sleepPlaceholder": "7:30",
       "invalidWeight": "Escribe el peso en kg, con hasta 2 decimales: 80,5.",
       "invalidSteps": "Escribe un número entero de pasos.",
