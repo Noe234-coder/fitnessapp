@@ -5,7 +5,11 @@ import { createOutbox, type SendResult } from './outbox'
 import type { OutboxChange, OutboxEntry } from './outbox-rules'
 import { NoRowWrittenError } from './write-errors'
 
-const CONTEXT = { trainingDayId: 'day-1', programWeek: 1 }
+const CONTEXT = {
+  kind: 'session',
+  trainingDayId: 'day-1',
+  programWeek: 1,
+} as const
 
 function sessionChange(userId = 'a1', session = 'session-1'): OutboxChange {
   return {

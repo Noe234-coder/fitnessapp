@@ -21,7 +21,6 @@ function harness() {
   const writes = createSessionWrites({
     outbox,
     today: () => '2026-12-18',
-    newSetId: () => `set-${++ids}`,
   })
   return { outbox, writes }
 }
@@ -99,7 +98,6 @@ describe('createSessionWrites', () => {
       notes: null,
     }
     const row: SetLogRow = {
-      id: 'set-x',
       training_session_id: sessionId,
       training_day_id: 'day-1',
       day_exercise_id: 'de-1',
@@ -130,7 +128,6 @@ describe('createSessionWrites', () => {
       notes: null,
     }
     const row: SetLogRow = {
-      id: 'set-x',
       training_session_id: sessionId,
       training_day_id: 'day-1',
       day_exercise_id: 'de-1',
@@ -171,23 +168,39 @@ describe('createSessionWrites', () => {
     expect(h.outbox.getSnapshot()).toEqual([])
   })
 
+  it('sends no set id: two saves of a new set are one upsert by key', async () => {
+    const h = harness()
+    await h.writes.saveSetFields(setTarget(noSession, 1), { reps: 8 })
+    await h.writes.saveSetFields(setTarget(noSession, 1), { weight_kg: 60 })
+    const sets = h.outbox
+      .getSnapshot()
+      .filter((entry) => entry.table === 'set_logs')
+    expect(sets).toHaveLength(1)
+    expect(sets[0]?.patch).toEqual({
+      athlete_id: 'a1',
+      training_day_id: 'day-1',
+      reps: 8,
+      weight_kg: 60,
+    })
+  })
+
   it('rejects a write that could not be stored, and goes on with the next', async () => {
     const h = harness()
     let calls = 0
     const writes = createSessionWrites({
-      outbox: h.outbox,
-      today: () => '2026-12-18',
-      newSetId: () => {
-        // crypto.randomUUID is missing outside a secure context.
-        if (++calls === 1) {
-          throw new TypeError('crypto.randomUUID is not a function')
-        }
-        return 'set-ok'
+      outbox: {
+        getSnapshot: h.outbox.getSnapshot,
+        enqueue: (change) => {
+          // IndexedDB unavailable for the first write only.
+          if (++calls === 1) return Promise.reject(new Error('storage'))
+          return h.outbox.enqueue(change)
+        },
       },
+      today: () => '2026-12-18',
     })
     const first = writes.saveSetFields(setTarget(noSession, 1), { reps: 8 })
     const second = writes.saveSetFields(setTarget(noSession, 2), { reps: 8 })
-    await expect(first).rejects.toThrow(TypeError)
+    await expect(first).rejects.toThrow('storage')
     await expect(second).resolves.toBeUndefined()
   })
 })

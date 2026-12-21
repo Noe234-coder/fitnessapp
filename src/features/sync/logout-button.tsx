@@ -14,18 +14,20 @@ import {
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 
-import { clearOfflineDataForLogout, outbox } from './sync'
+import { countUnsent } from './logout-data'
+import { clearOfflineDataForLogout, drafts, outbox } from './sync'
 
 /**
  * The logout button (spec "Logout button"). If this user has unsent changes
- * on the phone, it asks first: logging out here deletes them, together with
- * the persisted cache, so the next person on this phone sees nothing of
- * his. Works offline (the logout itself is local).
+ * or drafts on the phone, it asks first: logging out here deletes them,
+ * together with the persisted cache, so the next person on this phone sees
+ * nothing of his. Works offline (the logout itself is local).
  */
 export function LogoutButton() {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
-  const [unsent, setUnsent] = useState(0)
+  // null: the phone's storage could not be read, so the count is unknown.
+  const [unsent, setUnsent] = useState<number | null>(0)
   const [confirming, setConfirming] = useState(false)
 
   async function finish(userId: string) {
@@ -38,13 +40,8 @@ export function LogoutButton() {
       logout()
       return
     }
-    let count = 0
-    try {
-      count = await outbox.countFor(user.id)
-    } catch {
-      // The outbox can't be read: there is nothing to warn about.
-    }
-    if (count > 0) {
+    const count = await countUnsent(user.id, { outbox, drafts })
+    if (count === null || count > 0) {
       setUnsent(count)
       setConfirming(true)
       return
@@ -67,7 +64,9 @@ export function LogoutButton() {
           <AlertDialogHeader>
             <AlertDialogTitle>{t('sync.logout.title')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t('sync.logout.description', { count: unsent })}
+              {unsent === null
+                ? t('sync.logout.descriptionUnknown')
+                : t('sync.logout.description', { count: unsent })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

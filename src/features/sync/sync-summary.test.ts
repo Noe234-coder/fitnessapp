@@ -14,7 +14,7 @@ function entry(extra: Partial<OutboxEntry> = {}): OutboxEntry {
       op: 'upsert',
       patch: { reps: 8 },
       group: 's',
-      context: { trainingDayId: 'day', programWeek: 1 },
+      context: { kind: 'session', trainingDayId: 'day', programWeek: 1 },
     },
     { id: 'e', now: 1 },
   )

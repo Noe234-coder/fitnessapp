@@ -1,12 +1,12 @@
 import { supabase } from '@/lib/supabase'
 
 import type { SendResult } from './outbox'
-import { OUTBOX_TABLES, type OutboxEntry } from './outbox-rules'
+import { OUTBOX_TABLES, upsertPayload, type OutboxEntry } from './outbox-rules'
 import { NoRowWrittenError } from './write-errors'
 
 // Sends one outbox entry with supabase-js (spec "Flush"): an upsert on the
-// natural key with the key fields plus the entry's fields, or a delete by
-// natural key. updated_at is never sent: the server trigger sets it.
+// natural key with the key fields plus the entry's fields (no `id` except a
+// training session's: upsertPayload), or a delete by natural key. updated_at is never sent: the server trigger sets it.
 // Every request gives up after SEND_TIMEOUT_MS: postgrest-js then answers
 // status 0, which write-errors.ts classifies as a network error (retried).
 
@@ -50,10 +50,9 @@ export async function sendEntry(entry: OutboxEntry): Promise<SendResult> {
   const table = supabase.from(entry.table) as unknown as LooseTable
   if (entry.op === 'upsert') {
     const answer = await table
-      .upsert(
-        { ...entry.patch, ...entry.key },
-        { onConflict: OUTBOX_TABLES[entry.table].key.join(',') },
-      )
+      .upsert(upsertPayload(entry), {
+        onConflict: OUTBOX_TABLES[entry.table].key.join(','),
+      })
       .select()
       .abortSignal(timeout())
     if (answer.error) return failure(answer)

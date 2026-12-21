@@ -41,8 +41,6 @@ export type SessionWritesDeps = {
   outbox: Pick<Outbox, 'enqueue' | 'getSnapshot'>
   /** Today's local date, YYYY-MM-DD. */
   today(): string
-  /** A new random id for a set row. */
-  newSetId(): string
 }
 
 type SetValues = {
@@ -146,18 +144,7 @@ export function createSessionWrites(deps: SessionWritesDeps) {
           return
         }
         const sessionId = await ensureSession(target)
-        const pendingId =
-          pending?.op === 'upsert' && typeof pending.patch.id === 'string'
-            ? pending.patch.id
-            : null
-        await outbox.enqueue(
-          setChange({
-            ...target,
-            sessionId,
-            setId: target.existing?.id ?? pendingId ?? deps.newSetId(),
-            fields,
-          }),
-        )
+        await outbox.enqueue(setChange({ ...target, sessionId, fields }))
       })
     },
 
