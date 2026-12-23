@@ -43,8 +43,8 @@ export function ChoiceChips<T extends string | number>({
                 'min-h-11 rounded-lg border px-3 py-2 text-base transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                 layout === 'list' && 'w-full text-left',
                 selected
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-input bg-background hover:bg-muted',
+                  ? 'border-highlight-foreground bg-primary text-primary-foreground'
+                  : 'border-input bg-field hover:bg-muted',
               )}
             >
               {option.label}

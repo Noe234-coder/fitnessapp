@@ -60,7 +60,7 @@ export function MeasurementsHistory({
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-lg border bg-card">
             <table className="w-max min-w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b bg-muted/50 text-left">
@@ -96,7 +96,7 @@ export function MeasurementsHistory({
                       <th
                         scope="row"
                         className={cn(
-                          'sticky left-0 bg-background p-0 text-left font-medium',
+                          'sticky left-0 bg-card p-0 text-left font-medium',
                           isCurrent && 'bg-muted',
                         )}
                       >

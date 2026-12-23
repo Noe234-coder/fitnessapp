@@ -274,7 +274,7 @@ export function TargetHistory({ athleteId }: { athleteId: string }) {
           {t('nutrition.history.empty')}
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {targets.data.map((row) => {
             return (
               <li key={row.id} className="space-y-0.5 px-4 py-2">

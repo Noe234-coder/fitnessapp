@@ -125,7 +125,7 @@ export function DebouncedField<T>({
       if (timer.current !== null || invalid) commit()
     },
     className: cn(
-      'w-full rounded-lg border border-input bg-background px-2 text-base outline-none placeholder:text-muted-foreground disabled:opacity-50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+      'w-full rounded-lg border border-input bg-field px-2 text-base outline-none placeholder:text-muted-foreground disabled:opacity-50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
       multiline ? 'min-h-20 py-2' : 'h-11',
       className,
     ),

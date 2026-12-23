@@ -95,7 +95,7 @@ export function DaySection({
   }
 
   return (
-    <section className="space-y-3 rounded-xl border p-3">
+    <section className="space-y-3 rounded-xl border bg-card p-3">
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1 space-y-1 pt-2">
           <h2 className="text-xl font-semibold break-words">{day.name}</h2>
@@ -570,7 +570,7 @@ function ExercisePicker({
           {t('builder.exercises.noResults')}
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {visible.map((exercise) => (
             <li key={exercise.id}>
               <button

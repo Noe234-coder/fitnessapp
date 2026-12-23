@@ -41,7 +41,7 @@ function AthleteNav() {
   return (
     <nav
       aria-label={t('nav.label')}
-      className="fixed inset-x-0 bottom-0 z-20 border-t bg-background pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-20 border-t bg-card pb-[env(safe-area-inset-bottom)]"
     >
       <ul
         className={cn(
@@ -68,7 +68,7 @@ function AthleteNav() {
                   <span
                     className={cn(
                       'flex h-7 w-12 items-center justify-center rounded-full',
-                      isActive && 'bg-muted',
+                      isActive && 'bg-primary text-primary-foreground',
                     )}
                   >
                     <Icon aria-hidden className="size-5" />

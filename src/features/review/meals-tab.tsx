@@ -114,7 +114,7 @@ function DayCard({
   }
 
   return (
-    <section className="space-y-2 rounded-lg border px-4 py-3">
+    <section className="space-y-2 rounded-lg border bg-card px-4 py-3">
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-semibold first-letter:uppercase">
           {weekday}{' '}
@@ -135,7 +135,7 @@ function DayCard({
               <li key={meal.id} className="flex items-center gap-2">
                 {log ? (
                   <CheckIcon
-                    className="size-4 shrink-0 text-primary"
+                    className="size-4 shrink-0 text-highlight-foreground"
                     aria-label={t('review.meals.ticked')}
                   />
                 ) : (
@@ -168,7 +168,7 @@ function DayCard({
               return (
                 <li key={log.meal_id} className="flex items-center gap-2">
                   <CheckIcon
-                    className="size-4 shrink-0 text-primary"
+                    className="size-4 shrink-0 text-highlight-foreground"
                     aria-label={t('review.meals.ticked')}
                   />
                   <span>{meal.name}</span>

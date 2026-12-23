@@ -140,7 +140,7 @@ function FoodLibrary({ onEdit }: { onEdit: (food: Food) => void }) {
           {t('nutrition.foods.noResults')}
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {visible.map((food) => (
             <FoodRow
               key={food.id}

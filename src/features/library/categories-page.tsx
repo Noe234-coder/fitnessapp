@@ -129,7 +129,7 @@ function CategoryManager() {
           {t('library.categories.empty')}
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {active.map((category, index) => (
             <li
               key={category.id}
@@ -186,7 +186,7 @@ function CategoryManager() {
           <h2 className="text-lg font-semibold">
             {t('library.categories.archivedTitle')}
           </h2>
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y rounded-lg border bg-card">
             {archived.map((category) => (
               <li
                 key={category.id}

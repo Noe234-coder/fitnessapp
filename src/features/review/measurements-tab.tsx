@@ -65,7 +65,7 @@ export function MeasurementsTab({ athleteId }: { athleteId: string }) {
             <p className="text-sm text-muted-foreground">
               {t('review.measurements.hint')}
             </p>
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto rounded-lg border bg-card">
               <table className="text-sm">
                 <thead className="bg-muted/50 text-left text-muted-foreground">
                   <tr>
@@ -92,7 +92,7 @@ export function MeasurementsTab({ athleteId }: { athleteId: string }) {
                       <tr key={row.id}>
                         <th
                           scope="row"
-                          className="sticky left-0 bg-background px-2 py-1 text-left font-medium whitespace-nowrap"
+                          className="sticky left-0 bg-card px-2 py-1 text-left font-medium whitespace-nowrap"
                         >
                           {shortDate(row.measured_on)}
                         </th>
@@ -179,7 +179,7 @@ function ProfileForm({
   return (
     <form
       onSubmit={submit}
-      className="space-y-3 rounded-lg border px-4 py-3"
+      className="space-y-3 rounded-lg border bg-card px-4 py-3"
       noValidate
     >
       <h3 className="text-lg font-semibold">
@@ -192,7 +192,7 @@ function ProfileForm({
             id="athlete-sex"
             value={sex}
             onChange={(event) => setSex(event.target.value)}
-            className="h-11 w-full rounded-lg border border-input bg-background px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-11 w-full rounded-lg border border-input bg-field px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="">{t('review.measurements.sexUnset')}</option>
             <option value="male">{t('review.measurements.male')}</option>

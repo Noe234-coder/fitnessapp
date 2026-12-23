@@ -44,7 +44,7 @@ export function WeekPicker({
         }).format(weekStart(startsOn, week))
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg border p-1">
+    <div className="flex items-center justify-between gap-2 rounded-lg border bg-card p-1">
       <IconButton
         label={t('builder.week.previous')}
         disabled={week <= 1}

@@ -42,8 +42,8 @@ export function StressPicker({
             className={cn(
               'h-11 rounded-lg border text-base font-medium tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50',
               value === option
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'bg-background hover:bg-muted',
+                ? 'border-highlight-foreground bg-primary text-primary-foreground'
+                : 'bg-field hover:bg-muted',
             )}
             onClick={() => onChange(value === option ? null : option)}
           >

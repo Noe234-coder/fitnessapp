@@ -62,7 +62,7 @@ export function DailyTab({ athleteId }: { athleteId: string }) {
         <p className="text-sm text-muted-foreground">
           {t('review.daily.hint')}
         </p>
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full min-w-[26rem] text-sm">
             <thead className="bg-muted/50 text-left text-muted-foreground">
               <tr>
@@ -214,7 +214,7 @@ function WeekSummary({ summary }: { summary: WeeklyRow | null }) {
     [t('review.daily.weightDays'), String(summary.weight_days ?? 0)],
   ] as const
   return (
-    <section className="space-y-2 rounded-lg border px-4 py-3">
+    <section className="space-y-2 rounded-lg border bg-card px-4 py-3">
       <h3 className="font-semibold">{t('review.daily.summaryTitle')}</h3>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         {items.map(([label, value]) => (
@@ -236,7 +236,7 @@ function History({ weeks }: { weeks: WeeklyRow[] }) {
   return (
     <section className="space-y-2">
       <h3 className="font-semibold">{t('review.daily.historyTitle')}</h3>
-      <ul className="divide-y rounded-lg border text-sm">
+      <ul className="divide-y rounded-lg border bg-card text-sm">
         {weeks.map((row) => (
           <li
             key={row.week_starts_on}

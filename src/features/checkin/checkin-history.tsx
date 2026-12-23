@@ -43,7 +43,7 @@ export function CheckinHistory({
           {t('checkin.history.empty')}
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {sorted.map((row) => {
             const parts = summaryFields(answersOf(row)).map(
               ({ field, value }) =>

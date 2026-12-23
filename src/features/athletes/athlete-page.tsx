@@ -208,7 +208,7 @@ function Blocks({
       {savedTemplate ? (
         <div
           role="status"
-          className="space-y-2 rounded-lg border px-4 py-3 text-sm"
+          className="space-y-2 rounded-lg border bg-card px-4 py-3 text-sm"
         >
           <p>
             {t('athletes.blocks.savedAsTemplate', {
@@ -303,7 +303,7 @@ function BlockCard({
   const canActivate = block.starts_on !== null && block.status !== 'active'
 
   return (
-    <li className="space-y-3 rounded-lg border p-4">
+    <li className="space-y-3 rounded-lg border bg-card p-4">
       <div className="space-y-1.5">
         <p className="font-medium break-words">{block.name}</p>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

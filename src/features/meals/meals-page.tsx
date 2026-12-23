@@ -212,7 +212,7 @@ export function MealsPage() {
         {active ? <p className="text-muted-foreground">{active.name}</p> : null}
       </div>
 
-      <div className="flex items-center justify-between gap-2 rounded-lg border p-1">
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-card p-1">
         <Button
           variant="ghost"
           size="icon"
@@ -252,7 +252,7 @@ export function MealsPage() {
         <div
           role="group"
           aria-label={t('meals.dayType.label')}
-          className="grid grid-cols-2 gap-1 rounded-lg border p-1"
+          className="grid grid-cols-2 gap-1 rounded-lg border bg-card p-1"
         >
           {DAY_TYPES.map((value) => (
             <Button
@@ -348,7 +348,7 @@ function OtherTicks({
           return (
             <li
               key={meal.id}
-              className="flex items-start gap-3 rounded-xl border p-3"
+              className="flex items-start gap-3 rounded-xl border bg-card p-3"
             >
               {readOnly ? null : (
                 <button

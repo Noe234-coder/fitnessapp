@@ -83,8 +83,8 @@ export function WeekList({
                   columns,
                   'min-h-11 w-full rounded-lg border text-sm tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50',
                   date === selected
-                    ? 'border-primary bg-muted'
-                    : 'hover:bg-muted/50',
+                    ? 'border-highlight-foreground bg-highlight'
+                    : 'bg-card hover:bg-muted',
                 )}
                 onClick={() => onSelect(date)}
               >
