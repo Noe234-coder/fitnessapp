@@ -127,7 +127,7 @@ export function WeekPage() {
         {block ? <p className="text-muted-foreground">{block.name}</p> : null}
       </div>
 
-      <div className="flex items-center justify-between gap-2 rounded-lg border p-1">
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-card p-1">
         <Button
           variant="ghost"
           size="icon"
@@ -221,7 +221,7 @@ function DayList({
             <li key={day.id}>
               <Link
                 to={`/training/${day.id}/week/${week}`}
-                className="flex min-h-14 items-center justify-between gap-3 rounded-lg border px-4 py-3 text-base font-medium hover:bg-muted"
+                className="flex min-h-14 items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-base font-medium hover:bg-muted"
               >
                 <span className="min-w-0 break-words">{day.name}</span>
                 {status ? (

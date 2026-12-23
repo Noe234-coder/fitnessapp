@@ -38,7 +38,7 @@ export function DayCard({
   return (
     <section
       aria-labelledby="day-card-title"
-      className="space-y-4 rounded-xl border p-4"
+      className="space-y-4 rounded-xl border bg-card p-4"
     >
       <h2
         id="day-card-title"

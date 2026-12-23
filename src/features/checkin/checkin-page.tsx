@@ -111,7 +111,7 @@ export function CheckinPage() {
         {t('checkin.title')}
       </h1>
 
-      <div className="flex items-center justify-between gap-2 rounded-lg border p-1">
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-card p-1">
         <Button
           variant="ghost"
           size="icon"

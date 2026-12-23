@@ -74,7 +74,7 @@ export function AthletesPage() {
           {summary.isError ? (
             <FormError>{t('review.list.summaryError')}</FormError>
           ) : null}
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y rounded-lg border bg-card">
             {ordered.map((athlete) => (
               <li key={athlete.id}>
                 <Link

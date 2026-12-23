@@ -234,7 +234,7 @@ function ConfirmStep({
     >
       <div className="space-y-4">
         {otherUser ? (
-          <p className="rounded-lg border px-3 py-2 text-sm">
+          <p className="rounded-lg border bg-card px-3 py-2 text-sm">
             {t('invites.accept.otherSession', {
               who: otherUser.email ?? otherUser.fullName ?? '',
             })}

@@ -53,7 +53,7 @@ export function MealCard({
     })
 
   return (
-    <li className="rounded-xl border">
+    <li className="rounded-xl border bg-card">
       <div className="flex items-start gap-3 p-3">
         {readOnly ? null : (
           <button
@@ -63,8 +63,8 @@ export function MealCard({
             className={cn(
               'flex size-11 shrink-0 items-center justify-center rounded-full border-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
               ticked
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-input bg-background',
+                ? 'border-highlight-foreground bg-primary text-primary-foreground'
+                : 'border-input bg-field',
             )}
             onClick={ticked ? onUntick : onTick}
           >
@@ -143,7 +143,12 @@ function OptionBlock({
   const title = useOptionTitle()(meal, option)
 
   return (
-    <li className={cn('rounded-lg border', chosen && 'border-primary')}>
+    <li
+      className={cn(
+        'rounded-lg border bg-card',
+        chosen && 'border-highlight-foreground',
+      )}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -159,7 +164,7 @@ function OptionBlock({
         </span>
         {chosen ? (
           <CheckIcon
-            className="size-5 text-primary"
+            className="size-5 text-highlight-foreground"
             aria-label={t('meals.meal.chosen')}
           />
         ) : null}

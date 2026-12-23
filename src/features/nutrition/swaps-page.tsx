@@ -125,7 +125,7 @@ function SwapTable({
                 {t('nutrition.swaps.groupEmpty')}
               </p>
             ) : (
-              <ul className="divide-y rounded-lg border">
+              <ul className="divide-y rounded-lg border bg-card">
                 {grouped[group].map((swap) => (
                   <SwapRow
                     key={swap.id}

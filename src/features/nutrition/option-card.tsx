@@ -125,7 +125,7 @@ export function OptionCard({
           {t('nutrition.items.empty')}
         </p>
       ) : (
-        <ol className="divide-y rounded-md border bg-background">
+        <ol className="divide-y rounded-md border bg-card">
           {option.meal_option_items.map((item, itemIndex) => (
             <ItemRow
               key={item.id}

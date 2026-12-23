@@ -85,7 +85,7 @@ export function SyncErrors({
       {groups.map((group) => (
         <li
           key={group.key}
-          className="space-y-3 rounded-lg border border-destructive/40 p-3"
+          className="space-y-3 rounded-lg border bg-card border-destructive/40 p-3"
         >
           <p className="font-medium">
             {t('sync.groupTitle', {

@@ -65,7 +65,7 @@ export function ReviewTabs({
             <TabsTrigger
               key={value}
               value={value}
-              className="h-9 flex-1 px-3 text-sm data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+              className="h-9 flex-1 px-3 text-sm data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm"
             >
               {t(`review.tabs.${value}`)}
             </TabsTrigger>

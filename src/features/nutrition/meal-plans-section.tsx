@@ -106,7 +106,10 @@ export function MealPlansSection({ athlete }: { athlete: AthleteSummary }) {
       ) : (
         <ul className="space-y-3">
           {plans.data.map((plan) => (
-            <li key={plan.id} className="space-y-3 rounded-lg border p-4">
+            <li
+              key={plan.id}
+              className="space-y-3 rounded-lg border bg-card p-4"
+            >
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium break-words">{plan.name}</p>
                 <PlanStatusBadge status={plan.status} />

@@ -31,7 +31,7 @@ export function CheckinTabs() {
             cn(
               'flex h-10 items-center justify-center rounded-md text-sm font-medium',
               isActive
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground',
             )
           }

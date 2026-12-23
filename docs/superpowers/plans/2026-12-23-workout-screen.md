@@ -1,6 +1,6 @@
 # Workout Screen Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Rebuild the athlete's workout screen around one open exercise, then give the app its yellow accent and a dark mode.
 
@@ -42,4 +42,4 @@
 
 ### Task 5: Yellow and dark mode
 **Files:** `src/index.css`, `index.html`, the components that use `text-primary` or `border-primary`
-- [ ] Tokens and media-query dark mode; look at every screen in light and dark; PR, CI, merge.
+- [x] Tokens and media-query dark mode; look at every screen in light and dark; PR, CI, merge.

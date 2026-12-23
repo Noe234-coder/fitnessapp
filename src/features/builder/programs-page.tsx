@@ -114,7 +114,7 @@ function TemplateList() {
           {t('builder.programs.empty')}
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {templates.data.map((template) => (
             <li key={template.id}>
               <Link

@@ -49,7 +49,7 @@ export function HomePage() {
                 key={to}
                 asChild
                 size="lg"
-                variant={to === '/trainer/invites' ? 'secondary' : 'default'}
+                variant="outline"
                 className="h-11 w-full text-base"
               >
                 <Link to={to}>{t(label)}</Link>

@@ -34,10 +34,10 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         scope: '/',
-        // --background of the shadcn theme (src/index.css), as hex. Keep in
-        // sync with the theme-color meta tag in index.html.
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        // --background of the light theme (src/index.css). Keep in sync with
+        // the theme-color meta tags in index.html, which add the dark one.
+        theme_color: '#f4f6f8',
+        background_color: '#f4f6f8',
         // Generated from public/logo.svg (see pwa-assets.config.mjs).
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

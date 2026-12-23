@@ -176,7 +176,7 @@ function DayCard({
   )
 
   return (
-    <section className="space-y-3 rounded-lg border px-4 py-3">
+    <section className="space-y-3 rounded-lg border bg-card px-4 py-3">
       <div className="space-y-1">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-semibold break-words">{day.name}</h3>

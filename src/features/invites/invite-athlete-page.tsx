@@ -63,7 +63,7 @@ export function InviteAthletePage() {
           <PendingInvitations />
         </>
       ) : (
-        <div role="status" className="rounded-lg border px-4 py-3">
+        <div role="status" className="rounded-lg border bg-card px-4 py-3">
           <p className="font-medium">{t('invites.send.offlineTitle')}</p>
           <p className="text-sm text-muted-foreground">
             {t('invites.send.offline')}
@@ -181,7 +181,7 @@ function InviteLink({ email, url }: { email: string; url: string }) {
   }
 
   return (
-    <section className="space-y-3 rounded-lg border p-4">
+    <section className="space-y-3 rounded-lg border bg-card p-4">
       <TextField
         ref={inputRef}
         label={t('invites.send.linkLabel', { email })}
@@ -271,7 +271,7 @@ function PendingList({ invitations }: { invitations: PendingInvitation[] }) {
   })
 
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className="divide-y rounded-lg border bg-card">
       {invitations.map((invitation) => {
         const expiry = expiryOf(invitation.expires_at, now)
         return (

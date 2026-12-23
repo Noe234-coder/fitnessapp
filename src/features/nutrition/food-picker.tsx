@@ -50,7 +50,7 @@ export function FoodPicker({
         {label}
       </span>
       {selected && !searching ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2">
           <span className="min-w-0 break-words">
             {selected.archived_at === null
               ? selected.name
@@ -81,7 +81,7 @@ export function FoodPicker({
               {t('nutrition.picker.noResults')}
             </p>
           ) : (
-            <ul className="max-h-64 divide-y overflow-y-auto rounded-lg border">
+            <ul className="max-h-64 divide-y overflow-y-auto rounded-lg border bg-card">
               {matches.slice(0, MAX_RESULTS).map((food) => (
                 <li key={food.id}>
                   <button

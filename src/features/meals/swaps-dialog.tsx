@@ -92,7 +92,7 @@ export function SwapsDialog({
                   return (
                     <li
                       key={swap.id}
-                      className="space-y-1 rounded-lg border p-3"
+                      className="space-y-1 rounded-lg border bg-card p-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="min-w-0 font-medium break-words">

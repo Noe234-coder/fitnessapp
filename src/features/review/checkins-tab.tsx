@@ -87,7 +87,7 @@ function CheckinCard({
   }
 
   return (
-    <li className="rounded-lg border">
+    <li className="rounded-lg border bg-card">
       <details open={openByDefault} className="group">
         <summary className="flex min-h-14 cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3">
           <span className="font-semibold">

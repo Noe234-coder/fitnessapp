@@ -210,7 +210,7 @@ function ExerciseLibrary({ onEdit }: { onEdit: (exercise: Exercise) => void }) {
           {t('library.exercises.noResults')}
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {visible.map((exercise) => (
             <ExerciseRow
               key={exercise.id}

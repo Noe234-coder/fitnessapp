@@ -273,7 +273,7 @@ function SetRow({
 
   return (
     <li>
-      <fieldset className="space-y-3 rounded-lg border p-3">
+      <fieldset className="space-y-3 rounded-lg border bg-card p-3">
         <legend className="sr-only">
           {t('builder.setEditor.setNumber', { number: setNumber })}
         </legend>
