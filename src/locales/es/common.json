@@ -1024,5 +1024,199 @@
     },
     "draftNotKept": "No se han podido guardar estos cambios en este móvil (¿almacenamiento lleno?). Si cierras la app, se perderán.",
     "unsaved": "Cambios sin guardar, guardados en este móvil hasta que pulses «Guardar»."
+  },
+  "review": {
+    "loadError": "No se han podido cargar los datos.",
+    "retry": "Reintentar",
+    "saveError": "No se ha guardado: {{reason}} Se ha vuelto al valor anterior.",
+    "invalidValue": "Valor no válido.",
+    "errors": {
+      "notSaved": "el registro ya no existe o ya no puedes editarlo.",
+      "forbidden": "ya no puedes editar los datos de este atleta.",
+      "invalid": "ese valor no es válido.",
+      "checkinChanged": "el atleta ha cambiado el check-in mientras lo leías. Revisa la versión nueva."
+    },
+    "list": {
+      "newCheckin": "Check-in nuevo",
+      "updatedCheckin": "Check-in actualizado",
+      "withCount": "{{label}} · {{count}}",
+      "activityToday": "Activo hoy",
+      "activityYesterday": "Activo ayer",
+      "activityDaysAgo": "Activo hace {{count}} días",
+      "noActivity": "Sin actividad",
+      "summaryError": "No se han podido cargar los check-ins ni la actividad."
+    },
+    "tabs": {
+      "label": "Secciones del atleta",
+      "plans": "Planes",
+      "training": "Entreno",
+      "daily": "Diario",
+      "meals": "Comidas",
+      "checkins": "Check-ins",
+      "measurements": "Medidas"
+    },
+    "week": {
+      "previous": "Semana anterior",
+      "next": "Semana siguiente",
+      "current": "Ir a esta semana",
+      "of": "Semana del {{date}}"
+    },
+    "training": {
+      "noBlock": "Esta semana no tiene un bloque tuyo.",
+      "blockWeek": "{{name}} · Semana {{week}}",
+      "noDays": "Este bloque no tiene días de entreno.",
+      "performedOn": "Hecho el {{date}}",
+      "noSession": "Sin sesión esta semana.",
+      "sessionNote": "Nota de la sesión",
+      "set": "S{{number}}",
+      "setLabel": "Serie {{number}}",
+      "target": "Objetivo",
+      "extraSet": "Serie extra",
+      "reps": "Reps",
+      "kg": "kg",
+      "note": "Nota",
+      "lastWeek": "Anterior: {{value}}",
+      "noLog": "Sin registrar",
+      "noSets": "Sin series.",
+      "correctionHint": "Toca reps, kg o la nota para corregirlos. No se pueden añadir ni quitar series."
+    },
+    "daily": {
+      "day": "Día",
+      "weight": "Peso (kg)",
+      "steps": "Pasos",
+      "sleep": "Sueño (h:mm)",
+      "stress": "Estrés",
+      "noRow": "—",
+      "hint": "Toca un valor para corregirlo. Los días sin registro no se pueden editar.",
+      "summaryTitle": "Media de la semana",
+      "avgWeight": "Peso medio",
+      "avgSteps": "Pasos",
+      "avgSleep": "Sueño",
+      "avgStress": "Estrés",
+      "weightDays": "Días con peso",
+      "weightChange": "Cambio de peso",
+      "noSummary": "Sin datos esta semana.",
+      "historyTitle": "Últimas semanas",
+      "historyRow": "{{weight}} · {{change}}"
+    },
+    "meals": {
+      "noPlan": "No tiene un plan de comidas activo tuyo.",
+      "training": "Entreno",
+      "rest": "Descanso",
+      "autoNote": "El tipo de día es el automático (entreno si hizo una sesión ese día), y el objetivo lo supone. El atleta puede cambiarlo en su móvil.",
+      "ticked": "Hecha",
+      "notTicked": "Sin marcar",
+      "option": "Opción {{number}}",
+      "olderTitle": "Otras comidas registradas",
+      "eaten": "Comido",
+      "target": "Objetivo",
+      "planTarget": "Objetivo (totales del plan)",
+      "noTarget": "Sin objetivo"
+    },
+    "checkins": {
+      "empty": "Aún no ha enviado ningún check-in.",
+      "weekOf": "Semana del {{date}}",
+      "new": "Nuevo",
+      "reviewedOn": "Revisado el {{date}}",
+      "updatedAfter": "Actualizado después de tu revisión",
+      "markReviewed": "Marcar como revisado",
+      "marking": "Marcando…",
+      "noAnswer": "—",
+      "sections": {
+        "training": "Entreno",
+        "nutrition": "Nutrición",
+        "rest": "Descanso",
+        "message": "Mensaje para ti"
+      },
+      "questions": {
+        "training_adherence": "Adherencia al entreno",
+        "recovery": "Recuperación",
+        "can_progress": "¿Has podido progresar?",
+        "energy": "Energía",
+        "motivation": "Motivación",
+        "training_notes": "Notas del entreno",
+        "diet_adherence": "Adherencia a la dieta",
+        "satiety": "Saciedad",
+        "diet_satisfaction": "Satisfacción con la dieta",
+        "diet_notes": "Notas de la dieta",
+        "diet_missed_reason": "¿Por qué no?",
+        "sleep_quality": "Calidad del sueño"
+      },
+      "codes": {
+        "adherence": {
+          "100": "100%",
+          "gt_80": ">80%",
+          "gt_50": ">50%",
+          "lt_50": "<50%"
+        },
+        "recovery": {
+          "very_good": "Muy buena",
+          "good": "Buena",
+          "slight_soreness": "Ligeras agujetas",
+          "heavy_soreness": "Muchas agujetas"
+        },
+        "canProgress": {
+          "yes_most": "Sí en la mayoría",
+          "yes_some": "En algunos sí",
+          "few": "En pocos ejercicios",
+          "none": "No en ninguno"
+        },
+        "level": {
+          "very_high": "Muy alto",
+          "high": "Alto",
+          "medium": "Medio",
+          "low": "Bajo"
+        },
+        "sleep": {
+          "excellent": "Excelente",
+          "good": "Buena",
+          "fair": "Regular",
+          "poor": "Mala"
+        },
+        "satiety": {
+          "1": "1 · Tengo muchísima hambre",
+          "2": "2 · Tengo hambre",
+          "3": "3 · Estoy bien",
+          "4": "4 · Me encuentro saciado, perfecto",
+          "5": "5 · Me cuesta acabar la comida, es demasiada"
+        }
+      },
+      "markError": "No se ha podido marcar: {{reason}}"
+    },
+    "measurements": {
+      "profileTitle": "Datos del atleta",
+      "sex": "Sexo",
+      "sexUnset": "Sin indicar",
+      "male": "Hombre",
+      "female": "Mujer",
+      "height": "Altura (cm)",
+      "longGoal": "Objetivo a largo plazo",
+      "shortGoal": "Objetivo a corto plazo",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado.",
+      "invalidHeight": "La altura debe ser un número mayor que 0, con un decimal como mucho.",
+      "bodyFatHint": "El % de grasa necesita el sexo, la altura, el cuello y el ombligo (y la cadera en mujeres).",
+      "tableTitle": "Medidas",
+      "empty": "Aún no ha registrado medidas.",
+      "date": "Fecha",
+      "bodyFat": "% grasa",
+      "hint": "Toca un valor para corregirlo.",
+      "sites": {
+        "chest_cm": "Pecho",
+        "biceps_left_cm": "Bíceps izq.",
+        "biceps_right_cm": "Bíceps der.",
+        "upper_abdomen_cm": "Abdomen alto",
+        "navel_cm": "Ombligo",
+        "hip_cm": "Cadera",
+        "glute_cm": "Glúteo",
+        "quad_left_cm": "Cuádriceps izq.",
+        "quad_right_cm": "Cuádriceps der.",
+        "calf_left_cm": "Gemelo izq.",
+        "calf_right_cm": "Gemelo der.",
+        "neck_cm": "Cuello"
+      },
+      "saveError": "No se ha guardado: {{reason}}"
+    }
   }
 }

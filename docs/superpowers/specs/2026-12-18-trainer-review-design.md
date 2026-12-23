@@ -17,7 +17,8 @@ online only (CLAUDE.md).
 ### 1. Athletes list (`/trainer/athletes`)
 - Each athlete row adds:
   - a **"Check-in nuevo"** badge when one of his check-ins of the last 4
-    weeks (`week_starts_on` within 28 days of this week's Monday) has no
+    weeks (`week_starts_on` is this week's Monday or one of the 3 before:
+    `>= monday - 21` days) has no
     review by this trainer, or **"Check-in actualizado"** when one changed
     after this trainer's review (`weekly_checkins.updated_at >
     checkin_reviews.reviewed_at`); with a count when more than one. The
@@ -89,12 +90,15 @@ The page keeps its current plan sections under a first tab, and gains tabs
     athlete selects his own (not shown in the app yet). No deletes.
   - The check-in id is stable: from the base work on, an athlete's upsert
     never rewrites `weekly_checkins.id` (shared design, base item 5).
-  - Marking writes an upsert on `(weekly_checkin_id, trainer_id)` with
-    `reviewed_at =
-    now()` server-side (an RPC `mark_checkin_reviewed(weekly_checkin_id)`,
-    security invoker, is the simplest way to get the server clock; or a
-    trigger that sets `reviewed_at := now()` on insert and update — the
-    builder picks one and tests it). The client clock is never trusted.
+  - Marking goes through the RPC `mark_checkin_reviewed(p_weekly_checkin_id,
+    p_seen_updated_at)` (security invoker, `set search_path = ''`, executable
+    by `authenticated` only). The app passes the check-in's `updated_at` it
+    displayed; the function raises `checkin_changed` when the row's
+    `updated_at` differs (the athlete edited it while the trainer read it),
+    so a mark never covers an unseen edit; the app then refetches and says
+    so. Otherwise it upserts on `(weekly_checkin_id, trainer_id)`, and a
+    trigger sets `reviewed_at := now()` on insert and update. The client
+    clock is never trusted.
   - **Why a separate table:** the athlete may update his check-in row (its
     columns are all his), so a `reviewed_at` column there could be reset or
     forged by him, and the trainer has no update right on it (§5).

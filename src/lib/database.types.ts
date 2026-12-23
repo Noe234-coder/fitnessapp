@@ -45,6 +45,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"checkin_reviews": {
+                  Row: {
+                    "athlete_id": string,"created_at": string,"id": string,"reviewed_at": string,"trainer_id": string,"updated_at": string,"weekly_checkin_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "athlete_id": string,"created_at"?: string,"id"?: string,"reviewed_at"?: string,"trainer_id": string,"updated_at"?: string,"weekly_checkin_id": string
+                  }
+                  Update: {
+                    "athlete_id"?: string,"created_at"?: string,"id"?: string,"reviewed_at"?: string,"trainer_id"?: string,"updated_at"?: string,"weekly_checkin_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checkin_reviews_athlete_id_fkey"
+      columns: ["athlete_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "checkin_reviews_trainer_id_fkey"
+      columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "trainers"
+      referencedColumns: ["profile_id"]
+    },{
+      foreignKeyName: "checkin_reviews_weekly_checkin_id_athlete_id_fkey"
+      columns: ["weekly_checkin_id","athlete_id"]
+isOneToOne: false
+      referencedRelation: "weekly_checkins"
+      referencedColumns: ["id","athlete_id"]
+    }
+                  ]
                 },"daily_metrics": {
                   Row: {
                     "athlete_id": string,"created_at": string,"fasted_weight_kg": number | null,"id": string,"recorded_on": string,"sleep_minutes": number | null,"steps": number | null,"stress": number | null,"updated_at": string
@@ -730,7 +762,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            "body_fat_estimates": {
+            "athlete_last_activity": {
+                  Row: {
+                    "athlete_id": string | null,"last_checkin_at": string | null,"last_daily_on": string | null,"last_meal_on": string | null,"last_measurement_on": string | null,"last_session_on": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"body_fat_estimates": {
                   Row: {
                     "athlete_id": string,"body_fat_pct": number | null,"body_measurement_id": string,"measured_on": string
                   }
@@ -818,6 +858,9 @@ isOneToOne: false
                            },
 "duplicate_meal_option":
 { Args: { "p_meal_option_id": string }; Returns: string
+                           },
+"mark_checkin_reviewed":
+{ Args: { "p_seen_updated_at": string,"p_weekly_checkin_id": string }; Returns: string
                            },
 "save_prescription":
 { Args: { "p_day_exercise_id": string,"p_only_this_week": boolean,"p_sets": Json,"p_week": number }; Returns: string
