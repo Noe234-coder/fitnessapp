@@ -18,6 +18,8 @@ type FieldProps<T> = {
   /** Shown (and announced) while the text is not a valid value. */
   invalidMessage: string
   multiline?: boolean
+  /** The unit, always visible at the end of a one-line field. */
+  suffix?: string
 } & Pick<
   ComponentProps<'input'>,
   | 'inputMode'
@@ -42,6 +44,7 @@ export function DebouncedField<T>({
   label,
   invalidMessage,
   multiline = false,
+  suffix,
   className,
   ...inputProps
 }: FieldProps<T>) {
@@ -138,13 +141,23 @@ export function DebouncedField<T>({
           onChange={(event) => change(event.target.value)}
         />
       ) : (
-        <input
-          {...shared}
-          {...inputProps}
-          type="text"
-          autoComplete="off"
-          onChange={(event) => change(event.target.value)}
-        />
+        <div className="relative">
+          <input
+            {...shared}
+            {...inputProps}
+            type="text"
+            autoComplete="off"
+            onChange={(event) => change(event.target.value)}
+          />
+          {suffix ? (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground"
+            >
+              {suffix}
+            </span>
+          ) : null}
+        </div>
       )}
       {invalid ? (
         <p id={errorId} role="alert" className="text-xs text-destructive">

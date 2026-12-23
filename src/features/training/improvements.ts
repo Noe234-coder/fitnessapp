@@ -58,9 +58,7 @@ export function bestImprovement(
     if (!item) continue
     if (
       best === null ||
-      (item.kind === best.kind
-        ? item.amount > best.amount
-        : item.kind === 'kg')
+      (item.kind === best.kind ? item.amount > best.amount : item.kind === 'kg')
     ) {
       best = item
     }

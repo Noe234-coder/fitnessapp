@@ -448,7 +448,42 @@
       "sessionNote": "Workout note",
       "finish": "Finish workout",
       "reopen": "Reopen",
-      "finished": "Workout finished."
+      "finished": "Workout finished.",
+      "progress": "{{done}} of {{total}} sets",
+      "complete": "Complete",
+      "sets_one": "{{count}} set",
+      "sets_other": "{{count}} sets",
+      "setsOf_one": "{{count}} set of {{reps}}",
+      "setsOf_other": "{{count}} sets of {{reps}}",
+      "next": "Next: {{name}}",
+      "copy": "Copy {{value}}",
+      "copyLabel": "Copy the previous numbers into set {{number}}: {{value}}",
+      "setsLeft_one": "{{count}} set not logged yet. You can finish anyway.",
+      "setsLeft_other": "{{count}} sets not logged yet. You can finish anyway.",
+      "viewSummary": "See summary"
+    },
+    "rest": {
+      "label": "Rest timer",
+      "start": "Rest",
+      "stop": "Stop",
+      "extend": "+30 s",
+      "extendLabel": "Add 30 seconds",
+      "less": "15 seconds less",
+      "more": "15 seconds more",
+      "over": "Rest over"
+    },
+    "summary": {
+      "title": "{{day}}, done",
+      "logged": "{{done}} of {{total}} sets logged",
+      "improved_one": "You improved in {{count}} exercise",
+      "improved_other": "You improved in {{count}} exercises",
+      "change": "Before {{before}}, now {{now}}",
+      "kg": "+{{amount}} kg",
+      "reps_one": "+{{amount}} rep",
+      "reps_other": "+{{amount}} reps",
+      "none": "No set beat your previous ones this time.",
+      "first": "Next time you will see here what got better.",
+      "edit": "Fix something"
     }
   },
   "sync": {

@@ -56,7 +56,8 @@ describe('setImprovement', () => {
 
 describe('bestImprovement', () => {
   const kg = (amount: number) => setImprovement(v(8, 50 + amount), v(8, 50), 8)
-  const reps = (amount: number) => setImprovement(v(8 + amount, 50), v(8, 50), 8)
+  const reps = (amount: number) =>
+    setImprovement(v(8 + amount, 50), v(8, 50), 8)
 
   it('kg before reps, then the largest', () => {
     expect(bestImprovement([reps(4), kg(1), null, kg(2.5)])).toMatchObject({

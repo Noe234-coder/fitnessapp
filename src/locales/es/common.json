@@ -448,7 +448,42 @@
       "sessionNote": "Nota del entrenamiento",
       "finish": "Terminar entrenamiento",
       "reopen": "Reabrir",
-      "finished": "Entrenamiento terminado."
+      "finished": "Entrenamiento terminado.",
+      "progress": "{{done}} de {{total}} series",
+      "complete": "Completo",
+      "sets_one": "{{count}} serie",
+      "sets_other": "{{count}} series",
+      "setsOf_one": "{{count}} serie de {{reps}}",
+      "setsOf_other": "{{count}} series de {{reps}}",
+      "next": "Siguiente: {{name}}",
+      "copy": "Copiar {{value}}",
+      "copyLabel": "Copiar lo anterior en la serie {{number}}: {{value}}",
+      "setsLeft_one": "Queda {{count}} serie sin apuntar. Puedes terminar igual.",
+      "setsLeft_other": "Quedan {{count}} series sin apuntar. Puedes terminar igual.",
+      "viewSummary": "Ver resumen"
+    },
+    "rest": {
+      "label": "Temporizador de descanso",
+      "start": "Descansar",
+      "stop": "Parar",
+      "extend": "+30 s",
+      "extendLabel": "Añadir 30 segundos",
+      "less": "15 segundos menos",
+      "more": "15 segundos más",
+      "over": "Descanso terminado"
+    },
+    "summary": {
+      "title": "{{day}}, hecho",
+      "logged": "{{done}} de {{total}} series apuntadas",
+      "improved_one": "Has mejorado en {{count}} ejercicio",
+      "improved_other": "Has mejorado en {{count}} ejercicios",
+      "change": "Antes {{before}}, ahora {{now}}",
+      "kg": "+{{amount}} kg",
+      "reps_one": "+{{amount}} rep",
+      "reps_other": "+{{amount}} reps",
+      "none": "Esta vez ninguna serie supera a las anteriores.",
+      "first": "La próxima vez verás aquí en qué has mejorado.",
+      "edit": "Corregir algo"
     }
   },
   "sync": {

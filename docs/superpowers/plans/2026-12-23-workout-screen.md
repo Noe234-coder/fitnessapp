@@ -25,20 +25,20 @@
 ### Task 1: Progress and improvements
 **Files:** Create `src/features/training/session-progress.ts`, `improvements.ts`, each with a `.test.ts`
 **Produces:** `exerciseProgress(prescribed: number, logged: SetValue[]): { done; total }`, `isComplete(p)`, `firstIncomplete(list): number | null`, `nextIncomplete(list, from): number | null`, `setImprovement(set, last, minReps): Improvement | null`, `bestImprovement(list): Improvement | null` with `Improvement = { kind: 'kg' | 'reps'; amount; before; now }`
-- [ ] Failing tests, then the code, then commit.
+- [x] Failing tests, then the code, then commit.
 
 ### Task 2: Rest timer and screen lock
 **Files:** Create `rest-timer.ts` (+ test), `rest-timer-bar.tsx`, `use-wake-lock.ts`
 **Produces:** `stepDuration(s, delta)`, `formatClock(s)`, `secondsLeft(endsAt, now)`, `readTimer(storage, now): { durationS; endsAt: number | null }`, `writeTimer(storage, state)`, `<RestTimerBar />`, `useWakeLock(active)`
-- [ ] Failing tests, then the code, then commit.
+- [x] Failing tests, then the code, then commit.
 
 ### Task 3: The screen
 **Files:** Create `exercise-item.tsx`, `session-summary.tsx`; modify `session-page.tsx`, `set-row.tsx`, `src/app/athlete-shell.tsx`, `src/index.css` (tokens `--highlight`, `--highlight-foreground`), both `common.json`
-- [ ] Build it, `npm run typecheck && npm run lint && npm run test`.
-- [ ] Browser check on the local copy at 390 and 320 px: the spec's rules and the first two Review Focus lines.
+- [x] Build it, `npm run typecheck && npm run lint && npm run test`.
+- [x] Browser check on the local copy at 390 and 320 px: the spec's rules and the first two Review Focus lines.
 
 ### Task 4: Ship
-- [ ] Update CLAUDE.md, full checks, PR, CI, merge.
+- [x] Update CLAUDE.md, full checks, PR, CI, merge.
 
 ### Task 5: Yellow and dark mode
 **Files:** `src/index.css`, `index.html`, the components that use `text-primary` or `border-primary`
