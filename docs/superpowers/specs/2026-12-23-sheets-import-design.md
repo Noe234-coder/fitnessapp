@@ -64,10 +64,13 @@ shows no "last week" numbers.
 - "Equivalentes" = factor 1. Swaps that only the diet tab has are added; where
   both tabs have the pair, the swap table wins. Legumes go under carbs.
 - Where the series count and the rows of sets disagree, the rows win.
+- An exercise with no sets in the block's latest week was dropped: it stays in
+  the library but not in the block (the app has no "no sets" prescription).
 - Reps in seconds keep the numbers, with "segundos" in the set's note.
 - The meal plan and the assigned block start as drafts; the trainer activates.
 
 ## Open before the hosted load
 
 Which account receives the data: the only hosted trainer account appears to be
-Noé's, not the trainer's. Library rows can't be moved to another trainer.
+Noé's, not the trainer's. Loaded rows can't be moved to another trainer, but the
+import can be run again for another account.
