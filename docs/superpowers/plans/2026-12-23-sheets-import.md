@@ -54,4 +54,4 @@
 
 ### Task 5: Review and hosted load
 
-- [ ] Review list to Noé; the right trainer account decided; his OK; hosted load; read-only check of the counts.
+- [x] Review list to Noé; the right trainer account decided; his OK; hosted load; read-only check of the counts.

@@ -69,8 +69,9 @@ shows no "last week" numbers.
 - Reps in seconds keep the numbers, with "segundos" in the set's note.
 - The meal plan and the assigned block start as drafts; the trainer activates.
 
-## Open before the hosted load
+## Hosted load
 
-Which account receives the data: the only hosted trainer account appears to be
-Noé's, not the trainer's. Loaded rows can't be moved to another trainer, but the
-import can be run again for another account.
+Done on 2026-12-23 into Noé's own account (a trainer and his own athlete), run
+by Noé and checked read-only. The block and the meal plan were activated in the
+same transaction. For the trainer's own account the import is run again; loaded
+rows can't be moved to another trainer.
