@@ -33,3 +33,7 @@ npm-debug.log*
 *.dump
 *.age
 *.age.partial
+
+# Step 5: the trainer's sheets, the importer and everything it writes. The
+# repo is public and this is his data: never committed.
+/import/
