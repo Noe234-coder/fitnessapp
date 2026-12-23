@@ -3,14 +3,20 @@ import { NavLink } from 'react-router'
 
 import { cn } from '@/lib/utils'
 
+import { useCheckinTabQueries } from './use-checkin'
+
 const TABS = [
   { to: '/checkin', label: 'checkin.tabs.checkin' },
   { to: '/checkin/measurements', label: 'checkin.tabs.measurements' },
 ] as const
 
-/** The two-way switch at the top of the Check-in tab: Check-in · Medidas. */
+/**
+ * The two-way switch at the top of the Check-in tab: Check-in · Medidas.
+ * It also loads both screens' data, so either works offline later.
+ */
 export function CheckinTabs() {
   const { t } = useTranslation()
+  useCheckinTabQueries()
   return (
     <nav
       aria-label={t('checkin.tabs.label')}
