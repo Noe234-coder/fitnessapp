@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useMatch } from 'react-router'
 
 import { useAuth } from '@/features/auth/auth-context'
 import { SyncErrors, SyncIndicator } from '@/features/sync/sync-status'
@@ -14,10 +14,12 @@ import { athleteNavItems } from './athlete-nav'
  * tab; the page; and the bottom bar. The page gets bottom padding the
  * height of the bar (4rem of links plus its 1px top border), so nothing is
  * hidden behind it (RootLayout adds the
- * safe area).
+ * safe area). During a workout the bar gives its place to the rest timer
+ * (session-page.tsx), which has the same height.
  */
 export function AthleteShell() {
   const dayName = useDayName()
+  const inWorkout = useMatch('/training/:trainingDayId/week/:week') !== null
   return (
     <>
       <div className="flex flex-1 flex-col pb-[calc(4rem+1px)]">
@@ -27,7 +29,7 @@ export function AthleteShell() {
         </div>
         <Outlet />
       </div>
-      <AthleteNav />
+      {inWorkout ? null : <AthleteNav />}
     </>
   )
 }
